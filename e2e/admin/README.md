@@ -195,9 +195,12 @@ What to expect:
   there. It attaches with Playwright's `noDefaults` option, so it does not change your
   other tabs (no focus emulation, no download redirection); focus emulation is turned on for
   the suite's tab only. That window closes at the end and Chrome keeps running.
-- Keep the suite's window on screen, not minimised or fully covered. A Chrome that
-  Playwright launches has background throttling turned off; yours does not, so timers and
-  animations in a hidden window slow down and overlay or toast tests can time out.
+- Keep the suite's window on screen, not minimised or fully covered, including by other
+  apps. A Chrome that Playwright launches has background throttling turned off; yours does
+  not, and it stops painting a covered window. Playwright then never sees a button as
+  stable, and clicks time out with "waiting for element to be visible, enabled and
+  stable". The suite raises its window once when it opens it. When a test fails, the run
+  prints a `[paint]` line that says whether the window was still painting.
 - Chrome asks you to allow each new debugging connection. A run without failures connects
   once; each failed test adds one prompt, because Playwright restarts its worker.
 - Remote debugging gives the connected tool your whole profile (every site you are logged in
@@ -235,17 +238,25 @@ Every test also fails if the app recorded a Vue error or an uncaught error after
 `open()` (read through `window.e2eDiagnostics`; the page footer shows the same list as
 `app-errors`).
 
-### Assumptions to confirm on the first run
+### How the admin renders App Bridge UI
 
-These depend on how the admin renders App Bridge UI, which Shopify does not document as
-DOM. If a test fails on one of them rather than on the wrapper, adjust the locator, not the
-library:
+Shopify does not document this as DOM. The suite relies on the following, all seen in the
+admin on 2026-11-30. If a test starts failing on one of them rather than on the wrapper,
+adjust the locator, not the library:
 
 - The app iframe is `iframe[name="app-iframe"]` (override with `E2E_APP_IFRAME_SELECTOR`).
 - Admin-rendered buttons are reachable by role and label: title bar and modal buttons by
   their text, the save bar's as "Save" and "Discard", the discard confirmation as a
-  `dialog` with a "discard" button.
-- Escape closes a modal and an app window.
+  `dialog` with a "discard" button. The page title shows as a heading (and again in a
+  breadcrumb link).
+- Escape closes a modal. It does not close an app window; the window's header has an
+  enabled "Close" button (the admin also shows a disabled one).
+- The admin animates modal and app window frames in, and the app iframe back after they
+  close. `frameWith()` and `open()` wait until the frame stops moving, since Playwright only
+  checks that an element is still inside its own frame.
+- NavMenu links follow the link the app rendered: a `RouterLink` navigates with Vue Router,
+  a plain `<a>` reloads the app. The test app uses `RouterLink`, like the router `Link` in
+  Shopify's React Router app template.
 - Between tests, "no overlay" means no visible `dialog`, no visible "Save" or "Discard"
   button and no visible admin frame besides the app's. If the admin keeps one of these on
   screen when nothing is open, every test after the first fails in `open()` with "the
@@ -261,21 +272,21 @@ actually observed.
 
 | Behaviour | Passed on (date) | Runtime versions (app-bridge.js, polaris-2.js, Chrome, `@playwright/test`) | Notes |
 | --- | --- | --- | --- |
-| Modal: v-model:open, @show / @hide | | | |
-| Modal: Vue @click and s-* elements in content | | | |
-| Modal: reactive content while open | | | |
-| Modal: textarea v-model | | | |
-| Modal: TitleBar heading and button @click | | | |
-| Modal: title change while open | | | |
-| Modal: content identity across show(), reopen twice | | | |
-| Modal: src variant | | | |
-| SaveBar: v-model:open, Save / Discard @click | | | |
-| SaveBar: discardConfirmation | | | |
-| TitleBar (page): title, buttons, reactive title | | | |
-| NavMenu: sidebar links, Vue Router without reload, back | | | |
-| AppWindow: open / close, @show / @hide | | | |
-| useAppBridge: config, toast, loading | | | |
-| CSS in Modal content | | | |
+| Modal: v-model:open, @show / @hide | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Admin close: Escape |
+| Modal: Vue @click and s-* elements in content | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| Modal: reactive content while open | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| Modal: textarea v-model | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| Modal: TitleBar heading and button @click | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| Modal: title change while open | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| Modal: content identity across show(), reopen twice | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Same `content` element on every show() |
+| Modal: src variant | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| SaveBar: v-model:open, Save / Discard @click | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| SaveBar: discardConfirmation | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| TitleBar (page): title, buttons, reactive title | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| NavMenu: sidebar links, Vue Router without reload, back | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Needs `RouterLink` children; a plain `<a>` reloads the app |
+| AppWindow: open / close, @show / @hide | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Admin close: the window's Close button (Escape doesn't close it) |
+| useAppBridge: config, toast, loading | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Loading bar not asserted |
+| CSS in Modal content | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
 
 `app-bridge.js` and `polaris-2.js` load from Shopify's CDN and change independently of
 this package, so always record the run date with the result.

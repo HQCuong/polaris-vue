@@ -80,6 +80,8 @@ export class Admin {
     ).toHaveText('1', { timeout: 60_000 })
     await expect(this.app.getByTestId('bridge-present')).toHaveText('true')
     await expect(this.app.getByTestId('route-path')).toHaveText(path)
+    // The admin animates the app iframe back in after an overlay closes.
+    await this.waitUntilStill(await this.appFrame(), Date.now() + 10_000)
     this.errorBaseline = (await this.errors()).length
   }
 
@@ -109,11 +111,31 @@ export class Admin {
           .locator(selector)
           .count()
           .catch(() => 0)
-        if (count > 0) return frame
+        if (count > 0) {
+          await this.waitUntilStill(frame, deadline)
+          return frame
+        }
       }
       await this.page.waitForTimeout(250)
     }
     throw new Error(`No visible admin frame other than the app iframe contains ${selector}`)
+  }
+
+  /**
+   * Waits until the frame's iframe stops moving: the admin animates modals and windows in.
+   * Playwright checks that an element is still inside its own frame only, so a click during
+   * the animation lands where the element was, not where it is.
+   */
+  private async waitUntilStill(frame: Frame, deadline: number): Promise<void> {
+    const element = await frame.frameElement()
+    let last = JSON.stringify(await element.boundingBox())
+    let stillFor = 0
+    while (stillFor < 3 && Date.now() < deadline) {
+      await this.page.waitForTimeout(100)
+      const box = JSON.stringify(await element.boundingBox())
+      stillFor = box === last ? stillFor + 1 : 0
+      last = box
+    }
   }
 
   /** Visible frames of the admin page other than the main frame and the app iframe. */
@@ -200,6 +222,9 @@ async function openWindow(browser: Browser): Promise<Page> {
         // for this tab only, so the admin behaves as if it had focus.
         await session.send('Emulation.setFocusEmulationEnabled', { enabled: true })
         await session.detach()
+        // Chrome stops painting a window that other windows cover, and Playwright then never
+        // sees an element as stable enough to click. Raise the window once, when it opens.
+        await page.bringToFront()
         return page
       }
       await session.detach()
@@ -230,7 +255,10 @@ export const test = base.extend<{ admin: Admin }, { tab: Page }>({
         // Traces and screenshots record every tab of the browser context, which here is
         // yours. The config turns them off; refuse to run if something turned them on again
         // (--trace, UI mode or an editor integration).
-        const on = [modeOf(trace) !== 'off' && 'traces', modeOf(screenshot) !== 'off' && 'screenshots']
+        const on = [
+          modeOf(trace) !== 'off' && 'traces',
+          modeOf(screenshot) !== 'off' && 'screenshots',
+        ]
         if (on.some(Boolean)) {
           throw new Error(
             `${on.filter(Boolean).join(' and ')} are on, and with E2E_CHROME they would ` +
@@ -264,9 +292,26 @@ export const test = base.extend<{ admin: Admin }, { tab: Page }>({
   page: async ({ tab }, use) => {
     await use(tab)
   },
-  admin: async ({ tab }, use) => {
+  admin: async ({ tab }, use, testInfo) => {
     const admin = new Admin(tab, requireEnv())
     await use(admin)
+    if (testInfo.status !== testInfo.expectedStatus) {
+      // Tells "Chrome stopped painting this window" apart from a real failure.
+      const paint = await tab
+        .evaluate(
+          () =>
+            new Promise<string>((resolve) => {
+              const state = document.visibilityState
+              const timer = setTimeout(() => resolve(`${state}, no animation frame in 1 s`), 1000)
+              requestAnimationFrame(() => {
+                clearTimeout(timer)
+                resolve(`${state}, painting`)
+              })
+            }),
+        )
+        .catch((error: unknown) => `unknown (${String(error)})`)
+      console.log(`[paint] ${testInfo.title}: ${paint}`)
+    }
     // No scenario may record a Vue error or an uncaught error in the app.
     expect(await admin.newErrors(), 'errors recorded by the app').toEqual([])
   },

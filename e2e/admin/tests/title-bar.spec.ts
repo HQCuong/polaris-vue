@@ -9,7 +9,10 @@ test.describe('TitleBar', () => {
   })
 
   test('title shows in the admin title bar', async ({ admin }) => {
-    await expect(admin.page.getByText('E2E Title bar', { exact: true })).toBeVisible()
+    // The admin shows the title as the page heading (and again in its breadcrumb link).
+    await expect(
+      admin.page.getByRole('heading', { name: 'E2E Title bar', exact: true }),
+    ).toBeVisible()
   })
 
   test('checklist: TitleBar primary and secondary buttons run @click', async ({ admin }) => {
@@ -24,6 +27,8 @@ test.describe('TitleBar', () => {
     const { app, page } = admin
     await app.getByTestId('rename-title').click()
     await expect(app.getByTestId('title-bar-title')).toHaveText('E2E Title bar renamed')
-    await expect(page.getByText('E2E Title bar renamed', { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'E2E Title bar renamed', exact: true }),
+    ).toBeVisible()
   })
 })

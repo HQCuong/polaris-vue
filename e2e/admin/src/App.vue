@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { diagnostics } from './diagnostics'
 import { scenarios } from './scenarios'
@@ -14,9 +14,11 @@ onMounted(() => {
 </script>
 
 <template>
+  <!-- RouterLink, like the router Link in Shopify's React Router app template: App Bridge
+       follows the link the app rendered, so the app's router handles the navigation. -->
   <NavMenu v-if="!bare">
-    <a href="/" rel="home">Home</a>
-    <a v-for="s in scenarios" :key="s.path" :href="s.path">{{ s.label }}</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink v-for="s in scenarios" :key="s.path" :to="s.path">{{ s.label }}</RouterLink>
   </NavMenu>
 
   <main class="e2e-main">

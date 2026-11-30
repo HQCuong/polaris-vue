@@ -27,11 +27,32 @@ test.describe('AppWindow', () => {
     await expect(app.getByTestId('app-window-hide-count')).toHaveText('1')
   })
 
-  test('closing the window from the admin (Escape) updates v-model:open', async ({ admin }) => {
+  test("closing the window with the admin's Close button updates v-model:open", async ({
+    admin,
+  }) => {
     const { app, page } = admin
     await app.getByTestId('open-app-window').click()
     await admin.frameWith(CONTENT)
-    await page.keyboard.press('Escape')
+    // Escape doesn't close an app window (seen in the admin). Try the enabled Close button.
+    await page
+      .locator('button[aria-label="Close"]:not([disabled])')
+      .filter({ visible: true })
+      .first()
+      .click()
+    await expect
+      .poll(
+        () =>
+          admin.frameWith(CONTENT, 1_000).then(
+            () => 'open',
+            () => 'closed',
+          ),
+        {
+          message: 'the Close button closes the app window',
+          timeout: 10_000,
+        },
+      )
+      .toBe('closed')
+    await expect(app.getByTestId('app-window-native-events')).toHaveText('show,hide')
     await expect(app.getByTestId('app-window-open')).toHaveText('false')
     await expect(app.getByTestId('app-window-hide-count')).toHaveText('1')
   })
