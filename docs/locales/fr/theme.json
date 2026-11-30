@@ -55,6 +55,7 @@
     "gettingStarted": "Prise en main",
     "embeddedApp": "Créer une app Shopify intégrée",
     "quirks": "Particularités connues et pièges",
+    "pug": "Utiliser des templates Pug",
     "aiAgents": "Utiliser des agents de code IA",
     "allComponents": "Tous les composants"
   },

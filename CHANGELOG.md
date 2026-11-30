@@ -11,6 +11,12 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Added
+
+- Docs: a [Using Pug templates](https://polaris-vue-elements.dev/guide/pug) guide in every
+  docs language: the wrappers in `<template lang="pug">`, and linting those templates with
+  `eslint-plugin-pug-vue`.
+
 ### Changed
 
 - App Bridge wrappers checked against `@shopify/app-bridge-types` 0.7.5 (was 0.7.4).
