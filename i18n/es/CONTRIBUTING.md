@@ -38,6 +38,22 @@ npm run docs:dev       # documentation site
    peculiaridades de renderizado) debe comprobarse con el runtime real del CDN (`polaris-2.js`), no solo con
    jsdom. Consulta [`docs/guide/quirks.md`](../../docs/guide/quirks.md) para ver los hallazgos ya verificados.
 5. **Añade un test** para cualquier cambio de comportamiento en `src/lib/runtime/` o en los generadores.
+6. **Los cambios en App Bridge necesitan una prueba de un admin de Shopify real.** App Bridge solo se ejecuta
+   dentro del admin (`app-bridge.js` se niega a iniciarse en una página independiente), así que las pruebas con
+   jsdom y un navegador local no pueden demostrar que un cambio en `src/lib/app-bridge/` funcione. Si tu pull
+   request cambia el comportamiento de esos componentes, pruébalo en una app instalada en una tienda de
+   desarrollo y rellena la sección **App Bridge** de la plantilla de la pull request:
+   - **Evidencia**, una de estas: una grabación de pantalla corta o un GIF (lo mejor para eventos y navegación),
+     una captura de pantalla (suficiente para algo visible) o la salida de la suite E2E del admin
+     (`npm run e2e` en [`e2e/admin/`](../../e2e/admin/README.md), que también explica la configuración).
+   - **Con qué lo probaste**: la fecha, tu navegador y la versión de Vue. `app-bridge.js` se sirve desde el
+     CDN de Shopify y se actualiza por sí solo, por lo que la fecha importa.
+   - Usa únicamente una tienda de desarrollo y no incluyas datos de clientes, access tokens ni client secrets
+     en capturas ni grabaciones.
+
+   Los cambios que solo afectan a tipos o documentación, y las pull requests automáticas de sincronización de
+   `@shopify/app-bridge-types`, no necesitan esto. Aun así, el mantenedor puede ejecutar la suite E2E antes de
+   hacer merge; la evidencia agiliza la revisión, pero no la sustituye.
 
 ## Antes de abrir una pull request
 

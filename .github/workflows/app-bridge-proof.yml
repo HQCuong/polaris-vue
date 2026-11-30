@@ -1,0 +1,65 @@
+# Reminds pull requests that change App Bridge behaviour to include proof from a live Shopify
+# admin (CONTRIBUTING, ground rule 6). It only labels and comments; it never fails or blocks.
+#
+# `pull_request_target` gives the token write access for labels and comments on fork PRs. That
+# is safe here because nothing from the PR is checked out or executed: the PR body and file list
+# are read through the API and passed as environment variables, never interpolated into a script.
+name: App Bridge proof reminder
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  remind:
+    if: >-
+      github.event.pull_request.user.login != 'github-actions[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      LABEL: needs-admin-proof
+      MARKER: '<!-- app-bridge-proof -->'
+    steps:
+      - name: Check changed files and the App Bridge section
+        id: check
+        run: |
+          # Behaviour files only: types, raw-element typings and the types snapshot are exempt.
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename')
+          behaviour=$(printf '%s\n' "$files" | grep '^src/lib/app-bridge/' \
+            | grep -v -E '/(types|elements)\.ts$|/abt-snapshot\.json$' || true)
+          if [ -z "$behaviour" ]; then
+            echo "applies=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "applies=true" >> "$GITHUB_OUTPUT"
+          BODY=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.body // ""') node -e '
+            const body = process.env.BODY.replace(/<!--[\s\S]*?-->/g, "")
+            const section = (body.split(/^## App Bridge\s*$/m)[1] ?? "").split(/^## /m)[0]
+            const tested = /^- \[[xX]\] Tested in a live Shopify admin/m.test(section)
+            const evidence = /^- Evidence[^:\n]*:[ \t]*\S/m.test(section) || /!\[|https?:\/\//.test(section)
+            console.log(`ok=${tested && evidence}`)
+          ' >> "$GITHUB_OUTPUT"
+
+      - name: Label and remind
+        if: steps.check.outputs.applies == 'true' && steps.check.outputs.ok != 'true'
+        run: |
+          gh label create "$LABEL" --color FBCA04 \
+            --description "Changes App Bridge behaviour; needs proof from a live admin" --force
+          gh pr edit "$PR" --add-label "$LABEL"
+          existing=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" \
+            --jq "[.[] | select(.body | contains(\"$MARKER\"))] | length")
+          if [ "$existing" = "0" ]; then
+            gh pr comment "$PR" --body "$MARKER
+          This pull request changes \`src/lib/app-bridge/\`. App Bridge only runs inside the Shopify admin, so please fill in the **App Bridge** section of the pull request description: tick the box and add a screen recording, a screenshot or the \`npm run e2e\` output from a development store ([CONTRIBUTING, ground rule 6](https://github.com/$GH_REPO/blob/main/CONTRIBUTING.md#ground-rules)). This is a reminder, not a blocker."
+          fi
+
+      - name: Clear the label once proof is in
+        if: steps.check.outputs.applies != 'true' || steps.check.outputs.ok == 'true'
+        run: gh pr edit "$PR" --remove-label "$LABEL" 2>/dev/null || true
