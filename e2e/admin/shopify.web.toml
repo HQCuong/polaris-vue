@@ -1,0 +1,11 @@
+# Tells Shopify CLI how to run this app's single web process during `shopify app dev`.
+# https://shopify.dev/docs/apps/build/cli-for-apps/app-structure
+#
+# `roles` includes both frontend and backend because this is a single-process app (the
+# Vite dev server is the only process). The CLI passes PORT, SHOPIFY_API_KEY and
+# HOST/APP_URL to the command as environment variables; vite.config.ts reads them.
+roles = ["frontend", "backend"]
+
+[commands]
+dev = "npm run dev"
+build = "npm run build"

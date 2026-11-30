@@ -24,6 +24,9 @@ export default defineConfigWithVueTs(
     'docs/.vitepress/dist/**',
     // Local GitNexus code-graph index (git-excluded, generated per machine).
     '.gitnexus/**',
+    // Playwright output of the local admin E2E harness.
+    'e2e/admin/playwright-report/**',
+    'e2e/admin/test-results/**',
   ]),
 
   ...pluginVue.configs['flat/essential'],

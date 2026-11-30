@@ -42,11 +42,25 @@
       }
     },
     {
+      "files": ["e2e/**"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "no-console": "off"
+      }
+    },
+    {
       "files": ["*.config.{ts,mts}", "vite.config.ts", "vitest.config.ts"],
       "env": {
         "node": true
       }
     }
   ],
-  "ignorePatterns": ["dist", "dist-ssr", "coverage", "node_modules"]
+  "ignorePatterns": [
+    "dist",
+    "dist-ssr",
+    "coverage",
+    "node_modules",
+    "e2e/admin/playwright-report",
+    "e2e/admin/test-results"
+  ]
 }

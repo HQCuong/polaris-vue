@@ -1,0 +1,37 @@
+# App configuration for the polaris-vue-elements admin E2E harness.
+# Reference: https://shopify.dev/docs/apps/build/cli-for-apps/app-configuration
+#
+# The values marked PLACEHOLDER are replaced when you run `shopify app config link`
+# (https://shopify.dev/docs/api/shopify-cli/app/app-config-link), which pulls the linked
+# app's configuration from the Dev Dashboard and overwrites this file. After linking,
+# re-check the sections below: keep `embedded = true`, the empty `scopes` and
+# `automatically_update_urls_on_dev = true`.
+
+client_id = "PLACEHOLDER_CLIENT_ID"
+name = "polaris-vue-elements e2e"
+# The App Home URL slug: admin.shopify.com/store/<store>/apps/<handle>. Set E2E_APP_HANDLE
+# to the same value.
+handle = "polaris-vue-elements-e2e"
+# Replaced by the tunnel URL on every `shopify app dev` (see [build]).
+application_url = "https://example.com"
+embedded = true
+
+[build]
+# Let `shopify app dev` write the tunnel URL into application_url and redirect_urls.
+automatically_update_urls_on_dev = true
+# Optional: the dev store, to skip the store prompt (for example "my-dev-store.myshopify.com").
+# dev_store_url = "PLACEHOLDER.myshopify.com"
+
+[access_scopes]
+# Shopify managed installation (use_legacy_install_flow omitted): scopes are granted at
+# install time without OAuth code in the app. The harness calls no Admin API, so it
+# requests no scopes.
+scopes = ""
+
+[auth]
+# Required key. The harness has no OAuth callback; the CLI rewrites this to the tunnel URL.
+redirect_urls = ["https://example.com/auth/callback"]
+
+[webhooks]
+# Required key in [webhooks]. The harness subscribes to no topics.
+api_version = "2026-10"

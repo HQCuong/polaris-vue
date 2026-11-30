@@ -41,3 +41,12 @@ __screenshots__/
 # VitePress
 docs/.vitepress/cache
 docs/.vitepress/dist
+
+# Admin E2E harness (e2e/admin): saved admin session, Playwright output, Shopify CLI state
+e2e/admin/.auth/
+e2e/admin/test-results/
+e2e/admin/playwright-report/
+e2e/admin/.env
+.shopify/
+# A named app config from `shopify app config link` (holds your app's client ID)
+e2e/admin/shopify.app.*.toml

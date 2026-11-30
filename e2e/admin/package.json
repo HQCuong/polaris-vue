@@ -1,0 +1,28 @@
+{
+  "name": "polaris-vue-elements-admin-e2e",
+  "private": true,
+  "description": "Local-only harness: an embedded test app plus a Playwright suite that checks polaris-vue-elements/app-bridge inside a real Shopify admin. See README.md.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite build && vite preview",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json",
+    "e2e:login": "playwright test --project=setup",
+    "e2e": "playwright test --project=admin",
+    "e2e:report": "playwright show-report"
+  },
+  "dependencies": {
+    "vue": "^3.5.40",
+    "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@shopify/app-bridge-types": "^0.7.5",
+    "@types/node": "^24.13.3",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "typescript": "~6.0.0",
+    "vite": "^8.1.5",
+    "vue-tsc": "^3.3.7"
+  }
+}

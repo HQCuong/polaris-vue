@@ -1,0 +1,47 @@
+/* Global app stylesheet. The CSS scenario checks that these rules also apply inside
+   Modal content (App Bridge copies the app's stylesheets into the modal frame). */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #fff;
+}
+
+.e2e-main {
+  padding: 16px;
+}
+
+.e2e-state {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+
+.e2e-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.e2e-diagnostics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 16px;
+  border-top: 1px solid #ddd;
+  font-size: 12px;
+}
+
+.e2e-diagnostics pre {
+  flex-basis: 100%;
+  margin: 0;
+  color: rgb(180, 0, 0);
+  white-space: pre-wrap;
+}
+
+/* Probe values: distinctive so a computed-style match can't be a browser default. */
+.e2e-styled-global {
+  color: rgb(12, 34, 56);
+  border-left: 6px solid rgb(200, 10, 20);
+}
