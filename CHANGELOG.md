@@ -11,6 +11,8 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
 ### Added
 
 - `v-model` modifiers on the form wrappers: `.lazy` updates the model on `change` instead of
@@ -293,7 +295,8 @@ Initial release: typed Vue 3 wrappers for the 59 Shopify Polaris web components 
   `showOverlay()` / `hideOverlay()` / `toggleOverlay()`).
 - ESM build with bundled type declarations; `vue` ^3.5 as a peer dependency.
 
-[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/HQCuong/polaris-vue/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/HQCuong/polaris-vue/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/HQCuong/polaris-vue/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/HQCuong/polaris-vue/compare/v0.6.0...v0.6.1
