@@ -342,8 +342,6 @@ export interface DropZoneProps {
   disabled?: boolean
   /** original manifest type: any */
   error?: string
-  /** original manifest type: readonly File[] */
-  files?: string
   /** original manifest type: any */
   label?: string
   labelAccessibilityVisibility?: "visible" | "exclusive"
@@ -544,8 +542,6 @@ export interface LinkEvents {
 }
 
 export interface ListItemProps {
-  /** original manifest type: any */
-  children?: string
   id?: string
 }
 
@@ -667,8 +663,6 @@ export interface OptionGroupProps {
 export type OptionGroupEvents = Record<string, never>
 
 export interface OrderedListProps {
-  /** original manifest type: any */
-  children?: string
   id?: string
 }
 
@@ -966,16 +960,12 @@ export interface TableEvents {
 }
 
 export interface TableBodyProps {
-  /** original manifest type: any */
-  children?: string
   id?: string
 }
 
 export type TableBodyEvents = Record<string, never>
 
 export interface TableCellProps {
-  /** original manifest type: any */
-  children?: string
   id?: string
 }
 
@@ -989,16 +979,12 @@ export interface TableHeaderProps {
 export type TableHeaderEvents = Record<string, never>
 
 export interface TableHeaderRowProps {
-  /** original manifest type: any */
-  children?: string
   id?: string
 }
 
 export type TableHeaderRowEvents = Record<string, never>
 
 export interface TableRowProps {
-  /** original manifest type: any */
-  children?: string
   clickDelegate?: string
 }
 
@@ -1097,8 +1083,6 @@ export interface TooltipProps {
 export type TooltipEvents = Record<string, never>
 
 export interface UnorderedListProps {
-  /** original manifest type: any */
-  children?: string
   id?: string
 }
 

@@ -72,7 +72,6 @@ equivale a:
 | `accessibilityLabel` | `string` | Una etiqueta que describe el propósito o el contenido del elemento. Cuando se define, se anuncia a los compradores que usan tecnologías de asistencia y les proporciona más contexto. |
 | `disabled` | `boolean` | Desactiva el campo e impide cualquier interacción. |
 | `error` | `any` | Indica un error al usuario. El campo recibe un tratamiento estilístico específico para comunicar problemas que deben resolverse de inmediato. |
-| `files` | `readonly File[]` | Un array de objetos File que representa los archivos que el usuario tiene seleccionados actualmente. Esta propiedad es de solo lectura y no puede modificarse directamente. Para borrar los archivos seleccionados, establece la prop `value` en una cadena vacía o en null. |
 | `label` | `any` | Contenido que se usa como etiqueta del campo. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | Cambia la visibilidad de la etiqueta del componente. - `visible`: la etiqueta es visible para todos los usuarios. - `exclusive`: la etiqueta se oculta visualmente, pero permanece en el árbol de accesibilidad. |
 | `multiple` | `boolean` | Si se pueden seleccionar o soltar varios archivos a la vez. |

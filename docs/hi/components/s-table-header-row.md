@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | विवरण |
 | --- | --- | --- |
-| `children` | `any` | header cells जो table के columns को परिभाषित करती हैं। children के रूप में केवल table header components स्वीकार करता है; हर header एक column को दर्शाता है और उसका label प्रदान करता है। |
 | `id` | `string \| undefined` | element के लिए एक unique identifier। |
 
 ## Slots

@@ -33,7 +33,8 @@ export const vModelOverrides: Record<string, VModelOverride> = {
   's-checkbox': { prop: 'checked', event: 'change' },
   's-switch': { prop: 'checked', event: 'change' },
   's-select': { prop: 'value', event: 'change' },
-  // Multi-select list; models the `values` array, no `input` event exists.
+  // Models the `values` array. The manifest now also lists `input`; `change` is kept because
+  // it is what v-model has always used here and fires on every selection.
   's-choice-list': { prop: 'values', event: 'change' },
   // Has both `input` and `change`; prefer `input` per the input>change tie-break rule.
   's-date-picker': { prop: 'value', event: 'input' },

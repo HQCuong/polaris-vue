@@ -74,7 +74,6 @@ import {
 
 | Prop | Tipo | Descripción |
 | --- | --- | --- |
-| `children` | `any` | Las celdas de encabezado que definen las columnas de la tabla. Solo acepta componentes de encabezado de tabla como hijos; cada encabezado representa una columna y proporciona su etiqueta. |
 | `id` | `string \| undefined` | Un identificador único para el elemento. |
 
 ## Slots

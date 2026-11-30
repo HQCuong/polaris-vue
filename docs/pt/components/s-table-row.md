@@ -74,7 +74,6 @@ import {
 
 | Prop | Tipo | Descrição |
 | --- | --- | --- |
-| `children` | `any` | As células de dados exibidas dentro desta linha da tabela, em que cada célula contém o conteúdo da coluna correspondente. Aceita apenas componentes de célula de tabela como filhos. |
 | `clickDelegate` | `string \| undefined` | O ID de um elemento interativo da linha, como `s-link`, que será o destino do clique quando a linha for clicada. Esta é a ação principal da linha; não deve ser usada para ações secundárias. É um recurso apenas para cliques e não adiciona nenhum recurso para teclado ou leitores de tela. É por isso que o elemento de destino precisa estar na tabela: para que os usuários de teclado e de leitores de tela possam interagir com ele normalmente. |
 
 ## Slots

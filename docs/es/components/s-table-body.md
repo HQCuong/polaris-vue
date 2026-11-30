@@ -74,7 +74,6 @@ import {
 
 | Prop | Tipo | Descripción |
 | --- | --- | --- |
-| `children` | `any` | Las filas que contienen el contenido de datos principal de la tabla. En la variante `table`, representa el cuerpo semántico de la tabla. En la variante `list`, puede no tener significado semántico, pero sigue conteniendo las filas de datos. |
 | `id` | `string \| undefined` | Un identificador único para el elemento. |
 
 ## Slots

@@ -74,7 +74,6 @@ import {
 
 | Prop | Typ | Beschreibung |
 | --- | --- | --- |
-| `children` | `any` | Die Datenzellen innerhalb dieser Tabellenzeile; jede Zelle enthält den Inhalt der entsprechenden Spalte. Akzeptiert nur Tabellenzellen-Komponenten als Kindelemente. |
 | `clickDelegate` | `string \| undefined` | Die ID eines interaktiven Elements in der Zeile, etwa `s-link`, das beim Klick auf die Zeile als Klickziel dient. Dies ist die primäre Aktion der Zeile; für sekundäre Aktionen sollte sie nicht verwendet werden. Es handelt sich um eine reine Klick-Hilfe, die keine Tastatur- oder Screenreader-Unterstützung hinzufügt. Deshalb muss sich das Zielelement in der Tabelle befinden, damit Tastatur- und Screenreader-Nutzer normal damit interagieren können. |
 
 ## Slots

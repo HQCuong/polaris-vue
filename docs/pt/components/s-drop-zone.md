@@ -72,7 +72,6 @@ equivale a:
 | `accessibilityLabel` | `string` | Um rótulo que descreve a finalidade ou o conteúdo do item. Quando definido, é anunciado aos compradores que usam tecnologias assistivas e oferece mais contexto a eles. |
 | `disabled` | `boolean` | Desativa o campo, impedindo qualquer interação. |
 | `error` | `any` | Indica um erro ao usuário. O campo recebe um tratamento visual específico para comunicar problemas que precisam ser resolvidos imediatamente. |
-| `files` | `readonly File[]` | Um array de objetos File que representa os arquivos atualmente selecionados pelo usuário. Esta propriedade é somente leitura e não pode ser modificada diretamente. Para limpar os arquivos selecionados, defina a prop `value` como uma string vazia ou null. |
 | `label` | `any` | Conteúdo usado como rótulo do campo. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | Altera a visibilidade do rótulo do componente. - `visible`: o rótulo fica visível para todos os usuários. - `exclusive`: o rótulo fica visualmente oculto, mas permanece na árvore de acessibilidade. |
 | `multiple` | `boolean` | Se vários arquivos podem ser selecionados ou soltos de uma vez. |

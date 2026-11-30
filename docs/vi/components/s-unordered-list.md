@@ -59,7 +59,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
-| `children` | `any` | Nội dung của UnorderededList. Chỉ chấp nhận các component `ListItem`. |
 | `id` | `string \| undefined` | Định danh duy nhất của phần tử. |
 
 ## Slots

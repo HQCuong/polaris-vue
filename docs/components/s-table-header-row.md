@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | The header cells that define the columns of the table. Only accepts table header components as children, with each header representing a column and providing its label. |
 | `id` | `string \| undefined` | A unique identifier for the element. |
 
 ## Slots

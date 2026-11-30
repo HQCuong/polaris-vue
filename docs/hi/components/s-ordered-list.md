@@ -67,7 +67,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | Type | विवरण |
 | --- | --- | --- |
-| `children` | `any` | OrderededList की सामग्री। केवल `ListItem` components स्वीकार करता है। |
 | `id` | `string \| undefined` | element के लिए एक unique identifier। |
 
 ## Slots

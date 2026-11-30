@@ -72,7 +72,6 @@ const value = ref('')
 | `accessibilityLabel` | `string` | item का उद्देश्य या content बताने वाला label। सेट होने पर, assistive technologies इस्तेमाल करने वाले खरीदारों को इसकी घोषणा की जाएगी और उन्हें अधिक संदर्भ मिलेगा। |
 | `disabled` | `boolean` | field को disable करता है, जिससे कोई भी interaction संभव नहीं रहता। |
 | `error` | `any` | user को error बताएँ। field को एक विशेष style दिया जाएगा, ताकि ऐसी समस्याएँ बताई जा सकें जिन्हें तुरंत हल करना ज़रूरी है। |
-| `files` | `readonly File[]` | user द्वारा अभी चुनी गई files को दर्शाने वाले File objects का array। यह property read-only है और इसे सीधे बदला नहीं जा सकता। चुनी गई files हटाने के लिए, `value` prop को खाली string या null पर सेट करें। |
 | `label` | `any` | field label के रूप में उपयोग होने वाला content। |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | component के label की visibility बदलता है। - `visible`: label सभी users को दिखाई देता है। - `exclusive`: label दृश्य रूप से छिपा रहता है लेकिन accessibility tree में बना रहता है। |
 | `multiple` | `boolean` | क्या एक साथ कई files चुनी या drop की जा सकती हैं। |

@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | विवरण |
 | --- | --- | --- |
-| `children` | `any` | table की मुख्य data सामग्री वाली rows। `table` variant में यह semantic table body को दर्शाता है। `list` variant में इसका कोई semantic अर्थ न भी हो, फिर भी इसमें data rows होती हैं। |
 | `id` | `string \| undefined` | element के लिए एक unique identifier। |
 
 ## Slots

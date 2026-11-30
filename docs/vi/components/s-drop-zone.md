@@ -72,7 +72,6 @@ tương đương với:
 | `accessibilityLabel` | `string` | Nhãn mô tả mục đích hoặc nội dung của mục. Khi được đặt, nhãn sẽ được đọc cho người mua dùng công nghệ hỗ trợ và cung cấp thêm ngữ cảnh cho họ. |
 | `disabled` | `boolean` | Vô hiệu hóa trường, không cho phép bất kỳ tương tác nào. |
 | `error` | `any` | Báo lỗi cho người dùng. Trường sẽ được áp dụng kiểu hiển thị riêng để thông báo các vấn đề cần được giải quyết ngay. |
-| `files` | `readonly File[]` | Mảng các đối tượng File biểu thị các tệp mà người dùng đang chọn. Thuộc tính này chỉ đọc và không thể sửa trực tiếp. Để xóa các tệp đã chọn, hãy đặt prop `value` thành chuỗi rỗng hoặc null. |
 | `label` | `any` | Nội dung dùng làm nhãn của trường. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | Thay đổi khả năng hiển thị của nhãn của component. - `visible`: nhãn hiển thị với mọi người dùng. - `exclusive`: nhãn bị ẩn về mặt thị giác nhưng vẫn nằm trong cây trợ năng (accessibility tree). |
 | `multiple` | `boolean` | Có cho phép chọn hoặc thả nhiều file cùng lúc hay không. |

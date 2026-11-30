@@ -82,6 +82,7 @@ jobs:
           npx vitest run
           npm run build:lib
           node scripts/check-dist-isolation.mjs
+          node scripts/check-bundle-size.mjs
 
       - name: Pack
         run: |

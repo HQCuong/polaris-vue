@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | The rows containing the main data content of the table. In the `table` variant, this represents the semantic table body. In the `list` variant, this might not have semantic meaning but still contains the data rows. |
 | `id` | `string \| undefined` | A unique identifier for the element. |
 
 ## Slots

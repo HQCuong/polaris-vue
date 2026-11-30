@@ -72,7 +72,6 @@ is equivalent to:
 | `accessibilityLabel` | `string` | A label that describes the purpose or contents of the item. When set, it will be announced to buyers using assistive technologies and will provide them with more context. |
 | `disabled` | `boolean` | Disables the field, disallowing any interaction. |
 | `error` | `any` | Indicate an error to the user. The field will be given a specific stylistic treatment to communicate problems that have to be resolved immediately. |
-| `files` | `readonly File[]` | An array of File objects representing the files currently selected by the user. This property is read-only and cannot be directly modified. To clear the selected files, set the `value` prop to an empty string or null. |
 | `label` | `any` | Content to use as the field label. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | Changes the visibility of the component's label. - `visible`: the label is visible to all users. - `exclusive`: the label is visually hidden but remains in the accessibility tree. |
 | `multiple` | `boolean` | Whether multiple files can be selected or dropped at once. |

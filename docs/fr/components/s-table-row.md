@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | Les cellules de données affichées dans cette ligne du tableau, chaque cellule contenant le contenu de la colonne correspondante. N'accepte que des composants table cell comme enfants. |
 | `clickDelegate` | `string \| undefined` | L'ID d'un élément interactif de la ligne, comme `s-link`, qui sera la cible du clic lorsque la ligne est cliquée. Il s'agit de l'action principale de la ligne ; ne l'utilisez pas pour des actions secondaires. Cette fonctionnalité ne concerne que le clic et n'ajoute aucune prise en charge du clavier ni des lecteurs d'écran. C'est pourquoi l'élément cible doit se trouver dans le tableau : les utilisateurs du clavier et de lecteurs d'écran peuvent ainsi interagir normalement avec lui. |
 
 ## Slots

@@ -74,7 +74,6 @@ import {
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
-| `children` | `any` | Các hàng chứa nội dung dữ liệu chính của bảng. Trong biến thể `table`, đây là phần thân bảng mang ngữ nghĩa. Trong biến thể `list`, phần này có thể không mang ý nghĩa ngữ nghĩa nhưng vẫn chứa các hàng dữ liệu. |
 | `id` | `string \| undefined` | Định danh duy nhất của phần tử. |
 
 ## Slots

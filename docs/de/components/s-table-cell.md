@@ -75,7 +75,6 @@ import {
 
 | Prop | Typ | Beschreibung |
 | --- | --- | --- |
-| `children` | `any` | Der Inhalt innerhalb der Tabellenzelle, die einen einzelnen Datenpunkt in der Rasterstruktur der Tabelle darstellt. |
 | `id` | `string \| undefined` | Eine eindeutige Kennung für das Element. |
 
 ## Slots

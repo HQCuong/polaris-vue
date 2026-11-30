@@ -59,7 +59,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | 类型 | 说明 |
 | --- | --- | --- |
-| `children` | `any` | UnorderededList 的内容。只接受 `ListItem` 组件。 |
 | `id` | `string \| undefined` | 元素的唯一标识符。 |
 
 ## Slots

@@ -167,6 +167,9 @@ for (const raw of rawComponents) {
       continue
     }
 
+    // Same filter as scripts/generate.mjs: readonly members and `children` are not wrapper props.
+    if (field.readonly === true || /^readonly\s/.test(typeText) || field.name === 'children') continue
+
     props.push({ name: field.name, type: typeText, description, source })
   }
   props.sort((a, b) => a.name.localeCompare(b.name))

@@ -72,7 +72,6 @@ const value = ref('')
 | `accessibilityLabel` | `string` | 描述条目用途或内容的标签。设置后，会向使用辅助技术的买家朗读，为其提供更多上下文。 |
 | `disabled` | `boolean` | 禁用字段，不允许任何交互。 |
 | `error` | `any` | 向用户提示错误。字段会采用特定的样式处理，以传达必须立即解决的问题。 |
-| `files` | `readonly File[]` | 表示用户当前所选文件的 File 对象数组。此属性为只读，无法直接修改。要清除所选文件，请将 `value` prop 设置为空字符串或 null。 |
 | `label` | `any` | 用作字段标签的内容。 |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | 更改组件标签的可见性。 - `visible`：标签对所有用户可见。 - `exclusive`：标签在视觉上隐藏，但仍保留在无障碍树中。 |
 | `multiple` | `boolean` | 是否可以一次选择或拖放多个文件。 |

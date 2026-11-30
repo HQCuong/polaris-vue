@@ -180,9 +180,10 @@ Browser-verified behaviors of the Polaris elements
 
 ## SSR
 
-- The wrappers render the `s-*` element with attribute-mapped props as attributes. Props
-  that have no HTML attribute are set as DOM properties after mount, so they are not in
-  server-rendered HTML.
+- The wrappers render the `s-*` element with its props as attributes. A string, number or
+  boolean `v-model` (or `:value` / `:checked`) is rendered as an attribute too; array values
+  such as `SChoiceList`'s `values` are set as DOM properties once the element is defined, so
+  they are not in server-rendered HTML.
 - `useAppBridge()` on the server returns an object that throws when you read any property.
   Call App Bridge APIs from `onMounted()` or event handlers, not during `setup`.
 - `Modal` does not render its content during SSR or before `ui-modal` is defined.

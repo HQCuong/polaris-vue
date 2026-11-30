@@ -417,6 +417,7 @@ jobs:
         run: |
           npm run build:lib
           node scripts/check-dist-isolation.mjs
+          node scripts/check-bundle-size.mjs
 
       # Regenerates docs/app-bridge/types/ (and its translations) from the new types, so
       # the reference pages change in the same PR as the bump.

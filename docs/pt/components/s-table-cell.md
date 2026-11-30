@@ -75,7 +75,6 @@ import {
 
 | Prop | Tipo | Descrição |
 | --- | --- | --- |
-| `children` | `any` | O conteúdo exibido dentro da célula da tabela, que representa um único dado na estrutura de grade da tabela. |
 | `id` | `string \| undefined` | Um identificador exclusivo para o elemento. |
 
 ## Slots

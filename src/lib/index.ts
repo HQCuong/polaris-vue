@@ -1,3 +1,10 @@
 export * from './generated/components'
 export * from './generated/types'
-export * from './runtime/createWrapper'
+// Types only: `createWrapper` and the component metadata are internal.
+export type {
+  EventListenerProps,
+  ModelModifiers,
+  ModelProps,
+  PolarisElementTag,
+  WrapperComponent,
+} from './runtime/createWrapper'

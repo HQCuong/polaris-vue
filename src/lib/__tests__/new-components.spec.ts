@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { SButton, SEmptyState, SIcon, SNumber, SProgress, SText } from '../generated/components'
 import type { NumberProps, ProgressProps } from '../generated/types'
-import { metadata } from '../generated/metadata'
+import { SEmptyStateMeta } from '../generated/metadata'
 
 // Components added in @shopify/polaris-types 1.1.0. Their runtime behavior was verified in a
 // browser against polaris-1.js (and polaris-2.0-rc.js); these specs pin the wrapper-side
@@ -52,7 +52,7 @@ describe('SEmptyState', () => {
   const namedSlots = ['graphic', 'primary-action', 'secondary-actions', 'subheading']
 
   it('declares the named slots the docs example uses', () => {
-    expect(metadata.SEmptyState.slots).toEqual(expect.arrayContaining(namedSlots))
+    expect(SEmptyStateMeta.slots).toEqual(expect.arrayContaining(namedSlots))
   })
 
   it('forwards every named slot with a matching slot attribute', () => {

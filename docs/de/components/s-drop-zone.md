@@ -72,7 +72,6 @@ entspricht:
 | `accessibilityLabel` | `string` | Ein Label, das den Zweck oder Inhalt des Eintrags beschreibt. Wenn gesetzt, wird es Käufern, die assistive Technologien nutzen, vorgelesen und gibt ihnen mehr Kontext. |
 | `disabled` | `boolean` | Deaktiviert das Feld und verhindert jegliche Interaktion. |
 | `error` | `any` | Zeigt dem Nutzer einen Fehler an. Das Feld erhält eine besondere Gestaltung, um Probleme zu kennzeichnen, die sofort behoben werden müssen. |
-| `files` | `readonly File[]` | Ein Array von File-Objekten mit den aktuell vom Nutzer ausgewählten Dateien. Diese Eigenschaft ist schreibgeschützt und kann nicht direkt geändert werden. Um die ausgewählten Dateien zu leeren, die Prop `value` auf einen leeren String oder null setzen. |
 | `label` | `any` | Inhalt, der als Label des Felds verwendet wird. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | Ändert die Sichtbarkeit des Labels der Komponente. - `visible`: Das Label ist für alle Nutzer sichtbar. - `exclusive`: Das Label ist visuell ausgeblendet, bleibt aber im Accessibility Tree. |
 | `multiple` | `boolean` | Ob mehrere Dateien gleichzeitig ausgewählt oder abgelegt werden können. |

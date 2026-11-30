@@ -67,7 +67,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | 타입 | 설명 |
 | --- | --- | --- |
-| `children` | `any` | OrderededList의 콘텐츠입니다. `ListItem` 컴포넌트만 허용합니다. |
 | `id` | `string \| undefined` | 요소의 고유 식별자입니다. |
 
 ## Slots

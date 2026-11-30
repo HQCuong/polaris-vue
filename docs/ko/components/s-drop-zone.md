@@ -72,7 +72,6 @@ const value = ref('')
 | `accessibilityLabel` | `string` | 항목의 목적이나 내용을 설명하는 레이블입니다. 설정하면 보조 기술을 사용하는 구매자에게 읽혀 더 많은 맥락을 제공합니다. |
 | `disabled` | `boolean` | 필드를 비활성화하여 모든 상호작용을 막습니다. |
 | `error` | `any` | 사용자에게 오류를 표시합니다. 즉시 해결해야 하는 문제를 전달하기 위해 필드에 특정한 스타일이 적용됩니다. |
-| `files` | `readonly File[]` | 사용자가 현재 선택한 파일을 나타내는 File 객체 배열입니다. 이 속성은 읽기 전용이며 직접 수정할 수 없습니다. 선택된 파일을 지우려면 `value` prop을 빈 문자열이나 null로 설정하세요. |
 | `label` | `any` | 필드 레이블로 사용할 콘텐츠입니다. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | 컴포넌트 레이블의 표시 여부를 변경합니다. - `visible`: 레이블이 모든 사용자에게 표시됩니다. - `exclusive`: 레이블이 시각적으로는 숨겨지지만 접근성 트리에는 남아 있습니다. |
 | `multiple` | `boolean` | 여러 파일을 한 번에 선택하거나 드롭할 수 있는지 여부입니다. |

@@ -72,7 +72,6 @@ const value = ref('')
 | `accessibilityLabel` | `string` | Un libellé qui décrit l'objectif ou le contenu de l'élément. Lorsqu'il est défini, il est annoncé aux acheteurs utilisant des technologies d'assistance et leur apporte davantage de contexte. |
 | `disabled` | `boolean` | Désactive le champ, empêchant toute interaction. |
 | `error` | `any` | Signale une erreur à l'utilisateur. Le champ reçoit un traitement visuel spécifique pour signaler des problèmes à résoudre immédiatement. |
-| `files` | `readonly File[]` | Un tableau d'objets File représentant les fichiers actuellement sélectionnés par l'utilisateur. Cette propriété est en lecture seule et ne peut pas être modifiée directement. Pour effacer les fichiers sélectionnés, définissez la prop `value` sur une chaîne vide ou null. |
 | `label` | `any` | Contenu à utiliser comme libellé du champ. |
 | `labelAccessibilityVisibility` | `"visible" \| "exclusive"` | Modifie la visibilité du libellé du composant. - `visible` : le libellé est visible par tous les utilisateurs. - `exclusive` : le libellé est masqué visuellement mais reste dans l'arbre d'accessibilité. |
 | `multiple` | `boolean` | Indique si plusieurs fichiers peuvent être sélectionnés ou déposés à la fois. |

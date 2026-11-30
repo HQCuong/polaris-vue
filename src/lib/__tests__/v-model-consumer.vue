@@ -1,0 +1,31 @@
+<script setup lang="ts">
+// Type-only fixture: checked by `vue-tsc --build` (tsconfig.vitest.json), never run.
+// It pins the v-model types of the wrappers: each takes the type of the prop that
+// overrides.ts binds, and a wrapper without a mapping takes no v-model.
+import { ref } from 'vue'
+import { SButton, SCheckbox, SChoiceList, SSelect, STextField } from '../index'
+
+const text = ref('')
+const count = ref(0)
+const checked = ref(false)
+const values = ref<string[]>([])
+</script>
+
+<template>
+  <STextField v-model="text" label="Text" />
+  <STextField v-model.trim.lazy="text" label="Trimmed" />
+  <SSelect v-model="text" label="Select" />
+  <SCheckbox v-model="checked" label="Check" />
+  <SChoiceList v-model="values" label="Choices" />
+
+  <!-- @vue-expect-error SButton has no v-model -->
+  <SButton v-model="text">Button</SButton>
+  <!-- @vue-expect-error STextField models a string, not a number -->
+  <STextField v-model="count" label="Count" />
+  <!-- @vue-expect-error SCheckbox models a boolean -->
+  <SCheckbox v-model="text" label="Check" />
+  <!-- @vue-expect-error SChoiceList models a string[] -->
+  <SChoiceList v-model="text" label="Choices" />
+  <!-- @vue-expect-error .trim applies to string models only -->
+  <SCheckbox v-model.trim="checked" label="Check" />
+</template>

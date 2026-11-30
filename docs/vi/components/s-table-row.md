@@ -74,7 +74,6 @@ import {
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
-| `children` | `any` | Các ô dữ liệu được hiển thị trong hàng bảng này, mỗi ô chứa nội dung cho cột tương ứng. Chỉ chấp nhận các component table cell làm phần tử con. |
 | `clickDelegate` | `string \| undefined` | ID của một phần tử tương tác, chẳng hạn `s-link`, trong hàng, sẽ là mục tiêu của lượt nhấp khi hàng được nhấp. Đây là hành động chính của hàng; không nên dùng cho các hành động phụ. Đây là affordance chỉ dành cho nhấp chuột và không thêm affordance nào cho bàn phím hay trình đọc màn hình. Đó là lý do phần tử mục tiêu phải nằm trong bảng; để người dùng bàn phím và trình đọc màn hình có thể tương tác với nó như bình thường. |
 
 ## Slots

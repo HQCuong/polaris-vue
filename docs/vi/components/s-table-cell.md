@@ -75,7 +75,6 @@ import {
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
-| `children` | `any` | Nội dung được hiển thị bên trong ô bảng, đại diện cho một điểm dữ liệu trong cấu trúc lưới của bảng. |
 | `id` | `string \| undefined` | Định danh duy nhất của phần tử. |
 
 ## Slots

@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
+import { vModelOverrides } from '../src/lib/overrides.ts'
 import { domEventType } from './dom-event-types.mjs'
 import { renderTokensCss } from './tokens-lib.mjs'
 
@@ -88,6 +89,61 @@ assert(rawComponents.length > 0, 'no components with a tagName were found in the
 // Identifier-like JS property name: starts with a letter, only letters/digits.
 const IDENTIFIER_RE = /^[A-Za-z][A-Za-z0-9]*$/
 
+/** `<tag> <member>` for every manifest member left out of the public props. */
+const droppedMembers = []
+
+// How the runtime delivers a prop to the element (see `ComponentPropMeta.kind`):
+// - `boolean`: a bare attribute, present when on.
+// - `property`: a DOM property, assigned once the element is defined. Used for values an
+//   attribute cannot carry (arrays, objects, files, ...) and for every v-model prop, so
+//   the controlled value is set on the upgraded element rather than as an attribute that
+//   the element reads as its default.
+// - `attribute`: an attribute (Vue may still set it as a property when the element has one).
+// Template-literal types (s-image `aspectRatio`: `${number}/${number}`) are strings, so
+// their `${...}` placeholders don't count as an object type.
+const NON_PRIMITIVE_TYPE_RE = /\[\]|Array<|Record<|\{|=>|\bDate\b|\bFile\b|Element/
+
+function propKind(typeText, isModelProp) {
+  if (isModelProp) return 'property'
+  const withoutTemplateLiterals = typeText.replace(/`[^`]*`/g, '``')
+  if (NON_PRIMITIVE_TYPE_RE.test(withoutTemplateLiterals)) return 'property'
+  return typeText === 'boolean' ? 'boolean' : 'attribute'
+}
+
+// Two props backed by one attribute (`defaultValue` / `value` -> `value`, `defaultChecked` /
+// `checked` -> `checked`): the attribute is the element's default, so the `default*` prop is
+// marked `forceAttribute` and the runtime writes it with Vue's `^` attribute key. Without
+// that Vue sees `value in el` and sets the `value` property, leaving `defaultValue` empty.
+function isDefaultOf(candidate, controlled) {
+  return candidate.name === `default${controlled.name.charAt(0).toUpperCase()}${controlled.name.slice(1)}`
+}
+
+function markSharedAttributes(tagName, props) {
+  const byAttribute = new Map()
+  for (const prop of props) {
+    if (!prop.attribute) continue
+    const group = byAttribute.get(prop.attribute) ?? []
+    group.push(prop)
+    byAttribute.set(prop.attribute, group)
+  }
+  for (const [attribute, group] of byAttribute) {
+    if (group.length < 2) continue
+    const names = group.map((p) => p.name).join(', ')
+    assert(group.length === 2, `"${tagName}" has ${group.length} props on attribute "${attribute}": ${names}`)
+    const [a, b] = group
+    const defaultProp = isDefaultOf(a, b) ? a : isDefaultOf(b, a) ? b : null
+    assert(
+      defaultProp,
+      `"${tagName}" props ${names} share attribute "${attribute}" but neither is the other's default* prop`,
+    )
+    assert(
+      defaultProp.kind !== 'property',
+      `"${tagName}" prop "${defaultProp.name}" shares attribute "${attribute}" but is not attribute-typed`,
+    )
+    defaultProp.forceAttribute = true
+  }
+}
+
 function toPascalCase(kebab) {
   return kebab
     .split('-')
@@ -127,6 +183,8 @@ for (const raw of rawComponents) {
   // `methods` instead of `props`. Setting an HTML attribute for a method does nothing.
   const FUNCTION_TYPE_RE = /=>/
 
+  const vModel = vModelOverrides[raw.tagName]
+
   const props = []
   const methods = []
   for (const field of fields) {
@@ -143,14 +201,30 @@ for (const raw of rawComponents) {
       continue
     }
 
+    // Not settable from a template: readonly members (e.g. s-drop-zone `files`, typed
+    // `readonly File[]`) and `children`, an artifact of the Preact-based element typings.
+    if (field.readonly === true || /^readonly\s/.test(typeText) || field.name === 'children') {
+      droppedMembers.push(`${raw.tagName} ${field.name}`)
+      continue
+    }
+
     const attr = attributesByFieldName.get(field.name.toLowerCase())
     props.push({
       name: field.name,
       attribute: attr ? attr.name : null,
       type: typeText,
+      kind: propKind(typeText, vModel?.prop === field.name),
     })
   }
   props.sort((a, b) => a.name.localeCompare(b.name))
+  markSharedAttributes(raw.tagName, props)
+  if (vModel) {
+    const modelProp = props.find((p) => p.name === vModel.prop)
+    assert(
+      modelProp,
+      `overrides.ts binds v-model of "${raw.tagName}" to "${vModel.prop}", which is not a prop of it`,
+    )
+  }
   methods.sort((a, b) => a.name.localeCompare(b.name))
 
   const events = (raw.events ?? []).map((e) => {
@@ -171,6 +245,7 @@ for (const raw of rawComponents) {
     events,
     slots,
     methods,
+    vModel,
   })
 }
 
@@ -260,34 +335,37 @@ function jsonLiteral(value) {
 // metadata.ts
 // ---------------------------------------------------------------------------
 
+// One exported const per component, and no aggregate object: `components.ts` imports each
+// const by name, so a bundler drops the metadata of every wrapper an app does not import.
+function renderPropMeta(p) {
+  const fields = [
+    `name: ${jsonLiteral(p.name)}`,
+    `attribute: ${jsonLiteral(p.attribute)}`,
+    `kind: ${jsonLiteral(p.kind)}`,
+  ]
+  if (p.kind === 'property' && p.type === 'boolean') fields.push('boolean: true')
+  if (p.forceAttribute) fields.push('forceAttribute: true')
+  return `{ ${fields.join(', ')} }`
+}
+
 function renderMetadata() {
   const lines = []
   lines.push(banner())
   lines.push("import type { ComponentMeta } from '../runtime/createWrapper'")
   lines.push('')
-  lines.push('export interface Metadata {')
   for (const c of components) {
-    lines.push(`  ${c.exportName}: ComponentMeta`)
-  }
-  lines.push('}')
-  lines.push('')
-  lines.push('export const metadata: Metadata = {')
-  for (const c of components) {
-    lines.push(`  ${c.exportName}: {`)
-    lines.push(`    tagName: ${jsonLiteral(c.tagName)},`)
-    lines.push('    props: [')
+    lines.push(`export const ${c.exportName}Meta: ComponentMeta = {`)
+    lines.push(`  tagName: ${jsonLiteral(c.tagName)},`)
+    lines.push('  props: [')
     for (const p of c.props) {
-      lines.push(
-        `      { name: ${jsonLiteral(p.name)}, attribute: ${jsonLiteral(p.attribute)}, type: ${jsonLiteral(p.type)} },`,
-      )
+      lines.push(`    ${renderPropMeta(p)},`)
     }
-    lines.push('    ],')
-    lines.push(`    events: ${jsonLiteral(c.events.map((e) => e.name))},`)
-    lines.push(`    slots: ${jsonLiteral(c.slots)},`)
-    lines.push('  },')
+    lines.push('  ],')
+    lines.push(`  events: ${jsonLiteral(c.events.map((e) => e.name))},`)
+    lines.push(`  slots: ${jsonLiteral(c.slots)},`)
+    lines.push('}')
+    lines.push('')
   }
-  lines.push('}')
-  lines.push('')
   return lines.join('\n')
 }
 
@@ -354,7 +432,7 @@ function renderComponents() {
   const lines = []
   lines.push(banner())
   lines.push("import { createWrapper } from '../runtime/createWrapper'")
-  lines.push("import { metadata } from './metadata'")
+  lines.push(`import { ${components.map((c) => `${c.exportName}Meta`).join(', ')} } from './metadata'`)
   const typeImports = components.flatMap((c) =>
     c.methods.length > 0
       ? [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
@@ -363,12 +441,15 @@ function renderComponents() {
   lines.push(`import type { ${typeImports.join(', ')} } from './types'`)
   lines.push('')
   for (const c of components) {
-    const typeArgs =
-      c.methods.length > 0
-        ? `${c.typeName}Props, ${c.typeName}Events, ${c.typeName}Element`
-        : `${c.typeName}Props, ${c.typeName}Events`
+    const typeArgs = [`${c.typeName}Props`, `${c.typeName}Events`]
+    if (c.methods.length > 0 || c.vModel) {
+      typeArgs.push(c.methods.length > 0 ? `${c.typeName}Element` : 'HTMLElement')
+    }
+    // The v-model type: the type of the prop overrides.ts binds `modelValue` to.
+    if (c.vModel) typeArgs.push(`NonNullable<${c.typeName}Props[${jsonLiteral(c.vModel.prop)}]>`)
+    // `#__PURE__` lets bundlers drop the wrappers an app does not import.
     lines.push(
-      `export const ${c.exportName} = createWrapper<${typeArgs}>(metadata.${c.exportName})`,
+      `export const ${c.exportName} = /*#__PURE__*/ createWrapper<${typeArgs.join(', ')}>(${c.exportName}Meta)`,
     )
   }
   lines.push('')
@@ -440,6 +521,7 @@ writeFileSync(
 )
 
 console.warn(`[generate] wrote ${components.length} components to ${path.relative(repoRoot, outDir)}`)
+console.warn(`[generate] left out of the props (readonly or children): ${droppedMembers.join(', ')}`)
 
 // tokens/tokens.css from the committed tokens/tokens.json (offline; the extraction from the
 // Polaris CDN is a separate step, `node scripts/extract-tokens.mjs`).

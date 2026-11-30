@@ -74,7 +74,6 @@ import {
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
-| `children` | `any` | Các ô header định nghĩa các cột của bảng. Chỉ chấp nhận các component table header làm phần tử con, mỗi header đại diện cho một cột và cung cấp nhãn cho cột đó. |
 | `id` | `string \| undefined` | Định danh duy nhất của phần tử. |
 
 ## Slots

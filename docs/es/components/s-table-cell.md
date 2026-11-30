@@ -75,7 +75,6 @@ import {
 
 | Prop | Tipo | Descripción |
 | --- | --- | --- |
-| `children` | `any` | El contenido que se muestra dentro de la celda de tabla, que representa un único dato en la estructura de cuadrícula de la tabla. |
 | `id` | `string \| undefined` | Un identificador único para el elemento. |
 
 ## Slots

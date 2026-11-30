@@ -59,7 +59,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Проп | Тип | Описание |
 | --- | --- | --- |
-| `children` | `any` | Содержимое UnorderededList. Принимает только компоненты `ListItem`. |
 | `id` | `string \| undefined` | Уникальный идентификатор элемента. |
 
 ## Слоты

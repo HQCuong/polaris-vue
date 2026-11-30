@@ -75,7 +75,6 @@ import {
 
 | Prop | Type | विवरण |
 | --- | --- | --- |
-| `children` | `any` | table cell के अंदर दिखाई जाने वाली सामग्री, जो table की grid संरचना में एक अकेले data point को दर्शाती है। |
 | `id` | `string \| undefined` | element के लिए एक unique identifier। |
 
 ## Slots

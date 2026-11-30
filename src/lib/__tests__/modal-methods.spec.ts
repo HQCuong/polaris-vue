@@ -3,11 +3,11 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { SButton, SModal } from '../generated/components'
 import type { ModalElement } from '../generated/types'
-import { metadata } from '../generated/metadata'
+import { SModalMeta } from '../generated/metadata'
 
 describe('SModal method fields', () => {
   it('does not list hideOverlay/showOverlay/toggleOverlay as props in generated metadata', () => {
-    const propNames = metadata.SModal.props.map((p) => p.name)
+    const propNames = SModalMeta.props.map((p) => p.name)
     expect(propNames).not.toContain('hideOverlay')
     expect(propNames).not.toContain('showOverlay')
     expect(propNames).not.toContain('toggleOverlay')
@@ -35,10 +35,10 @@ describe('SModal method fields', () => {
   })
 
   it('forwards an undocumented slot name too, proving forwarding is not gated on meta.slots', () => {
-    // "somethingCustom" is not in metadata.SModal.slots — the factory must forward it
+    // "somethingCustom" is not in SModalMeta.slots — the factory must forward it
     // anyway, since it now iterates the user-provided slots rather than the manifest's
     // (potentially wrong or incomplete) slot-name list.
-    expect(metadata.SModal.slots).not.toContain('somethingCustom')
+    expect(SModalMeta.slots).not.toContain('somethingCustom')
 
     const wrapper = mount(SModal, {
       slots: {

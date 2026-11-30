@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | The data cells displayed within this table row, with each cell containing content for its corresponding column. Only accepts table cell components as children. |
 | `clickDelegate` | `string \| undefined` | The ID of an interactive element, such as `s-link`, in the row that will be the target of the click when the row is clicked. This is the primary action for the row; it should not be used for secondary actions. This is a click-only affordance, and does not introduce any keyboard or screen reader affordances. Which is why the target element must be in the table; so that keyboard and screen reader users can interact with it normally. |
 
 ## Slots

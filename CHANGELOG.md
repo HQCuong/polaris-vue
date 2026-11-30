@@ -11,6 +11,55 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Added
+
+- `v-model` modifiers on the form wrappers: `.lazy` updates the model on `change` instead of
+  `input`, and `.trim` and `.number` work on the string models (`STextField`, `SSelect`, …).
+  `modelModifiers` is no longer passed through to the element as an attribute.
+
+### Changed
+
+- **Breaking (types):** `v-model` is typed per wrapper, with the type of the prop it binds:
+  `string` for the text-like fields and `SSelect`, `boolean` for `SCheckbox` and `SSwitch`,
+  `string[]` for `SChoiceList`. Before, any value was accepted. `v-model` on a wrapper
+  without a binding (`<SButton v-model="x">`) is now a type error. With `.number`, type the
+  bound ref as `string | number`.
+- **Breaking (types):** `WrapperComponent` takes the v-model type as a fourth type parameter
+  (`WrapperComponent<Props, Events, Element, Model>`); without it, the wrapper has no
+  `modelValue`.
+- The main entry is tree-shakeable: importing one wrapper bundles only that wrapper and the
+  shared runtime (about 5 kB minified for `SButton` alone, was about 143 kB). The package
+  declares `"sideEffects": ["**/*.css"]`, so `import 'polaris-vue-elements/tokens.css'` still
+  works.
+- `package.json` `exports` now has a `"default"` condition next to every `"import"`, for
+  tools that resolve without the `import` condition.
+
+### Fixed
+
+- `v-model` and `:value` (`:checked`, `:values`) are set as properties on the element once
+  the Polaris runtime has defined it, so they are correct when `polaris-2.js` loads after
+  your app mounts. Before, `SChoiceList v-model` ended up empty and `SSelect v-model`
+  showed its first option. A string, number or boolean model is also rendered as an
+  attribute, so server-rendered HTML and the first paint show it.
+- `defaultValue` (and `defaultChecked`, `defaultSelected`, `defaultPressed`,
+  `defaultIndeterminate`, `defaultView`) always set the element's attribute, that is its
+  default. Before, `<STextField default-value="initial">` set the `value` property when the
+  runtime was already loaded, and `defaultValue` stayed empty. When both are set, the
+  controlled value (`v-model` or `value`) wins.
+
+### Removed
+
+- **Breaking:** `createWrapper`, `ComponentMeta` and `ComponentPropMeta` are no longer
+  exported from `polaris-vue-elements`; they are internal. The types `WrapperComponent`,
+  `PolarisElementTag`, `EventListenerProps`, `ModelProps` and `ModelModifiers` are still
+  exported, as types only. If you built your own wrappers with `createWrapper`, use a raw
+  `<s-*>` tag or one of the exported wrappers instead.
+- **Breaking (types):** props that cannot be set from a template are no longer on the
+  wrappers: `files` on `SDropZone` (read-only; read it from the element, for example in a
+  `change` handler: `$event.target.files`), and `children` on `SListItem`,
+  `SOrderedList`, `SUnorderedList`, `STableBody`, `STableRow`, `STableHeaderRow` and
+  `STableCell` (an artifact of Shopify's typings; use the default slot).
+
 ## [0.7.1] - 2026-11-30
 
 ### Added

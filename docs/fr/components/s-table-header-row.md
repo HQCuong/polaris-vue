@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | Les cellules d'en-tête qui définissent les colonnes du tableau. N'accepte que des composants table header comme enfants, chaque en-tête représentant une colonne et fournissant son libellé. |
 | `id` | `string \| undefined` | Un identifiant unique pour l'élément. |
 
 ## Slots

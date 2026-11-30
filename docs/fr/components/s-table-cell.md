@@ -75,7 +75,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | Le contenu affiché dans la cellule du tableau, qui représente une seule donnée dans la structure en grille du tableau. |
 | `id` | `string \| undefined` | Un identifiant unique pour l'élément. |
 
 ## Slots

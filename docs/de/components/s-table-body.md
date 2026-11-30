@@ -74,7 +74,6 @@ import {
 
 | Prop | Typ | Beschreibung |
 | --- | --- | --- |
-| `children` | `any` | Die Zeilen mit dem Hauptdateninhalt der Tabelle. In der Variante `table` entspricht dies dem semantischen Tabellenkörper. In der Variante `list` hat dies eventuell keine semantische Bedeutung, enthält aber dennoch die Datenzeilen. |
 | `id` | `string \| undefined` | Eine eindeutige Kennung für das Element. |
 
 ## Slots

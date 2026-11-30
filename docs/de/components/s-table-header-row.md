@@ -74,7 +74,6 @@ import {
 
 | Prop | Typ | Beschreibung |
 | --- | --- | --- |
-| `children` | `any` | Die Kopfzellen, die die Spalten der Tabelle definieren. Akzeptiert nur Tabellenkopf-Komponenten als Kindelemente; jede Kopfzelle stellt eine Spalte dar und liefert deren Beschriftung. |
 | `id` | `string \| undefined` | Eine eindeutige Kennung für das Element. |
 
 ## Slots

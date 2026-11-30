@@ -50,7 +50,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | 类型 | 说明 |
 | --- | --- | --- |
-| `children` | `any` | 列表项中显示的内容。列表项表示有序或无序列表中的单个条目。 |
 | `id` | `string \| undefined` | 元素的唯一标识符。 |
 
 ## Slots

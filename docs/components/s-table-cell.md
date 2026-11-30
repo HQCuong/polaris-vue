@@ -75,7 +75,6 @@ import {
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `children` | `any` | The content displayed within the table cell, which represents a single data point in the table's grid structure. |
 | `id` | `string \| undefined` | A unique identifier for the element. |
 
 ## Slots

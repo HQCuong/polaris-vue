@@ -74,7 +74,6 @@ import {
 
 | Prop | Type | विवरण |
 | --- | --- | --- |
-| `children` | `any` | इस table row के अंदर दिखाई जाने वाली data cells, जिनमें से हर cell अपने संबंधित column की सामग्री रखती है। children के रूप में केवल table cell components स्वीकार करता है। |
 | `clickDelegate` | `string \| undefined` | row में किसी interactive element, जैसे `s-link`, की ID, जो row पर click होने पर click का target होगा। यह row का primary action है; इसका उपयोग secondary actions के लिए नहीं करना चाहिए। यह केवल click के लिए सुविधा है, और कोई keyboard या screen reader सुविधा नहीं जोड़ता। इसीलिए target element का table में होना ज़रूरी है, ताकि keyboard और screen reader users उसके साथ सामान्य रूप से interact कर सकें। |
 
 ## Slots

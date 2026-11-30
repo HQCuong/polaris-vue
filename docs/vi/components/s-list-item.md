@@ -50,7 +50,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | Kiểu | Mô tả |
 | --- | --- | --- |
-| `children` | `any` | Nội dung được hiển thị bên trong list item, đại diện cho một mục trong danh sách có thứ tự hoặc không có thứ tự. |
 | `id` | `string \| undefined` | Định danh duy nhất của phần tử. |
 
 ## Slots

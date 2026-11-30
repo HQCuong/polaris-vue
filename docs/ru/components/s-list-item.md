@@ -50,7 +50,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Проп | Тип | Описание |
 | --- | --- | --- |
-| `children` | `any` | Содержимое элемента списка — одной записи в нумерованном или маркированном списке. |
 | `id` | `string \| undefined` | Уникальный идентификатор элемента. |
 
 ## Слоты

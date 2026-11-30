@@ -3,19 +3,40 @@ import { vModelOverrides } from '../overrides'
 import { assignSlot } from './slotChildren'
 
 /**
+ * How a prop reaches the element, decided by the generator from the manifest:
+ * - `attribute`: written under its attribute name, so Vue sets the attribute, or the
+ *   property when the (defined) element has one.
+ * - `boolean`: like `attribute`, as a bare attribute that is present when the prop is on.
+ * - `property`: assigned as a DOM property once the element is defined (see
+ *   `deliverProperties`), and also written as an attribute when the value is a string,
+ *   number or boolean, for SSR and first paint. Used for arrays and objects, and for the
+ *   v-model prop of every tag in `overrides.ts`.
+ */
+export type PropKind = 'attribute' | 'boolean' | 'property'
+
+/**
  * Describes a single prop derived from the Custom Elements Manifest.
+ * @internal
  */
 export interface ComponentPropMeta {
   /** camelCase JS property name (e.g. `accessibilityLabel`). */
   name: string
   /** Lowercase HTML attribute name, or `null` when the prop is property-only. */
   attribute: string | null
-  /** The manifest type text, verbatim (e.g. `"auto" | "primary" | "secondary"`). */
-  type: string
+  kind: PropKind
+  /** A `property` prop whose manifest type is `boolean` (`''` counts as on). */
+  boolean?: true
+  /**
+   * The prop shares its attribute with another prop and is the `default*` one
+   * (`defaultValue` next to `value`): it is written with Vue's `^` key, so it always lands
+   * on the attribute (the element's default) and never on the other prop's property.
+   */
+  forceAttribute?: true
 }
 
 /**
  * Describes a single Polaris web component, as derived from the manifest.
+ * @internal
  */
 export interface ComponentMeta {
   /** The custom element tag name (e.g. `s-button`). */
@@ -37,16 +58,45 @@ export type EventListenerProps<E> = {
 }
 
 /**
+ * The `v-model` modifiers a wrapper accepts: `.lazy` (update on `change` instead of
+ * `input`) everywhere, `.trim` and `.number` only for string models.
+ */
+export type ModelModifiers<M> = [M] extends [string]
+  ? { lazy?: boolean; trim?: boolean; number?: boolean }
+  : { lazy?: boolean }
+
+/**
+ * The `v-model` props of a wrapper whose model type is `M`. When `M` is `never` (the tag
+ * has no v-model mapping in `overrides.ts`) the only key is `modelValue?: never`: Vue
+ * templates accept unknown props as fallthrough attributes, so without it vue-tsc would
+ * let `<SButton v-model="x">` through; with it, any bound value is a type error.
+ */
+export type ModelProps<M> = [M] extends [never]
+  ? { modelValue?: never }
+  : {
+      modelValue?: M
+      'onUpdate:modelValue'?: (value: M) => void
+      modelModifiers?: ModelModifiers<M>
+    }
+
+/**
  * A lightweight constructor-shaped type for the props of a generated wrapper component,
  * used purely so callers (and template type-checking) see the manifest-derived prop
  * and event-listener types. Deliberately not `DefineComponent<...>` — casting to that
  * type here trips a TS "two different types with this name" recursion error, since the
  * concrete component defined below is itself a `DefineComponent` instantiated with
  * different type args.
+ *
+ * `M` is the v-model type; the default `never` means the wrapper has no v-model.
  */
-export type WrapperComponent<P, E = UnknownRecord, El extends HTMLElement = HTMLElement> = {
+export type WrapperComponent<
+  P,
+  E = UnknownRecord,
+  El extends HTMLElement = HTMLElement,
+  M = never,
+> = {
   new (): {
-    $props: Partial<P> & EventListenerProps<E> & { modelValue?: unknown }
+    $props: Partial<P> & EventListenerProps<E> & ModelProps<M>
     /**
      * The wrapped custom element's root DOM node, typed to include any imperative
      * methods declared on it (e.g. `ModalElement#showOverlay`). Vue single-root
@@ -80,32 +130,87 @@ function isBooleanOn(value: unknown): boolean {
   return value === '' || Boolean(value)
 }
 
-function applyElementProperties(el: unknown, bindings: Array<[string, unknown]>): void {
-  const target = el as UnknownRecord
-  for (const [key, value] of bindings) {
+function isPrimitive(value: unknown): value is string | number | boolean {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+}
+
+/** Writes an attribute value: booleans as a bare attribute when on, removed when off. */
+function setAttributeValue(target: UnknownRecord, key: string, value: unknown): void {
+  if (typeof value === 'boolean') {
+    if (value) target[key] = ''
+    else delete target[key]
+  } else {
     target[key] = value
   }
+}
+
+/**
+ * Property values waiting for their element's tag to be defined, per element. Only the
+ * latest render's values are kept, so a value set before the runtime loaded never
+ * overwrites a newer one.
+ */
+const pendingProperties = new WeakMap<Element, Map<string, unknown>>()
+
+function assignProperties(el: Element, values: Map<string, unknown>): void {
+  const target = el as unknown as UnknownRecord
+  for (const [key, value] of values) {
+    if (!Object.is(target[key], value)) target[key] = value
+  }
+}
+
+/**
+ * Assigns `property` props on the element. Called from `onVnodeMounted` /
+ * `onVnodeUpdated`, which run after the element's children are mounted (so `<s-select>`
+ * already has its options when it receives `value`).
+ *
+ * When the tag is not defined yet (the Polaris runtime loads after the app mounted), the
+ * values wait for `customElements.whenDefined(tag)`. Assigning them earlier would create
+ * own properties on the un-upgraded element, which the upgrade then ignores or which
+ * shadow the element's own accessors.
+ */
+function deliverProperties(el: Element, tagName: string, values: Map<string, unknown>): void {
+  if (typeof customElements === 'undefined' || customElements.get(tagName)) {
+    pendingProperties.delete(el)
+    assignProperties(el, values)
+    return
+  }
+  const waiting = pendingProperties.has(el)
+  pendingProperties.set(el, new Map(values))
+  if (waiting) return
+  void customElements.whenDefined(tagName).then(() => {
+    const latest = pendingProperties.get(el)
+    pendingProperties.delete(el)
+    if (latest) assignProperties(el, latest)
+    return undefined
+  })
 }
 
 /**
  * Creates a Vue component that wraps a single Polaris custom element.
  *
  * - All manifest-derived props are declared so they don't leak into `$attrs`.
- * - Props that map to an HTML attribute are serialized onto the element as attributes
- *   (booleans render as an empty-string attribute when `true` or written as a bare attribute,
- *   and are omitted otherwise).
- * - Props that are property-only (no matching attribute) are assigned directly as DOM
- *   properties on the element once it is mounted/updated.
+ * - Each prop reaches the element according to its `kind` (see `PropKind`): `attribute`
+ *   and `boolean` props go into the vnode under their attribute name, `property` props are
+ *   assigned as DOM properties once the element is defined (plus an attribute for
+ *   primitive values, so SSR and first paint show them). A `forceAttribute` prop (the
+ *   `default*` half of a shared attribute) uses Vue's `^` key so it stays an attribute; when
+ *   its controlled sibling is set too, the controlled value wins that attribute.
  * - Any remaining `$attrs` (class, style, aria-*, native event listeners, arbitrary
  *   attributes) are passed straight through to the underlying element.
- * - When the tag has a v-model mapping in `overrides.ts`, a `modelValue` prop is
- *   accepted and an `update:modelValue` event is emitted from the mapped DOM event.
+ * - When the tag has a v-model mapping in `overrides.ts`, `modelValue` and `modelModifiers`
+ *   props are accepted and an `update:modelValue` event is emitted from the mapped DOM
+ *   event (`change` instead of `input` with `.lazy`, when the element has a `change`
+ *   event). `.trim` and `.number` are applied by Vue's `emit` itself, which reads the
+ *   modifiers from the vnode; declaring `modelModifiers` only keeps it off the element.
+ *
+ * @internal
  */
 export function createWrapper<
   P extends object = UnknownRecord,
   E extends object = UnknownRecord,
   El extends HTMLElement = HTMLElement,
->(meta: ComponentMeta): WrapperComponent<P, E, El> {
+  M = never,
+>(meta: ComponentMeta): WrapperComponent<P, E, El, M> {
   const vModel = vModelOverrides[meta.tagName]
 
   const propsDef: Record<string, { type: null; default: undefined }> = {}
@@ -114,6 +219,7 @@ export function createWrapper<
   }
   if (vModel) {
     propsDef.modelValue = { type: null, default: undefined }
+    propsDef.modelModifiers = { type: null, default: undefined }
   }
 
   const component = defineComponent({
@@ -124,39 +230,49 @@ export function createWrapper<
     setup(props, { attrs, slots, emit }) {
       return () => {
         const finalAttrs: UnknownRecord = { ...attrs }
-        const propertyBindings: Array<[string, unknown]> = []
+        const properties = new Map<string, unknown>()
+        // Attributes of `property` props, written after the loop so they win over a
+        // `forceAttribute` sibling on the same attribute.
+        const controlledAttributes: Array<[string, unknown]> = []
         const typedProps = props as UnknownRecord
 
         for (const prop of meta.props) {
-          const value = typedProps[prop.name]
+          let value = typedProps[prop.name]
+          if (vModel && prop.name === vModel.prop && typedProps.modelValue !== undefined) {
+            value = typedProps.modelValue
+          }
           if (value === undefined) continue
-          if (prop.attribute) {
-            if (prop.type === 'boolean') {
-              if (isBooleanOn(value)) finalAttrs[prop.attribute] = ''
-            } else {
-              finalAttrs[prop.attribute] = value
+
+          if (prop.kind === 'property') {
+            if (prop.boolean) value = isBooleanOn(value)
+            properties.set(prop.name, value)
+            if (prop.attribute && isPrimitive(value)) {
+              controlledAttributes.push([`^${prop.attribute}`, value])
             }
+            continue
+          }
+
+          const key = prop.attribute
+            ? prop.forceAttribute
+              ? `^${prop.attribute}`
+              : prop.attribute
+            : prop.name
+          if (prop.kind === 'boolean') {
+            if (isBooleanOn(value)) finalAttrs[key] = ''
           } else {
-            propertyBindings.push([prop.name, value])
+            finalAttrs[key] = value
           }
         }
 
-        if (vModel) {
-          const modelValue = typedProps.modelValue
-          if (modelValue !== undefined) {
-            const propMeta = meta.props.find((prop) => prop.name === vModel.prop)
-            if (propMeta?.attribute) {
-              if (propMeta.type === 'boolean') {
-                if (isBooleanOn(modelValue)) finalAttrs[propMeta.attribute] = ''
-              } else {
-                finalAttrs[propMeta.attribute] = modelValue
-              }
-            } else {
-              propertyBindings.push([vModel.prop, modelValue])
-            }
-          }
+        for (const [key, value] of controlledAttributes) {
+          setAttributeValue(finalAttrs, key, value)
+        }
 
-          const eventKey = `on${vModel.event.charAt(0).toUpperCase()}${vModel.event.slice(1)}`
+        if (vModel) {
+          const modifiers = typedProps.modelModifiers as Record<string, unknown> | undefined
+          const modelEvent =
+            modifiers?.lazy && meta.events.includes('change') ? 'change' : vModel.event
+          const eventKey = `on${modelEvent.charAt(0).toUpperCase()}${modelEvent.slice(1)}`
           const existing = finalAttrs[eventKey]
           const userListeners = (
             Array.isArray(existing) ? existing : existing ? [existing] : []
@@ -170,13 +286,12 @@ export function createWrapper<
           }
         }
 
-        if (propertyBindings.length > 0) {
-          finalAttrs.onVnodeMounted = (vnode: { el: unknown }) => {
-            applyElementProperties(vnode.el, propertyBindings)
+        if (properties.size > 0) {
+          const deliver = (vnode: VNode) => {
+            if (vnode.el) deliverProperties(vnode.el as Element, meta.tagName, properties)
           }
-          finalAttrs.onVnodeUpdated = (vnode: { el: unknown }) => {
-            applyElementProperties(vnode.el, propertyBindings)
-          }
+          finalAttrs.onVnodeMounted = deliver
+          finalAttrs.onVnodeUpdated = deliver
         }
 
         const children: VNode[] = []
@@ -196,5 +311,5 @@ export function createWrapper<
     },
   })
 
-  return component as unknown as WrapperComponent<P, E, El>
+  return component as unknown as WrapperComponent<P, E, El, M>
 }

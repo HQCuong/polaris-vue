@@ -74,7 +74,6 @@ import {
 
 | Prop | Tipo | Descrição |
 | --- | --- | --- |
-| `children` | `any` | As células de cabeçalho que definem as colunas da tabela. Aceita apenas componentes de cabeçalho de tabela como filhos, em que cada cabeçalho representa uma coluna e fornece seu rótulo. |
 | `id` | `string \| undefined` | Um identificador exclusivo para o elemento. |
 
 ## Slots

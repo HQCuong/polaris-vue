@@ -53,6 +53,10 @@ jobs:
       - name: Main entry is isolated from App Bridge
         run: node scripts/check-dist-isolation.mjs
 
+      # Importing one wrapper must not bundle all of them (tree-shaking of the main entry).
+      - name: Main entry tree-shakes
+        run: node scripts/check-bundle-size.mjs
+
       # Same freshness check release.yml runs, so a PR can't pass here and then fail the release.
       - name: Verify generated code is up to date
         run: |

@@ -75,7 +75,6 @@ import {
 
 | Prop | 类型 | 说明 |
 | --- | --- | --- |
-| `children` | `any` | 表格单元格中显示的内容。单元格表示表格网格结构中的单个数据点。 |
 | `id` | `string \| undefined` | 元素的唯一标识符。 |
 
 ## Slots

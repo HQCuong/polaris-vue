@@ -50,7 +50,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | Tipo | Descripción |
 | --- | --- | --- |
-| `children` | `any` | El contenido que se muestra dentro del elemento de lista, que representa una sola entrada de una lista ordenada o no ordenada. |
 | `id` | `string \| undefined` | Un identificador único para el elemento. |
 
 ## Slots

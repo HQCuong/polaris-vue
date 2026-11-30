@@ -50,7 +50,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | 타입 | 설명 |
 | --- | --- | --- |
-| `children` | `any` | 리스트 아이템 안에 표시되는 콘텐츠입니다. 순서 있는 목록 또는 순서 없는 목록의 단일 항목을 나타냅니다. |
 | `id` | `string \| undefined` | 요소의 고유 식별자입니다. |
 
 ## Slots

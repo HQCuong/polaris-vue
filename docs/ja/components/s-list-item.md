@@ -50,7 +50,6 @@ import { SUnorderedList, SOrderedList, SListItem, SStack } from 'polaris-vue-ele
 
 | Prop | 型 | 説明 |
 | --- | --- | --- |
-| `children` | `any` | リストアイテム内に表示されるコンテンツです。リストアイテムは、順序付きリストまたは順序なしリストの 1 つの項目を表します。 |
 | `id` | `string \| undefined` | 要素の一意な識別子です。 |
 
 ## Slots
