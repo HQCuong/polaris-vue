@@ -39,22 +39,23 @@ npm run docs:dev       # site tài liệu
    chỉ với jsdom. Xem [`docs/guide/quirks.md`](../../docs/guide/quirks.md) để biết các phát hiện đã
    được kiểm chứng trước đó.
 5. **Thêm test** cho mọi thay đổi hành vi trong `src/lib/runtime/` hoặc các generator.
-6. **Thay đổi App Bridge cần bằng chứng từ một Shopify admin thật.** App Bridge chỉ chạy bên trong admin
-   (`app-bridge.js` từ chối khởi động trên một trang độc lập), nên test jsdom và trình duyệt local không thể
-   chứng minh một thay đổi trong `src/lib/app-bridge/` hoạt động. Nếu pull request của bạn thay đổi hành vi của
-   các component này, hãy test nó trong một app đã cài trên development store và điền mục **App Bridge** của
-   template pull request:
-   - **Bằng chứng**, một trong các dạng: video quay màn hình ngắn hoặc GIF (tốt nhất cho event và điều hướng),
-     ảnh chụp màn hình (đủ cho thứ nhìn thấy được) hoặc output của bộ E2E admin
-     (`npm run e2e` trong [`e2e/admin/`](../../e2e/admin/README.md), nơi cũng giải thích cách thiết lập).
-   - **Bạn đã test với**: ngày, trình duyệt và phiên bản Vue. `app-bridge.js` được phục vụ từ CDN của Shopify
-     và tự cập nhật, nên ngày test rất quan trọng.
-   - Chỉ dùng development store, và đừng để dữ liệu khách hàng, access token hay client secret xuất hiện
-     trong ảnh chụp màn hình và video.
+6. **Thay đổi App Bridge được test trong một Shopify admin thật trước khi merge.** App Bridge chỉ chạy bên trong
+   admin (`app-bridge.js` từ chối khởi động trên một trang độc lập), nên test jsdom và trình duyệt local không thể
+   chứng minh một thay đổi trong `src/lib/app-bridge/` hoạt động. Bạn không cần có cửa hàng Shopify để đóng góp:
+   - **Bắt buộc từ bạn:** các test chạy được ở mọi nơi (`npx vitest run`), dùng các element `ui-*` giả lập
+     khi thay đổi cần đến.
+   - **Tùy chọn, nếu bạn có development store:** bằng chứng từ admin, giúp review nhanh hơn. Đính kèm video quay
+     màn hình ngắn hoặc GIF (tốt nhất cho event và điều hướng), ảnh chụp màn hình hoặc output của bộ E2E admin
+     (`npm run e2e` trong [`e2e/admin/`](../../e2e/admin/README.md), nơi cũng giải thích cách thiết lập), kèm
+     ngày, trình duyệt và phiên bản Vue (`app-bridge.js` tự cập nhật từ CDN của Shopify, nên ngày test rất
+     quan trọng). Chỉ dùng development store, và đừng để dữ liệu khách hàng, access token hay client secret
+     xuất hiện trong ảnh chụp màn hình và video.
+   - **Không có store?** Hãy tick ô đó trong mục **App Bridge** của template pull request. Maintainer sẽ chạy
+     bộ E2E trên store của họ trước khi merge.
 
-   Thay đổi chỉ động đến type hoặc tài liệu, và các pull request đồng bộ `@shopify/app-bridge-types` tự động,
-   không cần mục này. Maintainer vẫn có thể chạy bộ E2E trước khi merge; bằng chứng giúp review nhanh hơn
-   nhưng không thay thế được việc đó.
+   Các pull request thay đổi hành vi của những component này sẽ có label `needs-admin-proof` cho đến khi có
+   bằng chứng đính kèm hoặc maintainer đã chạy bộ E2E (`admin-e2e-passed`). Thay đổi chỉ động đến type hoặc
+   tài liệu, và các pull request đồng bộ `@shopify/app-bridge-types` tự động, được miễn.
 
 ## Trước khi mở pull request
 

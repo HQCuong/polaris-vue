@@ -1,21 +1,27 @@
-# Reminds pull requests that change App Bridge behaviour to include proof from a live Shopify
-# admin (CONTRIBUTING, ground rule 6). It only labels and comments; it never fails or blocks.
+# Tracks which pull requests that change App Bridge behaviour still need a live-admin check
+# (CONTRIBUTING, ground rule 6). It only labels and comments; it never fails or blocks.
+#
+# - `needs-admin-proof`: added while there is no proof yet. Removed once the contributor attaches
+#   proof in the App Bridge section, or the maintainer adds `admin-e2e-passed` after running the
+#   E2E suite. New commits remove `admin-e2e-passed`, since the new code is untested.
+# - Contributors without a store are not asked for anything; the label is the maintainer's to-do.
 #
 # `pull_request_target` gives the token write access for labels and comments on fork PRs. That
-# is safe here because nothing from the PR is checked out or executed: the PR body and file list
-# are read through the API and passed as environment variables, never interpolated into a script.
+# is safe here because nothing from the PR is checked out or executed: the PR body, labels and
+# file list are read through the API and passed as environment variables, never interpolated
+# into a script. Label changes made with GITHUB_TOKEN don't re-trigger this workflow.
 name: App Bridge proof reminder
 
 on:
   pull_request_target:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   pull-requests: write
   issues: write
 
 jobs:
-  remind:
+  track:
     if: >-
       github.event.pull_request.user.login != 'github-actions[bot]' &&
       github.event.pull_request.user.login != 'dependabot[bot]'
@@ -24,10 +30,12 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
-      LABEL: needs-admin-proof
+      ACTION: ${{ github.event.action }}
+      NEEDS: needs-admin-proof
+      PASSED: admin-e2e-passed
       MARKER: '<!-- app-bridge-proof -->'
     steps:
-      - name: Check changed files and the App Bridge section
+      - name: Check changed files, labels and the App Bridge section
         id: check
         run: |
           # Behaviour files only: types, raw-element typings and the types snapshot are exempt.
@@ -39,27 +47,49 @@ jobs:
             exit 0
           fi
           echo "applies=true" >> "$GITHUB_OUTPUT"
+
+          passed=false
+          if gh api "repos/$GH_REPO/issues/$PR/labels" --jq '.[].name' | grep -qx "$PASSED"; then
+            if [ "$ACTION" = "synchronize" ]; then
+              gh pr edit "$PR" --remove-label "$PASSED" || true
+            else
+              passed=true
+            fi
+          fi
+
           BODY=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '.body // ""') node -e '
             const body = process.env.BODY.replace(/<!--[\s\S]*?-->/g, "")
             const section = (body.split(/^## App Bridge\s*$/m)[1] ?? "").split(/^## /m)[0]
-            const tested = /^- \[[xX]\] Tested in a live Shopify admin/m.test(section)
-            const evidence = /^- Evidence[^:\n]*:[ \t]*\S/m.test(section) || /!\[|https?:\/\//.test(section)
-            console.log(`ok=${tested && evidence}`)
+            const tested = /^\s*- \[[xX]\] Tested in a live Shopify admin/m.test(section)
+            const evidence = /^\s*- Evidence[^:\n]*:[ \t]*\S/m.test(section) || /!\[|https?:\/\//.test(section)
+            console.log(`proof=${tested && evidence}`)
           ' >> "$GITHUB_OUTPUT"
+          echo "passed=$passed" >> "$GITHUB_OUTPUT"
 
-      - name: Label and remind
-        if: steps.check.outputs.applies == 'true' && steps.check.outputs.ok != 'true'
+      - name: Label as needing a live-admin check
+        if: >-
+          steps.check.outputs.applies == 'true' &&
+          steps.check.outputs.proof != 'true' && steps.check.outputs.passed != 'true'
         run: |
-          gh label create "$LABEL" --color FBCA04 \
-            --description "Changes App Bridge behaviour; needs proof from a live admin" --force
-          gh pr edit "$PR" --add-label "$LABEL"
+          gh label create "$NEEDS" --color FBCA04 \
+            --description "Changes App Bridge behaviour; not yet checked in a live admin" --force
+          gh label create "$PASSED" --color 0E8A16 \
+            --description "Maintainer ran the admin E2E suite on the current commits" --force
+          gh pr edit "$PR" --add-label "$NEEDS"
           existing=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" \
             --jq "[.[] | select(.body | contains(\"$MARKER\"))] | length")
           if [ "$existing" = "0" ]; then
             gh pr comment "$PR" --body "$MARKER
-          This pull request changes \`src/lib/app-bridge/\`. App Bridge only runs inside the Shopify admin, so please fill in the **App Bridge** section of the pull request description: tick the box and add a screen recording, a screenshot or the \`npm run e2e\` output from a development store ([CONTRIBUTING, ground rule 6](https://github.com/$GH_REPO/blob/main/CONTRIBUTING.md#ground-rules)). This is a reminder, not a blocker."
+          This pull request changes \`src/lib/app-bridge/\`, which only runs inside the Shopify admin, so it gets checked there before merging ([CONTRIBUTING, ground rule 6](https://github.com/$GH_REPO/blob/main/CONTRIBUTING.md#ground-rules)).
+
+          - **Have a development store?** Tick the first box in the **App Bridge** section of the description and add a recording, a screenshot or the \`npm run e2e\` output.
+          - **No store?** Tick the second box. Nothing else is needed from you: the maintainer runs the E2E suite and adds \`$PASSED\`.
+
+          The \`$NEEDS\` label is a to-do, not a blocker."
           fi
 
-      - name: Clear the label once proof is in
-        if: steps.check.outputs.applies != 'true' || steps.check.outputs.ok == 'true'
-        run: gh pr edit "$PR" --remove-label "$LABEL" 2>/dev/null || true
+      - name: Clear the label
+        if: >-
+          steps.check.outputs.applies != 'true' ||
+          steps.check.outputs.proof == 'true' || steps.check.outputs.passed == 'true'
+        run: gh pr edit "$PR" --remove-label "$NEEDS" 2>/dev/null || true

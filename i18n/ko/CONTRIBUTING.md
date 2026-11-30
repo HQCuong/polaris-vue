@@ -38,19 +38,23 @@ npm run docs:dev       # documentation site
    렌더링 특이 사항)은 jsdom만이 아니라 실제 CDN runtime(`polaris-2.js`)으로 확인해야 합니다.
    이전에 검증된 내용은 [`docs/guide/quirks.md`](../../docs/guide/quirks.md)를 참고하세요.
 5. `src/lib/runtime/`이나 generator의 동작을 바꾸는 경우 **테스트를 추가하세요**.
-6. **App Bridge 변경에는 실제 Shopify admin에서 얻은 증거가 필요합니다.** App Bridge는 admin 안에서만
+6. **App Bridge 변경은 머지 전에 실제 Shopify admin에서 테스트합니다.** App Bridge는 admin 안에서만
    실행되므로(`app-bridge.js`는 독립된 페이지에서는 시작을 거부합니다) jsdom 테스트나 로컬 브라우저로는
-   `src/lib/app-bridge/`의 변경이 동작한다는 것을 보여 줄 수 없습니다. pull request가 이 컴포넌트들의
-   동작을 바꾼다면 개발 스토어에 설치한 앱에서 테스트하고, pull request 템플릿의 **App Bridge** 섹션을 채우세요.
-   - **증거**(다음 중 하나): 짧은 화면 녹화 또는 GIF(이벤트와 내비게이션에 가장 좋습니다), 스크린샷(눈에 보이는
-     변경이라면 충분합니다), 또는 admin E2E 스위트의 출력([`e2e/admin/`](../../e2e/admin/README.md)에서 `npm run e2e`를 실행합니다. 설정 방법도 거기에 있습니다).
-   - **테스트한 환경**: 날짜, 브라우저, Vue 버전. `app-bridge.js`는 Shopify의 CDN에서 제공되며 스스로
-     업데이트되므로 날짜가 중요합니다.
-   - 개발 스토어만 사용하고, 고객 데이터, access token, client secret이 스크린샷과 녹화에 나오지 않게 하세요.
+   `src/lib/app-bridge/`의 변경이 동작한다는 것을 보여 줄 수 없습니다. 기여하는 데 Shopify 스토어는
+   필요하지 않습니다.
+   - **필수:** 어디서든 실행되는 테스트(`npx vitest run`). 변경에 필요하다면 대역 `ui-*` 요소를 사용하세요.
+   - **선택, 개발 스토어가 있다면:** admin에서 얻은 증거로, 리뷰를 빠르게 합니다. 짧은 화면 녹화 또는
+     GIF(이벤트와 내비게이션에 가장 좋습니다), 스크린샷, 또는 admin E2E 스위트의 출력
+     ([`e2e/admin/`](../../e2e/admin/README.md)에서 `npm run e2e`를 실행합니다. 설정 방법도 거기에 있습니다)을
+     날짜, 브라우저, Vue 버전과 함께 첨부하세요(`app-bridge.js`는 Shopify의 CDN에서 스스로 업데이트되므로
+     날짜가 중요합니다). 개발 스토어만 사용하고, 고객 데이터, access token, client secret이 스크린샷과
+     녹화에 나오지 않게 하세요.
+   - **스토어가 없다면?** pull request 템플릿의 **App Bridge** 섹션에서 해당 체크박스를 선택하세요.
+     메인테이너가 머지 전에 자신의 스토어에서 E2E 스위트를 실행합니다.
 
-   타입이나 문서만 건드리는 변경과 `@shopify/app-bridge-types` 자동 동기화 pull request에는 필요하지
-   않습니다. 메인테이너가 머지 전에 E2E 스위트를 직접 실행할 수도 있습니다. 증거는 리뷰를 빠르게 하지만
-   그 실행을 대체하지는 않습니다.
+   이 컴포넌트들의 동작을 바꾸는 pull request에는 증거가 첨부되거나 메인테이너가 스위트를 실행할
+   때(`admin-e2e-passed`)까지 `needs-admin-proof` 라벨이 붙습니다. 타입이나 문서만 건드리는 변경과
+   `@shopify/app-bridge-types` 자동 동기화 pull request는 제외됩니다.
 
 ## Pull request를 열기 전에
 

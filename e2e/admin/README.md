@@ -11,9 +11,13 @@ A local-only test setup that checks the App Bridge wrappers (`Modal`, `SaveBar`,
   logged-in session.
 - `shopify.app.toml`, `shopify.web.toml`: the app configuration for Shopify CLI.
 
-Contributors: a pull request that changes how `src/lib/app-bridge/` behaves needs proof from a
-live admin ([CONTRIBUTING, ground rule 6](../../CONTRIBUTING.md#ground-rules)). The output of
-`npm run e2e` from this folder is one accepted form of that proof.
+Contributors don't need this to open a pull request: a change to how `src/lib/app-bridge/`
+behaves is checked here by the maintainer before it merges
+([CONTRIBUTING, ground rule 6](../../CONTRIBUTING.md#ground-rules)). If you do have a
+development store, the output of `npm run e2e` is one way to attach proof yourself.
+
+Maintainer: after a passing run on a pull request's latest commit, add the `admin-e2e-passed`
+label to it; new commits remove that label again.
 
 Nothing here is part of the npm package (the root `package.json` `files` lists only
 `dist`, the tokens, `CHANGELOG.md` and `AGENTS.md`), and no CI workflow runs it: it needs a

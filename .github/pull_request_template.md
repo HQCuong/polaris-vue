@@ -8,12 +8,13 @@
 
 ## App Bridge
 
-<!-- Only if this PR changes how src/lib/app-bridge/ behaves (see CONTRIBUTING, ground rule 6).
-     Otherwise delete this section. Use a development store; no customer data or secrets. -->
+<!-- Only if this PR changes how src/lib/app-bridge/ behaves (CONTRIBUTING, ground rule 6).
+     Otherwise delete this section. Tick one box. A store is not required to contribute. -->
 
 - [ ] Tested in a live Shopify admin on a development store
-- Tested with (date, browser, Vue version):
-- Evidence (screen recording, screenshot or `npm run e2e` output):
+  - Tested with (date, browser, Vue version):
+  - Evidence (screen recording, screenshot or `npm run e2e` output):
+- [ ] I don't have a development store; maintainer, please run the E2E suite
 
 ## Checklist
 

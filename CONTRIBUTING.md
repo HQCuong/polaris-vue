@@ -36,22 +36,26 @@ npm run docs:dev       # documentation site
    rendering quirks) must be checked against the real CDN runtime (`polaris-2.js`), not just
    jsdom. See [`docs/guide/quirks.md`](./docs/guide/quirks.md) for previously verified findings.
 5. **Add a test** for any behavior change in `src/lib/runtime/` or the generators.
-6. **App Bridge changes need proof from a live Shopify admin.** App Bridge only runs inside the
-   admin (`app-bridge.js` refuses to start on a standalone page), so jsdom tests and a local
-   browser cannot show that a change to `src/lib/app-bridge/` works. If your pull request changes
-   how those components behave, test it in an app installed on a development store and fill in
-   the **App Bridge** section of the pull request template:
-   - **Evidence**, one of: a short screen recording or GIF (best for events and navigation), a
-     screenshot (enough for something visible), or the output of the admin E2E suite
-     (`npm run e2e` in [`e2e/admin/`](./e2e/admin/README.md), which also explains the setup).
-   - **What you tested with**: the date, your browser, and the Vue version. `app-bridge.js` is
-     served from Shopify's CDN and updates on its own, so the date matters.
-   - Use a development store only, and keep customer data, access tokens and client secrets out
+6. **App Bridge changes are tested in a live Shopify admin before they merge.** App Bridge only
+   runs inside the admin (`app-bridge.js` refuses to start on a standalone page), so jsdom tests
+   and a local browser cannot show that a change to `src/lib/app-bridge/` works. You don't need a
+   Shopify store to contribute:
+   - **Required from you:** tests that run anywhere (`npx vitest run`), using stand-in `ui-*`
+     elements where the change needs them.
+   - **Optional, if you have a development store:** proof from the admin, which speeds up review.
+     Attach a short screen recording or GIF (best for events and navigation), a screenshot, or
+     the output of the admin E2E suite (`npm run e2e` in
+     [`e2e/admin/`](./e2e/admin/README.md), which also explains the setup), with the date, browser
+     and Vue version (`app-bridge.js` updates on its own from Shopify's CDN, so the date matters).
+     Use a development store only, and keep customer data, access tokens and client secrets out
      of screenshots and recordings.
+   - **No store?** Tick that box in the **App Bridge** section of the pull request template. The
+     maintainer runs the E2E suite on their store before merging.
 
-   Changes that only touch types or docs, and the automated `@shopify/app-bridge-types` sync
-   pull requests, don't need this. The maintainer may still run the E2E suite before merging;
-   evidence speeds up review but does not replace it.
+   Pull requests that change how these components behave get the `needs-admin-proof` label until
+   proof is attached or the maintainer has run the suite (`admin-e2e-passed`). Changes that only
+   touch types or docs, and the automated `@shopify/app-bridge-types` sync pull requests, are
+   exempt.
 
 ## Before opening a pull request
 

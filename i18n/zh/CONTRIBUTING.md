@@ -37,18 +37,18 @@ npm run docs:dev       # 文档站点
    怪异行为）都必须用 CDN 上的真实 runtime（`polaris-2.js`）验证，而不能只依赖 jsdom。之前已
    验证过的发现请参阅 [`docs/guide/quirks.md`](../../docs/guide/quirks.md)。
 5. 对 `src/lib/runtime/` 或生成器的任何行为变更，都要**添加测试**。
-6. **App Bridge 的改动需要来自真实 Shopify admin 的验证证据。** App Bridge 只能在 admin 内运行
+6. **App Bridge 的改动在合并前会在真实 Shopify admin 中测试。** App Bridge 只能在 admin 内运行
    （`app-bridge.js` 拒绝在独立页面上启动），因此 jsdom 测试和本地浏览器无法证明对 `src/lib/app-bridge/`
-   的改动是有效的。如果你的 pull request 改变了这些组件的行为，请在安装于开发商店的应用中测试，并填写
-   pull request 模板中的 **App Bridge** 部分：
-   - **证据**，任选其一：简短的屏幕录像或 GIF（最适合事件和导航）、截图（足以说明可见的内容），或 admin
-     E2E 测试套件的输出（在 [`e2e/admin/`](../../e2e/admin/README.md) 中运行 `npm run e2e`，那里也说明了如何配置）。
-   - **测试环境**：日期、你的浏览器和 Vue 版本。`app-bridge.js` 由 Shopify 的 CDN 提供并会自动更新，
-     因此日期很重要。
-   - 只使用开发商店，并确保截图和录像中不含客户数据、access token 和 client secret。
+   的改动是有效的。贡献代码不需要 Shopify 商店：
+   - **你必须提供：** 能在任何地方运行的测试（`npx vitest run`），改动需要时使用替身 `ui-*` 元素。
+   - **可选，如果你有开发商店：** 来自 admin 的证据，能加快评审。附上简短的屏幕录像或 GIF（最适合事件和导航）、
+     截图，或 admin E2E 测试套件的输出（在 [`e2e/admin/`](../../e2e/admin/README.md) 中运行 `npm run e2e`，
+     那里也说明了如何配置），并注明日期、浏览器和 Vue 版本（`app-bridge.js` 由 Shopify 的 CDN 提供并会自动更新，
+     因此日期很重要）。只使用开发商店，并确保截图和录像中不含客户数据、access token 和 client secret。
+   - **没有商店？** 在 pull request 模板的 **App Bridge** 部分勾选该选项。维护者会在合并前于自己的商店运行 E2E 套件。
 
-   仅涉及类型或文档的改动，以及自动的 `@shopify/app-bridge-types` 同步 pull request，不需要这些。
-   维护者在合并前仍可能运行 E2E 套件；证据能加快评审，但不能取代它。
+   改变这些组件行为的 pull request 会被加上 `needs-admin-proof` 标签，直到附上证据或维护者运行了测试套件
+   （`admin-e2e-passed`）。仅涉及类型或文档的改动，以及自动的 `@shopify/app-bridge-types` 同步 pull request，不受此限。
 
 ## 提交 pull request 之前
 
