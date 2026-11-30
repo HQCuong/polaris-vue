@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { expect, test as setup } from '@playwright/test'
-import { STORAGE_STATE } from '../playwright.config'
+import { STORAGE_STATE } from './browser'
 import { adminStoreUrl, requireEnv } from './env'
 
 // Opens the admin in a headed browser and waits for a human to log in. Only the

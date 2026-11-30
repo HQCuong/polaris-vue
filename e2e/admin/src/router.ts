@@ -1,4 +1,13 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type Router } from 'vue-router'
+
+declare global {
+  interface Window {
+    /** The app's router, for the Playwright suite (set in main.ts, used by tests/fixtures.ts). */
+    e2eRouter?: Router
+    /** The app's diagnostics, for the Playwright suite (set in main.ts). */
+    e2eDiagnostics?: { errors: string[] }
+  }
+}
 
 declare module 'vue-router' {
   interface RouteMeta {

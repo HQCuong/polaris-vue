@@ -19,6 +19,7 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@shopify/app-bridge-types": "^0.7.5",
+    "@shopify/cli": "^5.1.0",
     "@types/node": "^24.13.3",
     "@vitejs/plugin-vue": "^6.0.8",
     "typescript": "~6.0.0",

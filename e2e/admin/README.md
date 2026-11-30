@@ -7,8 +7,8 @@ A local-only test setup that checks the App Bridge wrappers (`Modal`, `SaveBar`,
   calls). It imports the wrappers from this repository's source
   (`../../src/lib`), not from npm. Each scenario is one route, and each route shows its
   state in the DOM (`data-testid` counters) for the tests to read.
-- `tests/`: a Playwright suite that opens the app inside `admin.shopify.com` with a saved,
-  logged-in session.
+- `tests/`: a Playwright suite that opens the app inside `admin.shopify.com`, with a saved,
+  logged-in session (or in your own logged-in Chrome, if you prefer).
 - `shopify.app.toml`, `shopify.web.toml`: the app configuration for Shopify CLI.
 
 Contributors don't need this to open a pull request: a change to how `src/lib/app-bridge/`
@@ -21,7 +21,7 @@ label to it; new commits remove that label again.
 
 Nothing here is part of the npm package (the root `package.json` `files` lists only
 `dist`, the tokens, `CHANGELOG.md` and `AGENTS.md`), and no CI workflow runs it: it needs a
-human-logged-in admin session and a running `shopify app dev`.
+logged-in admin session and a running `shopify app dev`.
 
 ## Why it runs in the admin
 
@@ -41,24 +41,22 @@ toasts and the app nav itself, outside the app's iframe, so the tests look at bo
 - A free Shopify developer account (Partner account) and a dev store. Shopify now manages
   both from the Dev Dashboard at <https://dev.shopify.com/dashboard>
   ([Build More, Manage Less](https://shopify.dev/changelog/blog/improved-building-for-partners)).
-  With the CLI you can also create a dev store with `shopify store create dev`.
-- Shopify CLI:
-
-  ```sh
-  npm install -g @shopify/cli@latest
-  shopify version
-  ```
+  With the CLI you can also create a dev store with `npx shopify store create dev`.
+- Shopify CLI comes with the harness: `@shopify/cli` is a devDependency, installed by the
+  `npm install` below, so this version is pinned with the repository. Run it as
+  `npx shopify` from `e2e/admin/` (a global install works too).
 
 - Node as required by the root `package.json`.
-- Playwright's Chromium. `@playwright/test` is pinned to `1.65.1`, which uses Chromium
-  build 1255; if that is not in `~/Library/Caches/ms-playwright`, run
-  `npx playwright install chromium`.
+- Google Chrome. The suite launches your installed Chrome by default
+  (`E2E_BROWSER_CHANNEL=chromium` switches to Playwright's bundled Chromium; install it with
+  `npx playwright install chromium`).
 
 ## One-time setup
 
 All commands run in `e2e/admin/`.
 
-1. Install the harness's own dependencies (separate from the root package):
+1. Install the harness's own dependencies, Shopify CLI included (separate from the root
+   package):
 
    ```sh
    cd e2e/admin
@@ -68,7 +66,7 @@ All commands run in `e2e/admin/`.
 2. Create the app and link this directory to it:
 
    ```sh
-   shopify app config link
+   npx shopify app config link
    ```
 
    Choose "create a new app" (or pick an app you created in the Dev Dashboard). The command
@@ -95,7 +93,7 @@ All commands run in `e2e/admin/`.
 3. Start the app on your dev store and install it:
 
    ```sh
-   shopify app dev            # or: shopify app dev --config local
+   npx shopify app dev            # or: npx shopify app dev --config local
    ```
 
    Pick the dev store when asked (or set `[build] dev_store_url`). The CLI runs the
@@ -122,11 +120,13 @@ All commands run in `e2e/admin/`.
    npm run e2e:login
    ```
 
-   A Chromium window opens on `admin.shopify.com/store/<store>`. Log in by hand (the
-   test waits up to 15 minutes). When the store admin has loaded, the browser session is
-   saved to `.auth/state.json` (gitignored). The harness never reads, types or stores
-   credentials. If Shopify's login rejects the automation browser, set
-   `E2E_BROWSER_CHANNEL=chrome` to use your installed Google Chrome instead.
+   A Chrome window opens on `admin.shopify.com/store/<store>`. Log in by hand (the test
+   waits up to 15 minutes). When the store admin has loaded, the session (cookies and
+   storage) is saved to `.auth/state.json` (gitignored). The harness never reads, types or
+   stores credentials. Run it again when the session expires.
+
+   To skip this step and use the Chrome you are already logged in with, see
+   [Option: use your own Chrome](#option-use-your-own-chrome).
 
 ## Daily run
 
@@ -134,33 +134,78 @@ Terminal 1:
 
 ```sh
 cd e2e/admin
-shopify app dev                # keeps the tunnel and the Vite server running
+npx shopify app dev            # keeps the tunnel and the Vite server running
 ```
 
 Terminal 2:
 
 ```sh
 cd e2e/admin
-npm run e2e                    # all specs, headed, one worker
-npx playwright test modal      # one spec
-npm run e2e:report             # the HTML report, with traces of failed tests
+npm run e2e                                 # all specs, one worker
+npx playwright test --project=admin modal   # one spec
+npx playwright test --project=admin -g Save # tests whose name matches
+npm run e2e:report                          # the HTML report
 ```
-
-Set `E2E_HEADLESS=1` to run without a window (the admin may treat a headless browser
-differently).
 
 To check the production build instead of the Vite dev server (CSS is then a `<link>`
 stylesheet instead of injected `<style>` tags, which matters for the CSS scenario),
 temporarily set `dev = "npm run preview"` in `shopify.web.toml`.
 
-`shopify app dev --use-localhost` avoids the tunnel
+`npx shopify app dev --use-localhost` avoids the tunnel
 ([Networking options](https://shopify.dev/docs/apps/build/cli-for-apps/networking-options));
 the browser then needs to trust the CLI's local certificate.
 
-## Re-login
+## How a run works
 
-When the saved session expires, `Admin.open()` fails with "The saved admin session has
-expired". Run `npm run e2e:login` again. Delete `.auth/` to forget the session.
+- **One window, one tab.** All tests run in one tab (`tests/fixtures.ts`). The first test
+  loads the admin; each later test moves to its route with the app's own router (through
+  `/`, so the page component mounts afresh), as a NavMenu click would, instead of reloading
+  the admin. After a failed test Playwright starts a new worker, which opens a new window
+  and loads the admin again.
+- **Clean hand-over between tests.** Moving to `/` unmounts the previous scenario's page.
+  Before the next test starts, the suite waits until the admin shows no dialog, save bar,
+  modal or app window frame (up to 15 seconds), and checks that unmounting recorded no app
+  error. If either fails, that test stops with "the previous scenario left an overlay open"
+  or "Unmounting the previous scenario recorded app errors", so the cause points at the
+  previous scenario's cleanup rather than at the test that happened to run next. Each test
+  then only counts app errors recorded after its own `open()`.
+- **Failures.** A failed test keeps a screenshot of the suite's tab in `test-results/`.
+  Traces and videos are off: the tab is shared by all tests.
+- **Logged out?** When the saved session has expired, the run stops with "The saved admin
+  session has expired". Run `npm run e2e:login` again; delete `.auth/` to forget it.
+
+## Option: use your own Chrome
+
+Set `E2E_CHROME=attach` (in `.env` or the shell) to run the suite in the Google Chrome you
+are already logged in with, instead of a launched browser with a saved session. There is no
+`npm run e2e:login` step then. This is optional and has trade-offs; the default works for
+everyone.
+
+1. Use Google Chrome 144 or later, logged in to `admin.shopify.com/store/<store>`.
+2. Open `chrome://inspect/#remote-debugging` and allow remote debugging. Chrome writes its
+   debugging endpoint to `DevToolsActivePort` in its user data directory, which the suite
+   reads (`tests/browser.ts`). `E2E_CHROME` can also be a `ws://`, `wss://`, `http://` or
+   `https://` endpoint, or the path to another `DevToolsActivePort` file (for example Chrome
+   Beta's). It is read only when a run attaches, so `--list` and `e2e:login` never need it.
+3. Run `npm run e2e` and click **Allow** when Chrome asks.
+
+What to expect:
+
+- The suite opens a new 1440×900 window in your Chrome and runs every test in one tab
+  there. It attaches with Playwright's `noDefaults` option, so it does not change your
+  other tabs (no focus emulation, no download redirection); focus emulation is turned on for
+  the suite's tab only. That window closes at the end and Chrome keeps running.
+- Keep the suite's window on screen, not minimised or fully covered. A Chrome that
+  Playwright launches has background throttling turned off; yours does not, so timers and
+  animations in a hidden window slow down and overlay or toast tests can time out.
+- Chrome asks you to allow each new debugging connection. A run without failures connects
+  once; each failed test adds one prompt, because Playwright restarts its worker.
+- Remote debugging gives the connected tool your whole profile (every site you are logged in
+  to), so allow it only for tools you trust, and turn it off when you don't need it.
+- Screenshots, videos, traces and the page snapshot in `error-context.md` are off in this
+  mode, since they would capture your other tabs. A failure reports the assertion only. If
+  traces or screenshots are turned on anyway (`--trace on`, UI mode, an editor
+  integration), the suite refuses to attach.
 
 ## What each spec checks
 
@@ -186,8 +231,9 @@ with `checklist:`.
 | use-app-bridge.md: `toast`, `loading`, `config` | `use-app-bridge.spec.ts` (all four tests) |
 | modal.md: CSS inside the modal iframe | `css.spec.ts` › checklist: app CSS (global, scoped SFC, tokens.css) applies inside Modal content |
 
-Every test also fails if the app recorded a Vue error or an uncaught error (the
-`app-errors` footer).
+Every test also fails if the app recorded a Vue error or an uncaught error after its own
+`open()` (read through `window.e2eDiagnostics`; the page footer shows the same list as
+`app-errors`).
 
 ### Assumptions to confirm on the first run
 
@@ -200,6 +246,11 @@ library:
   their text, the save bar's as "Save" and "Discard", the discard confirmation as a
   `dialog` with a "discard" button.
 - Escape closes a modal and an app window.
+- Between tests, "no overlay" means no visible `dialog`, no visible "Save" or "Discard"
+  button and no visible admin frame besides the app's. If the admin keeps one of these on
+  screen when nothing is open, every test after the first fails in `open()` with "the
+  previous scenario left an overlay open"; adjust `expectNoOverlay()` in
+  `tests/fixtures.ts`.
 - The loading bar is not asserted; the test records whether a `role="progressbar"` was
   seen as an annotation.
 

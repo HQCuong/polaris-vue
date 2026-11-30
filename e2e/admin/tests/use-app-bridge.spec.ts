@@ -1,6 +1,13 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
 // useAppBridge(): the `shopify` global. Toasts and the loading bar render in the admin page.
+
+// The admin writes a toast's text twice: into the visible toast and into a screen-reader
+// announcer (role="alert"). Assert on the one that is visible.
+function toast(admin: { page: Page }, text: string) {
+  return admin.page.getByText(text, { exact: true }).filter({ visible: true }).first()
+}
 
 test.describe('useAppBridge', () => {
   test.beforeEach(async ({ admin }) => {
@@ -23,12 +30,12 @@ test.describe('useAppBridge', () => {
 
   test('shopify.toast.show shows a toast in the admin', async ({ admin }) => {
     await admin.app.getByTestId('show-toast').click()
-    await expect(admin.page.getByText('E2E toast message', { exact: true })).toBeVisible()
+    await expect(toast(admin, 'E2E toast message')).toBeVisible()
   })
 
   test('shopify.toast.show with isError shows an error toast in the admin', async ({ admin }) => {
     await admin.app.getByTestId('show-error-toast').click()
-    await expect(admin.page.getByText('E2E error toast', { exact: true })).toBeVisible()
+    await expect(toast(admin, 'E2E error toast')).toBeVisible()
   })
 
   test('shopify.loading(true) and loading(false) run without errors', async ({ admin }) => {

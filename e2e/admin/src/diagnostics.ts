@@ -6,7 +6,7 @@ import { reactive } from 'vue'
  * - `loadId` is new on every full page load: if it changes across a navigation, the
  *   navigation reloaded the app.
  * - `mounts` counts mounts of the root component within this page load.
- * - `errors` collects Vue errors and uncaught errors; every test expects it empty.
+ * - `errors` collects Vue errors and uncaught errors; no test may add to it (tests/fixtures.ts).
  */
 export const diagnostics = reactive({
   loadId: Math.random().toString(36).slice(2, 10),

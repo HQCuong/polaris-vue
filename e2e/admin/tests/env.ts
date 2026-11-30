@@ -13,7 +13,7 @@ The admin E2E suite needs:
   E2E_STORE       the dev store's subdomain, as in admin.shopify.com/store/<E2E_STORE>
   E2E_APP_HANDLE  the app's handle from shopify.app.toml (admin.shopify.com/store/<store>/apps/<handle>)
 Set them in the shell or in e2e/admin/.env (see .env.example), then run:
-  npm run e2e:login   # once, to save the admin session
+  npm run e2e:login   # once, to save the admin session (or set E2E_CHROME=attach)
   npm run e2e
 See e2e/admin/README.md.`
 
