@@ -1,5 +1,6 @@
-import { defineComponent, h, cloneVNode, type VNode } from 'vue'
+import { defineComponent, h, type VNode } from 'vue'
 import { vModelOverrides } from '../overrides'
+import { assignSlot } from './slotChildren'
 
 /**
  * Describes a single prop derived from the Custom Elements Manifest.
@@ -156,11 +157,16 @@ export function createWrapper<
           }
 
           const eventKey = `on${vModel.event.charAt(0).toUpperCase()}${vModel.event.slice(1)}`
-          const userListener = finalAttrs[eventKey] as ((event: Event) => void) | undefined
+          const existing = finalAttrs[eventKey]
+          const userListeners = (
+            Array.isArray(existing) ? existing : existing ? [existing] : []
+          ) as Array<(event: Event) => void>
           finalAttrs[eventKey] = (event: Event) => {
-            const target = event.target as unknown as UnknownRecord
-            emit('update:modelValue', target[vModel.prop])
-            userListener?.(event)
+            // `currentTarget` is the wrapped element; `target` may be a nested element
+            // the event bubbled up from.
+            const source = (event.currentTarget ?? event.target) as unknown as UnknownRecord
+            emit('update:modelValue', source[vModel.prop])
+            for (const listener of userListeners) listener(event)
           }
         }
 
@@ -175,21 +181,14 @@ export function createWrapper<
 
         const children: VNode[] = []
         if (slots.default) children.push(...slots.default())
-        // Forward every user-provided named slot verbatim (as Vue's `#name` spells it),
-        // rather than gating on `meta.slots` (the manifest-derived slot-name list). The
-        // manifest's slot names can drift from what the live custom element actually
-        // accepts (e.g. Shopify Polaris expects camelCase `primaryAction`, not the
-        // manifest's kebab-case `primary-action`, for `s-modal`'s slot), which silently
-        // dropped user content when forwarding was gated on that list. Driving off the
-        // actual slots the caller passed makes this robust to manifest drift and also
-        // supports slots the manifest doesn't document at all.
+        // Forward every user-provided named slot under the name the caller used, rather than
+        // gating on `meta.slots` (the manifest-derived list): manifest slot names can drift
+        // from the live element, and this also supports slots the manifest doesn't document.
         for (const slotName of Object.keys(slots)) {
           if (slotName === 'default') continue
           const slotFn = slots[slotName]
           if (!slotFn) continue
-          for (const vnode of slotFn()) {
-            children.push(cloneVNode(vnode, { slot: slotName }))
-          }
+          children.push(...assignSlot(slotFn(), slotName))
         }
 
         return h(meta.tagName, finalAttrs, children)

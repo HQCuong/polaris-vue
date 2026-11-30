@@ -21,6 +21,19 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 - App Bridge wrappers checked against `@shopify/app-bridge-types` 0.7.5 (was 0.7.4).
 
+### Fixed
+
+- Named slots now keep their slot when the content is a `v-for`, a multi-root
+  `<template v-if>`, or plain text. Before, `<template #secondary-actions>` with a `v-for`
+  of buttons dropped the slot and the buttons landed in the default slot. `v-if` placeholders
+  are dropped, and plain text is wrapped in a `<span slot="...">` so it reaches the slot
+  instead of merging into the default content (for example `<SChoice>`'s `details`).
+- `v-model` on a form wrapper no longer throws `TypeError: ... is not a function` when the
+  event listener is merged (for example `v-model` with `@input` plus `v-bind="$attrs"`
+  that also carries `onInput`). The model updates first, then every listener runs in order.
+- `v-model` reads the value from the wrapped element, so an `input` or `change` event that
+  bubbles up from a nested element no longer emits that element's value.
+
 ## [0.7.0] - 2026-11-17
 
 ### Added
