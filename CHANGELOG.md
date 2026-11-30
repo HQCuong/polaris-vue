@@ -11,6 +11,17 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the App Bridge pages record what a run of the admin E2E suite showed in a live
+  Shopify admin on 2026-11-30, in place of the "not verified" notes: Vue handlers,
+  reactivity, `v-model` and `s-*` elements work inside `Modal` content, and a `TitleBar`
+  title that changes while the modal is open updates its header. The beta notice no longer
+  says the components are untested.
+- Docs: `NavMenu` with Vue Router takes `RouterLink` children; a plain `<a>` makes the admin
+  reload the app. Escape doesn't close an `AppWindow`; its header's Close button does, and
+  updates `v-model:open`.
+
 ## [0.8.0] - 2026-11-30
 
 ### Added

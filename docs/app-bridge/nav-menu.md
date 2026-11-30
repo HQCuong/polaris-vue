@@ -19,18 +19,24 @@ works with the existing `s-` `isCustomElement` rule.
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-How either element works together with Vue Router has not been verified yet.
+With Vue Router, use `RouterLink` children, as Shopify's React Router app template puts
+the router's `Link` in `NavMenu`
+([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
+In the admin, a `RouterLink` item navigates with Vue Router without reloading the app,
+while a plain `<a>` item reloads it (seen with this project's [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) on 2026-11-30). How
+`<s-app-nav>` works with Vue Router has not been verified yet.
 
 ## Examples {#examples}
 
@@ -113,7 +119,7 @@ Use this if your app still uses `ui-nav-menu`.
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -124,15 +130,18 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
 - This uses the `router.ts` of the previous example. `ui-nav-menu` children are `<a>`
-  elements; the types do not describe them further.
+  elements; the types do not describe them further. `RouterLink` renders an `<a>`, and Vue
+  Router handles the navigation without reloading the app (see above).
 
 ### Link to pages of the Shopify admin {#example-admin-links}
 

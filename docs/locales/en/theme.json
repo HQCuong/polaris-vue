@@ -80,7 +80,7 @@
   },
   "appBridgeBeta": {
     "title": "Beta",
-    "text": "These App Bridge components are new and have not yet been tested in a live Shopify admin. Their API may change in a minor release while in beta. If something doesn't work, please <a href=\"https://github.com/HQCuong/polaris-vue/issues\" target=\"_blank\" rel=\"noreferrer\">open an issue</a>."
+    "text": "These App Bridge components are new, and their API may change in a minor release while in beta. Their behaviour is checked in a live Shopify admin by a local E2E suite. If something doesn't work, please <a href=\"https://github.com/HQCuong/polaris-vue/issues\" target=\"_blank\" rel=\"noreferrer\">open an issue</a>."
   },
   "sidebarCssVariables": {
     "title": "CSS variables",

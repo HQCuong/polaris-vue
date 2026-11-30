@@ -77,8 +77,9 @@ async function publish(): Promise<void> {
 - The buttons' click handlers run in your page, so `publish` can show the toast.
 - For a destructive action, add `tone="critical"` to the primary button, as in the
   [delete confirmation example](/app-bridge/modal#example-confirm-delete).
-- The title is computed from the selection before the modal opens. Whether App Bridge
-  picks up a title that changes while the modal is open has not been verified.
+- The title is computed from the selection before the modal opens. A title that changes
+  while the modal is open also updates the modal's header (seen in the admin on
+  2026-11-30).
 
 ### The page title bar with s-page {#example-page-title-bar}
 

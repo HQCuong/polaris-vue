@@ -190,8 +190,9 @@ Browser-verified behaviors of the Polaris elements
 
 ## App Bridge (beta)
 
-The `polaris-vue-elements/app-bridge` components are new and **have not yet been tested in
-a live Shopify admin**; their API may change in a minor release while in beta. They mirror
+The `polaris-vue-elements/app-bridge` components are new; their API may change in a
+minor release while in beta. Their behaviour is checked in a live Shopify admin by a local
+E2E suite (last run 2026-11-30). They mirror
 `@shopify/app-bridge-react` 4.3.0 and need only the App Bridge script, not React.
 
 | Vue export | Element | Notes |
@@ -200,7 +201,7 @@ a live Shopify admin**; their API may change in a minor release while in beta. T
 | `SaveBar` | `ui-save-bar` | `v-model:open`; the `variant="primary"` button is Save, the one without a variant is Discard |
 | `TitleBar` | `ui-title-bar` | `title` plus `<button>` / `<a>` children |
 | `AppWindow` | `s-app-window` | fullscreen window; `src` is required; `v-model:open` |
-| `NavMenu` | `ui-nav-menu` | the older nav element; Shopify now documents raw `<s-app-nav>` with `<s-link>` children |
+| `NavMenu` | `ui-nav-menu` | the older nav element; Shopify now documents raw `<s-app-nav>` with `<s-link>` children. With Vue Router, use `RouterLink` children: a plain `<a>` reloads the app |
 | `useAppBridge()` | the `shopify` global | typed as `ShopifyGlobal` |
 
 - Mapping from React: `open={open}` is `v-model:open`, `onShow` / `onHide` are `@show` /

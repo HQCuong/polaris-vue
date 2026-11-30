@@ -57,9 +57,10 @@ explains how these modals work:
   ignored". The route communicates with your app through `postMessage`, as shown on
   that page.
 
-The page above recommends the `src` modal for anything its limitations rule out. Vue
-event handling and Polaris `s-*` elements inside the moved content have not been
-verified in the admin yet.
+The page above recommends the `src` modal for anything its limitations rule out. In the
+admin, the moved content stays your Vue content: `@click` handlers run, reactive values
+update while the modal is open, `v-model` sees typing, and Polaris `s-*` elements render
+(seen with this project's [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) on 2026-11-30).
 
 ## Calling element methods {#modal-methods}
 
@@ -180,7 +181,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - One modal serves every row. The row sets `pending`, and the title bar names the product.
-  The modal body stays static, because Vue updates inside the moved content are not verified.
+  The modal body stays static, so the same modal works for any row.
 - Shopify's "Simple message modal" puts the Delete button in the title bar with
   `variant="primary"` and `tone="critical"`
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)).
@@ -250,9 +251,9 @@ function reset(): void {
   commonly a `p`, `form`, or a `div`"
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)).
 - `@hide` clears the note however the modal closes, including from the admin's close button.
-- Not verified: whether `v-model` on the `<textarea>` sees the merchant's typing. App Bridge
-  "only copies the HTML elements and stylesheets into the modal frame", and Vue's listeners are
-  JavaScript. If it does not work, use a `src` modal, as in the next example.
+- `v-model` on the `<textarea>` sees the merchant's typing in the admin (seen on
+  2026-11-30). For content that needs your own scripts, use a `src` modal, as in the next
+  example.
 - Shopify's version of this form also has `data-save-bar`, which connects it to the save bar
   ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)).
 
