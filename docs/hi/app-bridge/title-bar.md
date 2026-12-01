@@ -73,7 +73,7 @@ async function publish(): Promise<void> {
 - Modal में `TitleBar` modal का header और footer सेट करता है। Shopify के "Simple form" example की तरह, मुख्य button में `variant="primary"` है और Cancel में कोई variant नहीं है ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form))।
 - Buttons के click handlers आपके page में चलते हैं, इसलिए `publish` toast दिखा सकता है।
 - Destructive action के लिए, मुख्य button में `tone="critical"` जोड़ें, जैसा [delete confirmation example](/hi/app-bridge/modal#example-confirm-delete) में है।
-- Title modal खुलने से पहले चुने गए items से compute होता है। Modal खुले रहने के दौरान बदलने वाले title को App Bridge उठाता है या नहीं, यह verify नहीं किया गया है।
+- Title modal खुलने से पहले चुने गए items से compute होता है। Modal खुले रहने के दौरान बदलने वाला title modal के header को भी update करता है (admin में 2026-11-30 को देखा गया)।
 
 ### s-page के साथ page का title bar {#example-page-title-bar}
 

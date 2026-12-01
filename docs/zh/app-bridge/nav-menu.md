@@ -19,18 +19,23 @@ Shopify 记录的应用导航使用带有 `<s-link>` 子元素的 `<s-app-nav>`�
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-这两种元素如何与 Vue Router 配合使用，目前尚未验证。
+配合 Vue Router 时，请使用 `RouterLink` 子元素，Shopify 的 React Router 应用模板也是把路由器的
+`Link` 放进 `NavMenu`
+（[Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)）。
+在后台中，`RouterLink` 项通过 Vue Router 导航而不会重新加载应用，而普通的 `<a>` 项会重新加载应用
+（2026-11-30 通过本项目的[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)观察到）。`<s-app-nav>` 项同样是通过重新加载应用来打开其路由，而不是经由 Vue Router，尽管 Shopify 的 app nav 参考文档称链接导航时“不会整页重新加载”（2026-12-01 观察到）。
 
 ## 示例 {#examples}
 
@@ -110,7 +115,7 @@ const navLinks = routes.flatMap((route) =>
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -121,15 +126,18 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
 - 这里使用上一个示例中的 `router.ts`。`ui-nav-menu` 的子元素是 `<a>`
-  元素；类型中没有对它们作进一步描述。
+  元素；类型中没有对它们作进一步描述。`RouterLink` 会渲染 `<a>`，并由 Vue
+  Router 处理导航而不重新加载应用（见上文）。
 
 ### 链接到 Shopify 后台的页面 {#example-admin-links}
 

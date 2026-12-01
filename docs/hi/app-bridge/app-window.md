@@ -28,6 +28,8 @@ const open = ref(false)
 `open`, `v-model:open`, `show`/`hide` और unmount पर छिपना [`Modal`](/hi/app-bridge/modal) की तरह ही काम करते हैं। इसमें
 कोई slot नहीं है।
 
+Admin में Escape app window को बंद नहीं करता; merchant इसे इसके header के Close button से बंद करता है, और तब `v-model:open` `false` हो जाता है (इस project के [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) से 2026-11-30 को देखा गया)।
+
 ## Examples {#examples}
 
 ये examples Shopify के documentation के अनुसार हैं और अभी live admin में test नहीं किए गए हैं।

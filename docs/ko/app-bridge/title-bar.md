@@ -76,8 +76,8 @@ async function publish(): Promise<void> {
 - 버튼의 클릭 핸들러는 페이지에서 실행되므로 `publish`가 토스트를 표시할 수 있습니다.
 - 되돌릴 수 없는 작업에는 [삭제 확인 예제](/ko/app-bridge/modal#example-confirm-delete)처럼 주 버튼에
   `tone="critical"`을 추가하세요.
-- 제목은 모달이 열리기 전에 선택 항목으로 계산됩니다. 모달이 열려 있는 동안 바뀌는 제목을 App Bridge가
-  반영하는지는 확인되지 않았습니다.
+- 제목은 모달이 열리기 전에 선택 항목으로 계산됩니다. 모달이 열려 있는 동안 바뀌는 제목도 모달의
+  헤더에 반영됩니다(2026-11-30에 관리자에서 확인).
 
 ### s-page로 만드는 페이지 타이틀 바 {#example-page-title-bar}
 

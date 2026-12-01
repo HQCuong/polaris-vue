@@ -56,8 +56,10 @@ Shopify の[Using modals in your app](https://shopify.dev/docs/api/app-bridge/us
   "any children other than the ui-title-bar and ui-save-bar elements will be
   ignored" と記載されています。ルートは、そのページに示されているとおり、`postMessage` を通じてアプリと通信します。
 
-上記のページでは、これらの制限で対応できない用途には `src` モーダルを推奨しています。移動された
-コンテンツ内での Vue のイベント処理と Polaris `s-*` 要素は、管理画面ではまだ検証されていません。
+上記のページでは、これらの制限で対応できない用途には `src` モーダルを推奨しています。管理画面では、移動された
+コンテンツはそのまま皆さんの Vue コンテンツです。`@click` ハンドラーが実行され、モーダルが開いている間もリアクティブな値が
+更新され、`v-model` が入力を受け取り、Polaris `s-*` 要素がレンダリングされます
+（2026-11-30 に、このプロジェクトの[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)で確認）。
 
 ## 要素のメソッドを呼び出す {#modal-methods}
 
@@ -178,7 +180,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - 1 つのモーダルをすべての行で使い回します。行が `pending` を設定し、タイトルバーが商品名を表示します。
-  移動されたコンテンツ内の Vue の更新は検証されていないため、モーダルの本文は固定のままにしています。
+  モーダルの本文は固定のままなので、同じモーダルをどの行でも使えます。
 - Shopify の "Simple message modal" は、Delete ボタンをタイトルバーに置き、`variant="primary"` と
   `tone="critical"` を指定します
   （[Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)）。
@@ -248,10 +250,8 @@ function reset(): void {
   commonly a `p`, `form`, or a `div`"（親要素は 1 つだけ指定できます。通常は `p`、`form`、`div` です）
   （[Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)）。
 - `@hide` は、管理画面の閉じるボタンからを含め、モーダルがどのように閉じても、メモをクリアします。
-- 未検証：`<textarea>` への `v-model` がマーチャントの入力を受け取れるかどうか。App Bridge は
-  "only copies the HTML elements and stylesheets into the modal frame"（HTML 要素とスタイルシートだけをモーダルの
-  フレームにコピーする）ため、Vue のリスナーは JavaScript なので引き継がれません。動作しない場合は、次の例のように
-  `src` モーダルを使ってください。
+- `<textarea>` への `v-model` は、管理画面でマーチャントの入力を受け取ります（2026-11-30 に確認）。
+  独自のスクリプトが必要なコンテンツには、次の例のように `src` モーダルを使ってください。
 - Shopify のこのフォームには `data-save-bar` もあり、保存バーと連携します
   （[Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)）。
 

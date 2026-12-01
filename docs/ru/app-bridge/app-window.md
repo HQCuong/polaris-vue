@@ -28,6 +28,9 @@ const open = ref(false)
 `open`, `v-model:open`, `show`/`hide` и скрытие при размонтировании работают так же, как у [`Modal`](/ru/app-bridge/modal). Слотов
 у него нет.
 
+В админке Escape не закрывает окно приложения; продавец закрывает его кнопкой Close в шапке окна,
+и тогда `v-model:open` становится `false` (замечено с помощью [E2E-набора для админки](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) этого проекта 2026-11-30).
+
 ## Примеры {#examples}
 
 Эти примеры следуют документации Shopify и ещё не проверены в реальной админке Shopify.

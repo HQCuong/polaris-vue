@@ -57,9 +57,10 @@ da Shopify explica como esses modais funcionam:
   ignored". A rota se comunica com o seu app por meio de `postMessage`, como mostrado
   nessa página.
 
-A página acima recomenda o modal com `src` para tudo o que as suas limitações excluem. O
-tratamento de eventos do Vue e os elementos `s-*` do Polaris dentro do conteúdo movido ainda não
-foram verificados no admin.
+A página acima recomenda o modal com `src` para tudo o que as suas limitações excluem. No
+admin, o conteúdo movido continua sendo o seu conteúdo Vue: os handlers `@click` rodam, os valores
+reativos são atualizados enquanto o modal está aberto, o `v-model` enxerga o que se digita e os
+elementos `s-*` do Polaris são renderizados (visto com a [suíte E2E do admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) deste projeto em 2026-11-30).
 
 ## Chamando métodos do elemento {#modal-methods}
 
@@ -180,7 +181,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - Um modal atende todas as linhas. A linha define `pending`, e a barra de título informa o nome do produto.
-  O corpo do modal permanece estático, porque as atualizações do Vue dentro do conteúdo movido não foram verificadas.
+  O corpo do modal permanece estático, então o mesmo modal serve para qualquer linha.
 - O "Simple message modal" da Shopify coloca o botão Delete na barra de título com
   `variant="primary"` e `tone="critical"`
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)).
@@ -250,9 +251,9 @@ function reset(): void {
   geralmente um `p`, `form` ou um `div`"
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)).
 - `@hide` limpa a nota de qualquer forma que o modal seja fechado, inclusive pelo botão de fechar do admin.
-- Não verificado: se o `v-model` no `<textarea>` enxerga o que o lojista digita. O App Bridge
-  "só copia os elementos HTML e as folhas de estilo para o frame do modal", e os listeners do Vue são
-  JavaScript. Se não funcionar, use um modal com `src`, como no próximo exemplo.
+- O `v-model` no `<textarea>` enxerga o que o lojista digita no admin (visto em
+  2026-11-30). Para conteúdo que precisa dos seus próprios scripts, use um modal com `src`, como no
+  próximo exemplo.
 - A versão da Shopify deste formulário também tem `data-save-bar`, que o conecta à barra de salvamento
   ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)).
 

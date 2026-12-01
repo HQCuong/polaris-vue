@@ -77,8 +77,9 @@ async function publish(): Promise<void> {
 - Die Click-Handler der Buttons laufen in Ihrer Seite, daher kann `publish` den Toast anzeigen.
 - Fügen Sie bei einer destruktiven Aktion `tone="critical"` zum primären Button hinzu, wie im
   [Beispiel zur Löschbestätigung](/de/app-bridge/modal#example-confirm-delete).
-- Der Titel wird aus der Auswahl berechnet, bevor das Modal geöffnet wird. Ob App Bridge
-  einen Titel übernimmt, der sich ändert, während das Modal geöffnet ist, wurde nicht verifiziert.
+- Der Titel wird aus der Auswahl berechnet, bevor das Modal geöffnet wird. Ein Titel, der sich ändert,
+  während das Modal geöffnet ist, aktualisiert auch die Kopfzeile des Modals (gesehen im Adminbereich am
+  2026-11-30).
 
 ### Die Titelleiste der Seite mit s-page {#example-page-title-bar}
 

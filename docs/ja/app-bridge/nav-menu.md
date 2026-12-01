@@ -19,18 +19,23 @@ Shopify は、アプリナビゲーションとして `<s-link>` を子に持つ
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-どちらの要素も Vue Router と組み合わせたときの動作は、まだ検証されていません。
+Vue Router を使う場合は `RouterLink` の子を使います。Shopify の React Router アプリテンプレートも、`NavMenu` にルーターの
+`Link` を入れています
+（[Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)）。
+管理画面では、`RouterLink` の項目はアプリを再読み込みせずに Vue Router で遷移しますが、通常の `<a>` の項目はアプリを
+再読み込みします（2026-11-30 に、このプロジェクトの[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)で確認）。`<s-app-nav>` の項目も、Vue Router を経由せずアプリを再読み込みしてそのルートを開きます（2026-12-01 に確認）が、Shopify の app nav リファレンスには、リンクは「ページ全体を再読み込みせずに」遷移すると書かれています。
 
 ## 例 {#examples}
 
@@ -111,7 +116,7 @@ const navLinks = routes.flatMap((route) =>
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -122,14 +127,17 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
-- これは前の例の `router.ts` を使います。`ui-nav-menu` の子は `<a>` 要素ですが、型にはそれ以上の説明はありません。
+- これは前の例の `router.ts` を使います。`ui-nav-menu` の子は `<a>` 要素ですが、型にはそれ以上の説明はありません。`RouterLink` は `<a>` をレンダリングし、
+  Vue Router がアプリを再読み込みせずに遷移を処理します（上記参照）。
 
 ### Shopify 管理画面のページへリンクする {#example-admin-links}
 

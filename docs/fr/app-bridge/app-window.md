@@ -28,6 +28,10 @@ const open = ref(false)
 `open`, `v-model:open`, `show`/`hide` et le masquage au démontage fonctionnent comme pour [`Modal`](/fr/app-bridge/modal). Il n'a
 pas de slot.
 
+Dans l'interface d'administration, Échap ne ferme pas une fenêtre d'app ; le marchand la ferme avec le bouton
+Fermer de son en-tête, et `v-model:open` passe alors à `false` (vu avec la
+[suite E2E admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) de ce projet le 2026-11-30).
+
 ## Exemples {#examples}
 
 Ces exemples suivent la documentation de Shopify et n'ont pas encore été testés dans une interface d'administration réelle.

@@ -18,18 +18,23 @@ Shopify советует отображать его напрямую. Поэт�
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-Как оба элемента работают вместе с Vue Router, ещё не проверено.
+С Vue Router используйте дочерние элементы `RouterLink`: так же шаблон приложения Shopify на React Router
+помещает `Link` роутера в `NavMenu`
+([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
+В админке пункт с `RouterLink` переходит через Vue Router без перезагрузки приложения, а обычный пункт
+`<a>` перезагружает его (замечено с помощью [E2E-набора для админки](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) этого проекта 2026-11-30). Пункт `<s-app-nav>` тоже открывает свой маршрут перезагрузкой приложения, а не через Vue Router, хотя в справочнике Shopify по app nav сказано, что ссылка переходит «без полной перезагрузки страницы» (замечено 2026-12-01).
 
 ## Примеры {#examples}
 
@@ -112,7 +117,7 @@ const navLinks = routes.flatMap((route) =>
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -123,15 +128,18 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
 - Здесь используется `router.ts` из предыдущего примера. Дочерние элементы `ui-nav-menu` — это `<a>`;
-  типы не описывают их подробнее.
+  типы не описывают их подробнее. `RouterLink` отображает `<a>`, а Vue Router выполняет переход без
+  перезагрузки приложения (см. выше).
 
 ### Ссылки на страницы админки Shopify {#example-admin-links}
 

@@ -201,7 +201,7 @@ E2E suite (last run 2026-11-30). They mirror
 | `SaveBar` | `ui-save-bar` | `v-model:open`; the `variant="primary"` button is Save, the one without a variant is Discard |
 | `TitleBar` | `ui-title-bar` | `title` plus `<button>` / `<a>` children |
 | `AppWindow` | `s-app-window` | fullscreen window; `src` is required; `v-model:open` |
-| `NavMenu` | `ui-nav-menu` | the older nav element; Shopify now documents raw `<s-app-nav>` with `<s-link>` children. With Vue Router, use `RouterLink` children: a plain `<a>` reloads the app |
+| `NavMenu` | `ui-nav-menu` | the older nav element; Shopify now documents raw `<s-app-nav>` with `<s-link>` children. With Vue Router, use `RouterLink` children: a plain `<a>` reloads the app, and so does an `<s-app-nav>` item |
 | `useAppBridge()` | the `shopify` global | typed as `ShopifyGlobal` |
 
 - Mapping from React: `open={open}` is `v-model:open`, `onShow` / `onHide` are `@show` /

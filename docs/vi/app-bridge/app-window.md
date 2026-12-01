@@ -28,6 +28,9 @@ const open = ref(false)
 `open`, `v-model:open`, `show`/`hide` và việc ẩn khi unmount hoạt động giống như với [`Modal`](/vi/app-bridge/modal). Nó
 không có slot.
 
+Trong trang admin, phím Escape không đóng app window; người bán đóng nó bằng nút Close ở header,
+và `v-model:open` khi đó trở thành `false` (thấy qua [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) của dự án này vào 2026-11-30).
+
 ## Ví dụ {#examples}
 
 Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.

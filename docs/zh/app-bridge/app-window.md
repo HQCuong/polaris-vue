@@ -28,6 +28,10 @@ const open = ref(false)
 `open`、`v-model:open`、`show`/`hide` 以及卸载时隐藏的行为与 [`Modal`](/zh/app-bridge/modal) 相同。它
 没有 slot。
 
+在后台中，按 Escape 不会关闭 app window；商家通过其标题中的 Close 按钮关闭它，此时
+`v-model:open` 会变为 `false`（2026-11-30 通过本项目的
+[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)观察到）。
+
 ## 示例 {#examples}
 
 这些示例依据 Shopify 的文档编写，尚未在真实的后台中测试。

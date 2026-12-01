@@ -28,6 +28,10 @@ const open = ref(false)
 `open`, `v-model:open`, `show`/`hide`, 언마운트 시 숨김은 [`Modal`](/ko/app-bridge/modal)과 같이 동작합니다. slot은
 없습니다.
 
+관리자에서는 Escape로 앱 윈도우가 닫히지 않습니다. 판매자는 헤더의 닫기(Close) 버튼으로 닫으며, 그러면
+`v-model:open`이 `false`가 됩니다(2026-11-30에 이 프로젝트의
+[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)로 확인).
+
 ## 예제 {#examples}
 
 이 예제들은 Shopify 문서를 따랐으며, 실제 관리자에서는 아직 테스트하지 않았습니다.

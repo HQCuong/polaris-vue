@@ -19,18 +19,21 @@ Shopify app navigation के लिए `<s-link>` children वाले `<s-app
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-दोनों में से कोई भी element Vue Router के साथ कैसे काम करता है, यह अभी verify नहीं किया गया है।
+Vue Router के साथ `RouterLink` children इस्तेमाल करें, जैसे Shopify का React Router app template router का `Link` `NavMenu` में रखता है
+([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router))।
+Admin में `RouterLink` item app को reload किए बिना Vue Router से navigate करता है, जबकि सादा `<a>` item उसे reload कर देता है (इस project के [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) से 2026-11-30 को देखा गया)। `<s-app-nav>` item भी अपना route app को reload करके खोलता है, Vue Router के through नहीं, जबकि Shopify का app nav reference कहता है कि link “पूरे page को reload किए बिना” navigate करता है (2026-12-01 को देखा गया)।
 
 ## Examples {#examples}
 
@@ -105,7 +108,7 @@ const navLinks = routes.flatMap((route) =>
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -116,14 +119,16 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
-- यह पिछले example के `router.ts` का इस्तेमाल करता है। `ui-nav-menu` के children `<a>` elements हैं; types उन्हें इससे ज़्यादा नहीं बताते।
+- यह पिछले example के `router.ts` का इस्तेमाल करता है। `ui-nav-menu` के children `<a>` elements हैं; types उन्हें इससे ज़्यादा नहीं बताते। `RouterLink` एक `<a>` render करता है, और Vue Router app को reload किए बिना navigation संभालता है (ऊपर देखें)।
 
 ### Shopify admin के pages से link करें {#example-admin-links}
 

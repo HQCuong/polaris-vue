@@ -19,18 +19,23 @@ Shopify는 앱 내비게이션에 `<s-link>` 자식을 가진 `<s-app-nav>`를 �
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-두 요소가 Vue Router와 함께 어떻게 동작하는지는 아직 확인되지 않았습니다.
+Vue Router를 쓸 때는 `RouterLink` 자식을 사용하세요. Shopify의 React Router 앱 템플릿도 `NavMenu`에 라우터의
+`Link`를 넣습니다
+([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
+관리자에서 `RouterLink` 항목은 앱을 다시 로드하지 않고 Vue Router로 이동하지만, 일반 `<a>` 항목은 앱을
+다시 로드합니다(2026-11-30에 이 프로젝트의 [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)로 확인). `<s-app-nav>` 항목도 Vue Router를 거치지 않고 앱을 다시 로드하여 경로를 열며(2026-12-01에 확인), Shopify의 app nav 레퍼런스에는 링크가 “전체 페이지를 다시 로드하지 않고” 이동한다고 되어 있는데도 그렇습니다.
 
 ## 예제 {#examples}
 
@@ -111,7 +116,7 @@ const navLinks = routes.flatMap((route) =>
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -122,15 +127,18 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
 - 이 예제는 이전 예제의 `router.ts`를 사용합니다. `ui-nav-menu`의 자식은 `<a>` 요소이며, 타입은
-  이에 대해 더 설명하지 않습니다.
+  이에 대해 더 설명하지 않습니다. `RouterLink`는 `<a>`를 렌더링하며, Vue Router가 앱을 다시
+  로드하지 않고 이동을 처리합니다(위 참고).
 
 ### Shopify 관리자 페이지로 연결하기 {#example-admin-links}
 

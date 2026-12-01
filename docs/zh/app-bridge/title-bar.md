@@ -77,7 +77,7 @@ async function publish(): Promise<void> {
 - 对于破坏性操作，在主按钮上添加 `tone="critical"`，如
   [删除确认示例](/zh/app-bridge/modal#example-confirm-delete)所示。
 - 标题在 modal 打开之前根据所选项目计算。modal 打开期间标题发生变化时，
-  App Bridge 是否会更新，尚未验证。
+  modal 的标题栏也会随之更新（2026-11-30 在后台中观察到）。
 
 ### 使用 s-page 的页面标题栏 {#example-page-title-bar}
 

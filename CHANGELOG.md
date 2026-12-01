@@ -21,6 +21,9 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 - Docs: `NavMenu` with Vue Router takes `RouterLink` children; a plain `<a>` makes the admin
   reload the app. Escape doesn't close an `AppWindow`; its header's Close button does, and
   updates `v-model:open`.
+- Docs: with Vue Router, an `<s-app-nav>` item makes the admin reload the app (seen
+  2026-12-01), although Shopify's reference says it doesn't.
+- Docs: the App Bridge pages are updated in every docs language.
 
 ## [0.8.0] - 2026-11-30
 

@@ -56,8 +56,8 @@ Shopify की [Using modals in your app](https://shopify.dev/docs/api/app-bridg
   तब "any children other than the ui-title-bar and ui-save-bar elements will be
   ignored"। Route आपके app से `postMessage` के ज़रिए बात करता है, जैसा उस page पर दिखाया गया है।
 
-ऊपर का page उन सभी स्थितियों के लिए `src` वाले modal की सलाह देता है जिन्हें इसकी सीमाएँ रोकती हैं। स्थानांतरित किए गए
-content के अंदर Vue का event handling और Polaris के `s-*` elements admin में अभी verify नहीं किए गए हैं।
+ऊपर का page उन सभी स्थितियों के लिए `src` वाले modal की सलाह देता है जिन्हें इसकी सीमाएँ रोकती हैं। Admin में, स्थानांतरित
+किया गया content आपका ही Vue content रहता है: `@click` handlers चलते हैं, modal खुले रहने के दौरान reactive values update होती हैं, `v-model` typing देख पाता है, और Polaris के `s-*` elements render होते हैं (इस project के [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) से 2026-11-30 को देखा गया)।
 
 ## Element methods को call करना {#modal-methods}
 
@@ -177,7 +177,7 @@ async function confirmDelete(): Promise<void> {
 </template>
 ```
 
-- एक modal हर row के लिए काम करता है। Row `pending` सेट करती है, और title bar में product का नाम आता है। Modal का body static रहता है, क्योंकि moved content के अंदर Vue के updates verify नहीं किए गए हैं।
+- एक modal हर row के लिए काम करता है। Row `pending` सेट करती है, और title bar में product का नाम आता है। Modal का body static रहता है, इसलिए वही modal किसी भी row के लिए काम करता है।
 - Shopify का "Simple message modal" Delete button को title bar में `variant="primary"` और `tone="critical"` के साथ रखता है ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal))।
 - Title bar के buttons `ui-modal` के सीधे children हैं, इसलिए `confirmDelete` आपके page में चलता है। Toast वहीं से, request के बाद दिखाया जाता है ([Toast API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/toast-api))।
 
@@ -241,7 +241,7 @@ function reset(): void {
 
 - Content एक ही `<form>` है। Shopify: "You can only provide a single parent element, commonly a `p`, `form`, or a `div`" (केवल एक parent element दिया जा सकता है, आम तौर पर `p`, `form` या `div`) ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content))।
 - Modal जिस भी तरह बंद हो, `@hide` note को साफ़ कर देता है, admin के close button से बंद होने पर भी।
-- Verify नहीं हुआ: `<textarea>` पर `v-model` merchant की typing देख पाता है या नहीं। App Bridge "सिर्फ़ HTML elements और stylesheets को modal frame में copy करता है", और Vue के listeners JavaScript हैं। अगर यह काम न करे, तो अगले example की तरह `src` modal इस्तेमाल करें।
+- Admin में `<textarea>` पर `v-model` merchant की typing देख पाता है (2026-11-30 को देखा गया)। जिस content को आपकी अपनी scripts चाहिए, उसके लिए अगले example की तरह `src` modal इस्तेमाल करें।
 - Shopify के इस form में `data-save-bar` भी है, जो इसे save bar से जोड़ता है ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form))।
 
 ### src modal में एक editor {#example-src-modal}

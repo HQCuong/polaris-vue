@@ -35,8 +35,10 @@ With Vue Router, use `RouterLink` children, as Shopify's React Router app templa
 the router's `Link` in `NavMenu`
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
 In the admin, a `RouterLink` item navigates with Vue Router without reloading the app,
-while a plain `<a>` item reloads it (seen with this project's [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) on 2026-11-30). How
-`<s-app-nav>` works with Vue Router has not been verified yet.
+while a plain `<a>` item reloads it (seen with this project's [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) on 2026-11-30).
+An `<s-app-nav>` item opens its route by reloading the app too, not through Vue Router,
+although Shopify's app nav reference says a link navigates "without a full page reload"
+(seen on 2026-12-01).
 
 ## Examples {#examples}
 

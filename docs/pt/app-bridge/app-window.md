@@ -28,6 +28,9 @@ const open = ref(false)
 `open`, `v-model:open`, `show`/`hide` e o ocultamento ao desmontar funcionam como no [`Modal`](/pt/app-bridge/modal).
 Ele não tem slot.
 
+No admin, a tecla Escape não fecha uma janela de app; o lojista a fecha com o botão Close
+no cabeçalho dela, e então `v-model:open` passa a `false` (visto com a [suíte E2E do admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) deste projeto em 2026-11-30).
+
 ## Exemplos {#examples}
 
 Estes exemplos seguem a documentação da Shopify e ainda não foram testados em um admin real.

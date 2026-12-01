@@ -75,8 +75,9 @@ async function publish(): Promise<void> {
 - Các handler click của nút chạy trong trang của bạn, nên `publish` có thể hiển thị toast.
 - Với một hành động không thể hoàn tác, hãy thêm `tone="critical"` vào nút chính, như trong
   [ví dụ xác nhận xóa](/vi/app-bridge/modal#example-confirm-delete).
-- Tiêu đề được tính từ các mục đã chọn trước khi modal mở. Việc App Bridge
-  có nhận tiêu đề thay đổi khi modal đang mở hay không vẫn chưa được kiểm chứng.
+- Tiêu đề được tính từ các mục đã chọn trước khi modal mở. Một tiêu đề thay đổi
+  khi modal đang mở cũng cập nhật header của modal (thấy trong trang admin vào
+  2026-11-30).
 
 ### Title bar của trang với s-page {#example-page-title-bar}
 

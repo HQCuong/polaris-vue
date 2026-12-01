@@ -57,9 +57,10 @@ erklärt, wie diese Modals funktionieren:
   ignored". Die Route kommuniziert über `postMessage` mit Ihrer App, wie auf
   dieser Seite gezeigt.
 
-Die genannte Seite empfiehlt das `src`-Modal für alles, was ihre Einschränkungen ausschließen. Die Vue-
-Event-Behandlung und Polaris-`s-*`-Elemente innerhalb des verschobenen Inhalts wurden im Adminbereich noch
-nicht verifiziert.
+Die genannte Seite empfiehlt das `src`-Modal für alles, was ihre Einschränkungen ausschließen. Im
+Adminbereich bleibt der verschobene Inhalt Ihr Vue-Inhalt: `@click`-Handler laufen, reaktive Werte
+aktualisieren sich, während das Modal geöffnet ist, `v-model` bekommt Eingaben mit, und Polaris-`s-*`-Elemente
+werden gerendert (gesehen mit der [Admin-E2E-Suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) dieses Projekts am 2026-11-30).
 
 ## Element-Methoden aufrufen {#modal-methods}
 
@@ -180,7 +181,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - Ein Modal bedient jede Zeile. Die Zeile setzt `pending`, und die Titelleiste nennt das Produkt.
-  Der Modal-Inhalt bleibt statisch, weil Vue-Aktualisierungen im verschobenen Inhalt nicht verifiziert sind.
+  Der Modal-Inhalt bleibt statisch, sodass dasselbe Modal für jede Zeile funktioniert.
 - Shopifys "Simple message modal" legt den Löschen-Button mit `variant="primary"` und `tone="critical"`
   in die Titelleiste
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)).
@@ -250,9 +251,9 @@ function reset(): void {
   üblicherweise ein `p`, `form` oder `div`"
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)).
 - `@hide` leert die Notiz, egal wie das Modal geschlossen wird, auch über die Schließen-Schaltfläche des Adminbereichs.
-- Nicht verifiziert: ob `v-model` auf der `<textarea>` die Eingaben des Händlers mitbekommt. App Bridge
-  "kopiert nur die HTML-Elemente und Stylesheets in den Modal-Frame", und die Listener von Vue sind
-  JavaScript. Funktioniert es nicht, verwenden Sie ein `src`-Modal, wie im nächsten Beispiel.
+- `v-model` auf der `<textarea>` bekommt die Eingaben des Händlers im Adminbereich mit (gesehen am
+  2026-11-30). Für Inhalte, die Ihre eigenen Skripte brauchen, verwenden Sie ein `src`-Modal, wie im
+  nächsten Beispiel.
 - Shopifys Version dieses Formulars hat zusätzlich `data-save-bar`, das es mit der Speicherleiste verbindet
   ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)).
 

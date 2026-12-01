@@ -19,18 +19,23 @@ tag sem wrapper funciona com a regra `isCustomElement` de `s-` que já existe.
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-Ainda não foi verificado como qualquer um dos dois elementos funciona em conjunto com o Vue Router.
+Com o Vue Router, use filhos `RouterLink`, assim como o template de app React Router da Shopify coloca o `Link`
+do roteador no `NavMenu`
+([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
+No admin, um item `RouterLink` navega com o Vue Router sem recarregar o app, enquanto um item `<a>`
+simples o recarrega (visto com a [suíte E2E do admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) deste projeto em 2026-11-30). Um item `<s-app-nav>` também abre sua rota recarregando o app, não pelo Vue Router, embora a referência de app nav da Shopify diga que um link navega “sem recarregar a página inteira” (visto em 2026-12-01).
 
 ## Exemplos {#examples}
 
@@ -113,7 +118,7 @@ Use isto se o seu app ainda usa `ui-nav-menu`.
 
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -124,15 +129,18 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 
 - Este exemplo usa o `router.ts` do exemplo anterior. Os filhos de `ui-nav-menu` são elementos
-  `<a>`; os tipos não os descrevem além disso.
+  `<a>`; os tipos não os descrevem além disso. O `RouterLink` renderiza um `<a>`, e o Vue Router faz a
+  navegação sem recarregar o app (veja acima).
 
 ### Link para páginas do admin da Shopify {#example-admin-links}
 

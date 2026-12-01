@@ -19,18 +19,23 @@ thô hoạt động với quy tắc `isCustomElement` `s-` hiện có.
 
 ```vue
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 </script>
 
 <template>
   <NavMenu>
-    <a href="/" rel="home">Home</a>
-    <a href="/templates">Templates</a>
+    <RouterLink to="/" rel="home">Home</RouterLink>
+    <RouterLink to="/templates">Templates</RouterLink>
   </NavMenu>
 </template>
 ```
 
-Cách một trong hai element này hoạt động cùng Vue Router vẫn chưa được xác minh.
+Với Vue Router, hãy dùng các con là `RouterLink`, vì app template React Router của Shopify đặt `Link` của router
+trong `NavMenu`
+([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
+Trong trang admin, một mục `RouterLink` điều hướng bằng Vue Router mà không tải lại app, còn một mục `<a>`
+thuần thì tải lại app (thấy qua [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) của dự án này vào 2026-11-30). Một mục `<s-app-nav>` cũng mở route của nó bằng cách tải lại app, không qua Vue Router, mặc dù tài liệu tham chiếu app nav của Shopify nói một liên kết điều hướng “mà không tải lại toàn bộ trang” (thấy vào 2026-12-01).
 
 ## Ví dụ {#examples}
 
@@ -110,7 +115,7 @@ const navLinks = routes.flatMap((route) =>
 Dùng cách này nếu app của bạn vẫn dùng `ui-nav-menu`.
 ```vue
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
 import { HOME_PATH, routes } from './router'
 
@@ -121,14 +126,17 @@ const navLinks = routes.flatMap((route) =>
 
 <template>
   <NavMenu>
-    <a :href="HOME_PATH" rel="home">Home</a>
-    <a v-for="link in navLinks" :key="link.href" :href="link.href">{{ link.label }}</a>
+    <RouterLink :to="HOME_PATH" rel="home">Home</RouterLink>
+    <RouterLink v-for="link in navLinks" :key="link.href" :to="link.href">
+      {{ link.label }}
+    </RouterLink>
   </NavMenu>
   <RouterView />
 </template>
 ```
 - Ví dụ này dùng `router.ts` của ví dụ trước. Các con của `ui-nav-menu` là element `<a>`;
-  các type không mô tả chúng chi tiết hơn.
+  các type không mô tả chúng chi tiết hơn. `RouterLink` render một `<a>`, và Vue
+  Router xử lý việc điều hướng mà không tải lại app (xem ở trên).
 
 ### Link đến các trang của Shopify admin {#example-admin-links}
 

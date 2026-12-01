@@ -57,9 +57,10 @@ de Shopify explique le fonctionnement de ces modals :
   ignored". La route communique avec votre app via `postMessage`, comme le montre
   cette page.
 
-La page ci-dessus recommande le modal `src` pour tout ce que ses limitations excluent. La gestion
-des événements Vue et les éléments Polaris `s-*` dans le contenu déplacé n'ont pas encore été
-vérifiés dans l'interface d'administration.
+La page ci-dessus recommande le modal `src` pour tout ce que ses limitations excluent. Dans
+l'interface d'administration, le contenu déplacé reste votre contenu Vue : les gestionnaires `@click`
+s'exécutent, les valeurs réactives se mettent à jour pendant que le modal est ouvert, `v-model` voit la
+saisie, et les éléments Polaris `s-*` s'affichent (vu avec la [suite E2E admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) de ce projet le 2026-11-30).
 
 ## Appeler les méthodes de l'élément {#modal-methods}
 
@@ -179,7 +180,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - Un seul modal sert toutes les lignes. La ligne définit `pending`, et la barre de titre nomme le produit.
-  Le corps du modal reste statique, car les mises à jour Vue dans le contenu déplacé ne sont pas vérifiées.
+  Le corps du modal reste statique, donc le même modal convient pour n'importe quelle ligne.
 - Le "Simple message modal" de Shopify place le bouton Delete dans la barre de titre avec
   `variant="primary"` et `tone="critical"`
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)).
@@ -249,9 +250,9 @@ function reset(): void {
   commonly a `p`, `form`, or a `div`"
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)).
 - `@hide` efface la note quelle que soit la manière dont le modal se ferme, y compris depuis le bouton de fermeture de l'admin.
-- Non vérifié : si `v-model` sur le `<textarea>` voit la saisie du marchand. App Bridge
-  "only copies the HTML elements and stylesheets into the modal frame", et les écouteurs de Vue sont
-  du JavaScript. Si cela ne fonctionne pas, utilisez un modal `src`, comme dans l'exemple suivant.
+- `v-model` sur le `<textarea>` voit la saisie du marchand dans l'interface d'administration (vu le
+  2026-11-30). Pour un contenu qui a besoin de vos propres scripts, utilisez un modal `src`, comme dans
+  l'exemple suivant.
 - La version de Shopify de ce formulaire a aussi `data-save-bar`, qui le relie à la barre d'enregistrement
   ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)).
 

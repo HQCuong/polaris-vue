@@ -28,6 +28,10 @@ const open = ref(false)
 `open`、`v-model:open`、`show`/`hide`、およびアンマウント時の非表示は、[`Modal`](/ja/app-bridge/modal) と同様に動作します。
 slot はありません。
 
+管理画面では、Escape でアプリウィンドウは閉じません。マーチャントはヘッダーの Close ボタンで閉じ、
+そのとき `v-model:open` は `false` になります（2026-11-30 に、このプロジェクトの
+[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)で確認）。
+
 ## 例 {#examples}
 
 これらの例は Shopify のドキュメントに基づいており、実際の管理画面ではまだテストされていません。

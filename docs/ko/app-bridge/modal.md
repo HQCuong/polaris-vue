@@ -57,8 +57,10 @@ Shopify의 [Using modals in your app](https://shopify.dev/docs/api/app-bridge/us
   ignored"라고 되어 있습니다. 라우트는 해당 페이지에 나와 있듯이 `postMessage`를 통해
   앱과 통신합니다.
 
-위 페이지는 이러한 제한으로 해결되지 않는 경우에 `src` 모달을 권장합니다. 이동된 콘텐츠 안에서의
-Vue 이벤트 처리와 Polaris `s-*` 요소는 아직 관리자에서 확인되지 않았습니다.
+위 페이지는 이러한 제한으로 해결되지 않는 경우에 `src` 모달을 권장합니다. 관리자에서 이동된 콘텐츠는
+계속 여러분의 Vue 콘텐츠입니다. `@click` 핸들러가 실행되고, 모달이 열려 있는 동안 반응형 값이 업데이트되며,
+`v-model`이 입력을 감지하고, Polaris `s-*` 요소가 렌더링됩니다
+(2026-11-30에 이 프로젝트의 [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)로 확인).
 
 ## 요소 메서드 호출하기 {#modal-methods}
 
@@ -179,7 +181,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - 모달 하나가 모든 행을 처리합니다. 행이 `pending`을 설정하고, 타이틀 바에 상품 이름이 표시됩니다.
-  이동된 콘텐츠 안의 Vue 업데이트는 확인되지 않았으므로 모달 본문은 정적으로 유지합니다.
+  모달 본문은 정적으로 유지하므로 같은 모달을 어느 행에나 쓸 수 있습니다.
 - Shopify의 "Simple message modal"은 Delete 버튼을 타이틀 바에 `variant="primary"`와
   `tone="critical"`로 둡니다
   ([모달 사용하기](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)).
@@ -249,9 +251,8 @@ function reset(): void {
   또는 `div`입니다"
   ([모달 사용하기](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)).
 - `@hide`는 관리자의 닫기 버튼을 포함해 모달이 어떤 방식으로 닫히든 메모를 비웁니다.
-- 확인되지 않음: `<textarea>`의 `v-model`이 판매자의 입력을 감지하는지 여부. App Bridge는
-  "HTML 요소와 스타일시트만 모달 프레임으로 복사"하며, Vue의 리스너는 JavaScript입니다.
-  동작하지 않으면 다음 예제처럼 `src` 모달을 사용하세요.
+- `<textarea>`의 `v-model`은 관리자에서 판매자의 입력을 감지합니다(2026-11-30에 확인).
+  직접 작성한 스크립트가 필요한 콘텐츠에는 다음 예제처럼 `src` 모달을 사용하세요.
 - Shopify의 이 폼 버전에는 폼을 저장 바와 연결하는 `data-save-bar`도 있습니다
   ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)).
 

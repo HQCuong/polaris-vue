@@ -57,9 +57,10 @@ của Shopify giải thích cách các modal này hoạt động:
   ignored". Route giao tiếp với app của bạn qua `postMessage`, như được minh họa trên
   trang đó.
 
-Trang trên khuyên dùng modal `src` cho mọi trường hợp vượt quá các giới hạn của nó. Việc xử lý
-sự kiện Vue và các element `s-*` của Polaris bên trong nội dung đã được di chuyển vẫn chưa được
-xác minh trong trang admin.
+Trang trên khuyên dùng modal `src` cho mọi trường hợp vượt quá các giới hạn của nó. Trong trang
+admin, nội dung đã được di chuyển vẫn là nội dung Vue của bạn: các handler `@click` chạy, các giá trị reactive
+cập nhật khi modal đang mở, `v-model` thấy được việc gõ phím, và các element `s-*` của Polaris được render
+(thấy qua [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) của dự án này vào 2026-11-30).
 
 ## Gọi các method của element {#modal-methods}
 
@@ -178,7 +179,7 @@ async function confirmDelete(): Promise<void> {
 </template>
 ```
 - Một modal phục vụ mọi dòng. Dòng đặt `pending`, và title bar nêu tên sản phẩm.
-  Phần thân modal giữ tĩnh, vì các cập nhật Vue bên trong nội dung đã bị di chuyển chưa được kiểm chứng.
+  Phần thân modal giữ tĩnh, nên cùng một modal dùng được cho mọi dòng.
 - Ví dụ "Simple message modal" của Shopify đặt nút Delete trong title bar với
   `variant="primary"` và `tone="critical"`
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)).
@@ -247,9 +248,9 @@ function reset(): void {
   thường là `p`, `form` hoặc `div`)
   ([Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)).
 - `@hide` xóa ghi chú dù modal đóng bằng cách nào, kể cả từ nút đóng của admin.
-- Chưa kiểm chứng: liệu `v-model` trên `<textarea>` có thấy nội dung người bán gõ hay không. App Bridge
-  "only copies the HTML elements and stylesheets into the modal frame" (chỉ sao chép các element HTML và stylesheet vào frame của modal), còn các listener của Vue là
-  JavaScript. Nếu không hoạt động, hãy dùng modal có `src`, như trong ví dụ tiếp theo.
+- `v-model` trên `<textarea>` thấy được nội dung người bán gõ trong trang admin (thấy vào
+  2026-11-30). Với nội dung cần script của riêng bạn, hãy dùng modal có `src`, như trong ví dụ
+  tiếp theo.
 - Phiên bản form này của Shopify còn có `data-save-bar`, giúp nối nó với save bar
   ([Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)).
 

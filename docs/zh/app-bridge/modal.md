@@ -56,8 +56,10 @@ Shopify 的 [Using modals in your app](https://shopify.dev/docs/api/app-bridge/u
   此时 "any children other than the ui-title-bar and ui-save-bar elements will be
   ignored"。该路由通过 `postMessage` 与你的应用通信，如该页面所示。
 
-上述页面建议，凡是超出这些限制的场景都使用 `src` modal。被移动的内容中的 Vue
-事件处理和 Polaris `s-*` 元素，尚未在后台中验证。
+上述页面建议，凡是超出这些限制的场景都使用 `src` modal。在后台中，被移动的内容仍然是你的
+Vue 内容：`@click` 处理函数会运行，响应式的值在 modal 打开期间会更新，`v-model` 能看到输入，
+Polaris `s-*` 元素也能渲染
+（2026-11-30 通过本项目的[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)观察到）。
 
 ## 调用元素方法 {#modal-methods}
 
@@ -178,7 +180,7 @@ async function confirmDelete(): Promise<void> {
 ```
 
 - 一个 modal 服务所有行。行设置 `pending`，标题栏显示产品名称。
-  modal 正文保持静态，因为被移动的内容中的 Vue 更新尚未验证。
+  modal 正文保持静态，因此同一个 modal 可用于任何一行。
 - Shopify 的 “Simple message modal” 把 Delete 按钮放在标题栏中，并设置
   `variant="primary"` 和 `tone="critical"`
   （[Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-message-modal)）。
@@ -247,9 +249,8 @@ function reset(): void {
 - 内容是单个 `<form>`。Shopify：“你只能提供一个父元素，通常是 `p`、`form` 或 `div`”
   （[Using modals](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#modals-with-html-content)）。
 - 无论 modal 以何种方式关闭，包括通过后台的关闭按钮，`@hide` 都会清空备注。
-- 尚未验证：`<textarea>` 上的 `v-model` 能否看到商家的输入。App Bridge
-  “只会把 HTML 元素和样式表复制到 modal 框架中”，而 Vue 的监听器是 JavaScript。
-  如果它不起作用，请使用 `src` modal，如下一个示例所示。
+- `<textarea>` 上的 `v-model` 在后台中能看到商家的输入（2026-11-30 观察到）。
+  对于需要你自己脚本的内容，请使用 `src` modal，如下一个示例所示。
 - Shopify 的这个表单还带有 `data-save-bar`，用来把它连接到保存栏
   （[Simple form](https://shopify.dev/docs/api/app-bridge/using-modals-in-your-app#simple-form)）。
 

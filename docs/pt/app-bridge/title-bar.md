@@ -77,8 +77,9 @@ async function publish(): Promise<void> {
 - Os handlers de clique dos botões são executados na sua página, então `publish` pode exibir o toast.
 - Para uma ação destrutiva, adicione `tone="critical"` ao botão principal, como no
   [exemplo de confirmação de exclusão](/pt/app-bridge/modal#example-confirm-delete).
-- O título é calculado a partir da seleção antes de o modal abrir. Não foi verificado se o App Bridge
-  percebe um título que muda enquanto o modal está aberto.
+- O título é calculado a partir da seleção antes de o modal abrir. Um título que muda
+  enquanto o modal está aberto também atualiza o cabeçalho do modal (visto no admin em
+  2026-11-30).
 
 ### A barra de título da página com s-page {#example-page-title-bar}
 
