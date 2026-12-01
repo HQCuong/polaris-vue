@@ -31,6 +31,11 @@ export interface OverlayOpenProps {
  * entry also exports a `ModalProps`, for `SModal` (`s-modal`).
  */
 export type ModalProps = Omit<UIModalAttributes, 'children'> & OverlayOpenProps
+/**
+ * The same type as `ModalProps`, under a name that doesn't clash with the main entry's
+ * `ModalProps` (for `SModal`) when a file imports both.
+ */
+export type AppBridgeModalProps = ModalProps
 /** Props of the `SaveBar` component (`ui-save-bar`). */
 export type SaveBarProps = Omit<UISaveBarAttributes, 'children'> & OverlayOpenProps
 /** Props of the `AppWindow` component (`s-app-window`). `src` is required. */

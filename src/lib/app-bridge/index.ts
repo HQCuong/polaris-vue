@@ -14,6 +14,7 @@ export { AppWindow } from './AppWindow'
 export { TitleBar } from './TitleBar'
 export { NavMenu } from './NavMenu'
 export type {
+  AppBridgeModalProps,
   AppWindowProps,
   ModalProps,
   NavMenuProps,

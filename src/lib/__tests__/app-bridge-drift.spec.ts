@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import type {
+  AppBridgeModalProps,
   AppWindowProps,
   ModalProps,
   NavMenuProps,
@@ -157,6 +158,7 @@ describe('@shopify/app-bridge-types drift', () => {
 
   it('keeps the wrapper prop sets', () => {
     expectTypeOf<keyof ModalProps>().toEqualTypeOf<'id' | 'variant' | 'src' | 'open'>()
+    expectTypeOf<AppBridgeModalProps>().toEqualTypeOf<ModalProps>()
     expectTypeOf<keyof SaveBarProps>().toEqualTypeOf<'id' | 'discardConfirmation' | 'open'>()
     expectTypeOf<keyof AppWindowProps>().toEqualTypeOf<'id' | 'src' | 'open'>()
     expectTypeOf<AppWindowProps['src']>().toEqualTypeOf<string>()

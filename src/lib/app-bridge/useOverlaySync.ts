@@ -18,9 +18,24 @@ export interface OverlaySync {
   isReady: () => boolean
 }
 
-// Declared locally so the library needs no Node types. Bundlers replace
-// `process.env.NODE_ENV` in the consumer's build; the `typeof` guard covers the rest.
-declare const process: { env: { NODE_ENV?: string } } | undefined
+// Declared locally so the library needs no Node types.
+declare const process: { env: { NODE_ENV?: string } }
+
+/**
+ * True in a development build. Bundlers (Vite, webpack, Rollup with a replace plugin)
+ * replace `process.env.NODE_ENV` in the consumer's build, so this folds to a constant
+ * and the warning code is dropped from production bundles. Without a bundler `process`
+ * is undefined and the read throws: no warning. A `typeof process` guard would not
+ * work: Vite and webpack leave `typeof process` alone, and in a browser it is
+ * "undefined", so the warning never showed.
+ */
+function isDevelopment(): boolean {
+  try {
+    return process.env.NODE_ENV !== 'production'
+  } catch {
+    return false
+  }
+}
 
 const MISSING_TAG_WARNING_DELAY = 3000
 
@@ -82,11 +97,7 @@ export function useOverlaySync(
     el.addEventListener('show', onShow)
     el.addEventListener('hide', onHide)
 
-    if (
-      typeof process !== 'undefined' &&
-      process.env.NODE_ENV !== 'production' &&
-      !customElements.get(tag)
-    ) {
+    if (isDevelopment() && !customElements.get(tag)) {
       warnTimer = setTimeout(() => {
         if (!disposed && !customElements.get(tag)) {
           console.warn(
