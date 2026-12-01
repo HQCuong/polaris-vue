@@ -52,28 +52,41 @@ export class Admin {
    */
   async open(route: string): Promise<void> {
     const path = `/${route.replace(/^\//, '')}`
-    if (path !== '/' && this.page.url().startsWith(adminAppUrl(this.env))) {
-      const before = await this.errors()
-      await this.push('/')
-      await this.expectNoOverlay()
-      const unmountErrors = (await this.errors()).slice(before.length)
-      if (unmountErrors.length > 0) {
-        throw new Error(
-          'Unmounting the previous scenario recorded app errors:\n' + unmountErrors.join('\n'),
-        )
-      }
-      await this.push(path)
-    } else {
-      await this.page.goto(adminAppUrl(this.env, route))
-      if (/accounts\.shopify\.com/.test(this.page.url())) {
-        throw new Error(
-          mode.kind === 'attach'
-            ? 'Chrome is not logged in to the Shopify admin. Log in to the dev store there and ' +
-                'run the suite again.'
-            : 'The saved admin session has expired. Run `npm run e2e:login` again.',
-        )
-      }
+    if (path === '/' || !this.page.url().startsWith(adminAppUrl(this.env))) {
+      await this.load(route)
+      return
     }
+    const before = await this.errors()
+    await this.push('/')
+    await this.expectNoOverlay()
+    const unmountErrors = (await this.errors()).slice(before.length)
+    if (unmountErrors.length > 0) {
+      throw new Error(
+        'Unmounting the previous scenario recorded app errors:\n' + unmountErrors.join('\n'),
+      )
+    }
+    await this.push(path)
+    await this.afterNavigation(path)
+  }
+
+  /**
+   * Loads the admin page of `route` afresh, which reloads the app. `open()` does this for
+   * the first test; tests that change what the app renders at startup call it themselves.
+   */
+  async load(route: string, query = ''): Promise<void> {
+    await this.page.goto(adminAppUrl(this.env, route) + (query ? `?${query}` : ''))
+    if (/accounts\.shopify\.com/.test(this.page.url())) {
+      throw new Error(
+        mode.kind === 'attach'
+          ? 'Chrome is not logged in to the Shopify admin. Log in to the dev store there and ' +
+              'run the suite again.'
+          : 'The saved admin session has expired. Run `npm run e2e:login` again.',
+      )
+    }
+    await this.afterNavigation(`/${route.replace(/^\//, '')}`)
+  }
+
+  private async afterNavigation(path: string): Promise<void> {
     await expect(
       this.app.getByTestId('app-mounts'),
       'the app mounted in the admin iframe',

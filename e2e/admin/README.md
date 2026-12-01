@@ -123,7 +123,8 @@ All commands run in `e2e/admin/`.
    A Chrome window opens on `admin.shopify.com/store/<store>`. Log in by hand (the test
    waits up to 15 minutes). When the store admin has loaded, the session (cookies and
    storage) is saved to `.auth/state.json` (gitignored). The harness never reads, types or
-   stores credentials. Run it again when the session expires.
+   stores credentials. Run it again when the session expires. (Logging in this way worked
+   on 2026-12-01.)
 
    To skip this step and use the Chrome you are already logged in with, see
    [Option: use your own Chrome](#option-use-your-own-chrome).
@@ -179,7 +180,8 @@ the browser then needs to trust the CLI's local certificate.
 Set `E2E_CHROME=attach` (in `.env` or the shell) to run the suite in the Google Chrome you
 are already logged in with, instead of a launched browser with a saved session. There is no
 `npm run e2e:login` step then. This is optional and has trade-offs; the default works for
-everyone.
+everyone. The main one: a launched browser keeps running in a covered window, while your
+own Chrome stops painting it, so in this mode the suite's window must stay on screen.
 
 1. Use Google Chrome 144 or later, logged in to `admin.shopify.com/store/<store>`.
 2. Open `chrome://inspect/#remote-debugging` and allow remote debugging. Chrome writes its
@@ -229,6 +231,7 @@ with `checklist:`.
 | save-bar.md: `discardConfirmation` | `save-bar.spec.ts` › checklist: discardConfirmation asks before Discard runs |
 | title-bar.md: page title bar, button `@click` | `title-bar.spec.ts` › title shows…, checklist: TitleBar primary and secondary buttons run @click |
 | title-bar.md: reactive `title` | `title-bar.spec.ts` › checklist: a reactive title change updates the admin title bar |
+| nav-menu.md: `<s-app-nav>` with Vue Router | `app-nav.spec.ts` (all three tests; the app renders `<s-app-nav>` when loaded with `?e2e-nav=s-app-nav`) |
 | nav-menu.md: NavMenu with Vue Router | `nav-menu.spec.ts` › checklist: a NavMenu link navigates with Vue Router without reloading the app, plus the sidebar, RouterLink and back-button tests |
 | app-window.md: `v-model:open`, `@show` / `@hide` | `app-window.spec.ts` (all three tests) |
 | use-app-bridge.md: `toast`, `loading`, `config` | `use-app-bridge.spec.ts` (all four tests) |
@@ -256,7 +259,9 @@ adjust the locator, not the library:
   checks that an element is still inside its own frame.
 - NavMenu links follow the link the app rendered: a `RouterLink` navigates with Vue Router,
   a plain `<a>` reloads the app. The test app uses `RouterLink`, like the router `Link` in
-  Shopify's React Router app template.
+  Shopify's React Router app template. An `<s-app-nav>` item reloads the app (2026-12-01).
+- The admin passes a query string on the admin URL to the app iframe. The app iframe can't
+  use `sessionStorage`.
 - Between tests, "no overlay" means no visible `dialog`, no visible "Save" or "Discard"
   button and no visible admin frame besides the app's. If the admin keeps one of these on
   screen when nothing is open, every test after the first fails in `open()` with "the
@@ -283,6 +288,7 @@ actually observed.
 | SaveBar: v-model:open, Save / Discard @click | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
 | SaveBar: discardConfirmation | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
 | TitleBar (page): title, buttons, reactive title | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
+| s-app-nav: sidebar links, route via reload, back | 2026-12-01 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | The admin reloads the app on an item click, though Shopify's reference says it doesn't |
 | NavMenu: sidebar links, Vue Router without reload, back | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Needs `RouterLink` children; a plain `<a>` reloads the app |
 | AppWindow: open / close, @show / @hide | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Admin close: the window's Close button (Escape doesn't close it) |
 | useAppBridge: config, toast, loading | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Loading bar not asserted |

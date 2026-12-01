@@ -1,3 +1,6 @@
+/** Query parameter: 's-app-nav' makes App.vue render <s-app-nav> instead of NavMenu. */
+export const APP_NAV_PARAM = 'e2e-nav'
+
 /** One entry per scenario page; App.vue's NavMenu and HomePage.vue list them. */
 export const scenarios = [
   { path: '/modal', label: 'E2E Modal' },
