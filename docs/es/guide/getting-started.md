@@ -220,4 +220,4 @@ encontrártelas por tu cuenta.
 para cargar App Bridge, hacer peticiones autenticadas y usar las API de App Bridge desde Vue.
 
 ¿Usas App Bridge? `polaris-vue-elements/app-bridge` tiene componentes de Vue para Modal, SaveBar,
-TitleBar y más: consulta [Componentes de App Bridge](/es/app-bridge/).
+TitleBar y más: consulta [Componentes de App Bridge](/es/app-bridge/). Son opcionales: una app que no los importa no incluye nada de su código.

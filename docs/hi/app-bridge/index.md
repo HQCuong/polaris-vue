@@ -11,6 +11,10 @@ description: "Embedded apps में Shopify App Bridge के लिए typed 
 जिन्हें App Bridge script परिभाषित करती है।
 बाक़ी `polaris-vue-elements` की तरह यह एक community project है, Shopify द्वारा नहीं बनाया गया।
 
+इनका इस्तेमाल वैकल्पिक है। मुख्य `polaris-vue-elements` entry इस subpath को कभी import नहीं करती, इसलिए जो app
+`polaris-vue-elements/app-bridge` import नहीं करती, उसमें कुछ अतिरिक्त install नहीं होता और इसका कोई code
+ship नहीं होता।
+
 | Vue export | Element | Shopify reference |
 | --- | --- | --- |
 | `Modal` | `ui-modal` | [Modal](https://shopify.dev/docs/api/app-bridge-library/react-components/modal) |
@@ -117,11 +121,11 @@ Subpath `@shopify/app-bridge-types` के हर type को re-export कर�
 
 `polaris-vue-elements/app-bridge` का `ModalProps` `Modal` (`ui-modal`) के लिए है। मुख्य
 entry भी एक `ModalProps` export करती है, `SModal` (`s-modal`) के लिए। दोनों import करते समय
-एक का नाम बदलें:
+`AppBridgeModalProps` इस्तेमाल करें, यह वही type है, ऐसे नाम के साथ जो टकराता नहीं:
 
 ```ts
 import type { ModalProps } from 'polaris-vue-elements'
-import type { ModalProps as AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
+import type { AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
 ```
 
 ## React से मिलान {#from-react}

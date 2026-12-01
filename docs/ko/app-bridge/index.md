@@ -11,6 +11,10 @@ description: "임베디드 앱에서 Shopify App Bridge를 위한 타입이 지�
 App Bridge 스크립트가 정의하는 App Bridge 요소를 감싸는 컴포넌트입니다.
 `polaris-vue-elements`의 나머지 부분과 마찬가지로 Shopify가 만든 것이 아니라 커뮤니티 프로젝트입니다.
 
+사용은 선택 사항입니다. 메인 `polaris-vue-elements` entry는 이 subpath를 import하지 않으므로,
+`polaris-vue-elements/app-bridge`를 import하지 않는 앱은 추가로 설치하는 것이 없고
+그 코드도 포함하지 않습니다.
+
 | Vue export | 요소 | Shopify 참고 문서 |
 | --- | --- | --- |
 | `Modal` | `ui-modal` | [Modal](https://shopify.dev/docs/api/app-bridge-library/react-components/modal) |
@@ -116,12 +120,12 @@ re-export하며, 여기에 `ModalProps`, `SaveBarProps`, `AppWindowProps`,
 `TitleBarProps`, `NavMenuProps`를 더합니다.
 
 `polaris-vue-elements/app-bridge`의 `ModalProps`는 `Modal`(`ui-modal`)용입니다. 메인
-entry도 `SModal`(`s-modal`)용 `ModalProps`를 export합니다. 둘을 모두 import할 때는 하나의
-이름을 바꾸세요.
+entry도 `SModal`(`s-modal`)용 `ModalProps`를 export합니다. 둘을 모두 import할 때는
+충돌하지 않는 이름의 같은 타입인 `AppBridgeModalProps`를 사용하세요.
 
 ```ts
 import type { ModalProps } from 'polaris-vue-elements'
-import type { ModalProps as AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
+import type { AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
 ```
 
 ## React에서의 대응 관계 {#from-react}

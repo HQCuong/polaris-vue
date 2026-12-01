@@ -220,4 +220,4 @@ Está criando um app da Shopify? Veja [Crie um app incorporado da Shopify com Vu
 para carregar o App Bridge, fazer requisições autenticadas e usar as APIs do App Bridge a partir do Vue.
 
 Está usando o App Bridge? `polaris-vue-elements/app-bridge` tem componentes Vue para Modal, SaveBar,
-TitleBar e mais: veja [Componentes do App Bridge](/pt/app-bridge/).
+TitleBar e mais: veja [Componentes do App Bridge](/pt/app-bridge/). Eles são opcionais: um app que não os importa não leva nada do código deles.

@@ -11,7 +11,25 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Added
+
+- `AppBridgeModalProps` in `polaris-vue-elements/app-bridge`: the same type as its
+  `ModalProps`, under a name that doesn't clash with the main entry's `ModalProps` (for
+  `SModal`) when a file imports both.
+- Behaviour tests for the App Bridge wrappers, with stand-in `ui-modal`, `ui-save-bar` and
+  `s-app-window` elements.
+
+### Fixed
+
+- The development warning when an App Bridge element is still undefined 3 s after mount
+  never showed in Vite or webpack apps: a `typeof process` guard was always false in the
+  browser. It now shows in development builds and is skipped in production.
+
 ### Changed
+
+- Docs: the App Bridge overview, Getting started, the README and `AGENTS.md` say the
+  App Bridge components are optional, and apps that don't import them ship none of their
+  code.
 
 - Docs: the App Bridge pages record what a run of the admin E2E suite showed in a live
   Shopify admin on 2026-11-30, in place of the "not verified" notes: Vue handlers,

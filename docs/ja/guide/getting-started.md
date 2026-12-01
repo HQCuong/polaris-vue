@@ -219,4 +219,5 @@ Shopify アプリを作る場合は、[Vue 3 で Shopify 埋め込みアプリ�
 Vue から App Bridge を読み込む方法、認証付きリクエスト、App Bridge API について説明しています。
 
 App Bridge を使う場合は、`polaris-vue-elements/app-bridge` に Modal、SaveBar、TitleBar などの
-Vue コンポーネントがあります。[App Bridge コンポーネント](/ja/app-bridge/)を参照してください。
+Vue コンポーネントがあります。[App Bridge コンポーネント](/ja/app-bridge/)を参照してください。これらは任意で、
+インポートしないアプリにはそのコードは含まれません。

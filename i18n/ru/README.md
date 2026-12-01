@@ -93,7 +93,7 @@ const name = ref('')
 
 - [Начало работы](https://polaris-vue-elements.dev/ru/guide/getting-started): настройка, `v-model`, оверлеи и типизированные «сырые» теги.
 - [Создание встроенного приложения Shopify на Vue 3](https://polaris-vue-elements.dev/ru/guide/shopify-embedded-app): App Bridge, аутентифицированный `fetch`, навигация и панель сохранения (save bar).
-- [Компоненты App Bridge](https://polaris-vue-elements.dev/ru/app-bridge/): `Modal`, `SaveBar`, `AppWindow`, `TitleBar`, `NavMenu` и `useAppBridge` из `polaris-vue-elements/app-bridge`, повторяющие `@shopify/app-bridge-react`.
+- [Компоненты App Bridge](https://polaris-vue-elements.dev/ru/app-bridge/): `Modal`, `SaveBar`, `AppWindow`, `TitleBar`, `NavMenu` и `useAppBridge` из `polaris-vue-elements/app-bridge`, повторяющие `@shopify/app-bridge-react`. Необязательно: приложения, которые его не импортируют, не включают в сборку его код.
 - [Известные особенности](https://polaris-vue-elements.dev/ru/guide/quirks): поведение Polaris, проверенное в реальном браузере.
 - [CSS-переменные](https://polaris-vue-elements.dev/ru/css-variables/): дизайн-токены Polaris (`--p-color-*`, `--p-space-*`, …) в виде импортируемого `polaris-vue-elements/tokens.css` для вашего собственного layout CSS.
 - [Справочник компонентов](https://polaris-vue-elements.dev/ru/components/): пропсы, события, слоты, рекомендации и живые примеры для всех 62 компонентов.

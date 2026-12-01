@@ -220,7 +220,8 @@ Building a Shopify app? See [Build a Shopify embedded app with Vue 3](/guide/sho
 for loading App Bridge, authenticated requests and App Bridge APIs from Vue.
 
 Using App Bridge? `polaris-vue-elements/app-bridge` has Vue components for Modal, SaveBar,
-TitleBar and more: see [App Bridge components](/app-bridge/).
+TitleBar and more: see [App Bridge components](/app-bridge/). They are optional; an app
+that doesn't import them ships none of their code.
 
 Writing CSS of your own around the components? Use the [Polaris CSS variables](/css-variables/)
 (`--p-space-*`, `--p-color-*`, …) so your layout matches their spacing and colors.

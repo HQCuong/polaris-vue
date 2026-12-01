@@ -84,7 +84,7 @@ npm install -D @shopify/app-bridge-types
 | Import | What you get |
 | --- | --- |
 | `polaris-vue-elements` | Every `S*` wrapper, plus types such as `ModalProps` (for `SModal`) |
-| `polaris-vue-elements/app-bridge` | `Modal`, `SaveBar`, `TitleBar`, `AppWindow`, `NavMenu`, `useAppBridge()`, every type from `@shopify/app-bridge-types`, and `ModalProps`, `SaveBarProps`, `AppWindowProps`, `TitleBarProps`, `NavMenuProps` |
+| `polaris-vue-elements/app-bridge` | Optional. `Modal`, `SaveBar`, `TitleBar`, `AppWindow`, `NavMenu`, `useAppBridge()`, every type from `@shopify/app-bridge-types`, and `ModalProps` (also as `AppBridgeModalProps`), `SaveBarProps`, `AppWindowProps`, `TitleBarProps`, `NavMenuProps` |
 | `polaris-vue-elements/elements` | Types only: types raw `<s-*>` tags in templates (opt in through `tsconfig.json` `types`) |
 | `polaris-vue-elements/app-bridge/elements` | Types only: types raw `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window`, `s-app-nav` |
 | `polaris-vue-elements/tokens.css` | Polaris CSS variables (`--p-color-*`, `--p-space-*`, …) for your own CSS |
@@ -96,8 +96,8 @@ import { Modal, TitleBar, useAppBridge } from 'polaris-vue-elements/app-bridge'
 import 'polaris-vue-elements/tokens.css' // once, for example in main.ts
 ```
 
-Both entries export a `ModalProps`; rename one when you import both:
-`import type { ModalProps as AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'`.
+Both entries export a `ModalProps`; when you import both, use the app-bridge entry's
+`AppBridgeModalProps`, the same type under a name that doesn't clash.
 
 ## Props, events and v-model
 
@@ -190,8 +190,9 @@ Browser-verified behaviors of the Polaris elements
 
 ## App Bridge (beta)
 
-The `polaris-vue-elements/app-bridge` components are new; their API may change in a
-minor release while in beta. Their behaviour is checked in a live Shopify admin by a local
+The `polaris-vue-elements/app-bridge` components are optional: the main entry never
+imports them, so apps that don't import the subpath ship none of their code. They are
+new; their API may change in a minor release while in beta. Their behaviour is checked in a live Shopify admin by a local
 E2E suite (last run 2026-11-30). They mirror
 `@shopify/app-bridge-react` 4.3.0 and need only the App Bridge script, not React.
 

@@ -220,7 +220,7 @@ function openModal(): void {
 там о подключении App Bridge, аутентифицированных запросах и API App Bridge из Vue.
 
 Используете App Bridge? В `polaris-vue-elements/app-bridge` есть компоненты Vue для Modal, SaveBar,
-TitleBar и не только: см. [Компоненты App Bridge](/ru/app-bridge/).
+TitleBar и не только: см. [Компоненты App Bridge](/ru/app-bridge/). Они необязательны: приложение, которое их не импортирует, не включает в сборку их код.
 
 Пишете собственный CSS вокруг компонентов? Используйте [CSS-переменные Polaris](/ru/css-variables/)
 (`--p-space-*`, `--p-color-*`, …), чтобы ваша вёрстка совпадала с их отступами и цветами.

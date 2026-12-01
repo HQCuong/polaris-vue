@@ -220,4 +220,4 @@ Shopify app बना रहे हैं? Vue से App Bridge लोड क�
 इस्तेमाल करने के लिए [Vue 3 के साथ Shopify embedded app बनाएँ](/hi/guide/shopify-embedded-app) देखें।
 
 App Bridge इस्तेमाल कर रहे हैं? `polaris-vue-elements/app-bridge` में Modal, SaveBar, TitleBar आदि के लिए
-Vue components हैं: देखें [App Bridge components](/hi/app-bridge/)।
+Vue components हैं: देखें [App Bridge components](/hi/app-bridge/)। ये वैकल्पिक हैं; जो app इन्हें import नहीं करती, उसमें इनका कोई code ship नहीं होता।

@@ -11,6 +11,10 @@ description: "面向嵌入式应用中 Shopify App Bridge 的带类型 Vue 3 组
 App Bridge 元素。
 与 `polaris-vue-elements` 的其余部分一样，这是一个社区项目，并非由 Shopify 出品。
 
+使用它们是可选的。主入口 `polaris-vue-elements` 从不导入该子路径，
+因此不导入 `polaris-vue-elements/app-bridge` 的应用不会多安装任何东西，
+也不会包含它的任何代码。
+
 | Vue 导出 | 元素 | Shopify 参考文档 |
 | --- | --- | --- |
 | `Modal` | `ui-modal` | [Modal](https://shopify.dev/docs/api/app-bridge-library/react-components/modal) |
@@ -117,11 +121,11 @@ vue({
 
 `polaris-vue-elements/app-bridge` 中的 `ModalProps` 用于 `Modal`（`ui-modal`）。主
 入口也导出了一个 `ModalProps`，用于 `SModal`（`s-modal`）。同时导入两者时，
-请重命名其中一个：
+请使用 `AppBridgeModalProps`，它是同一个类型，只是名称不会冲突：
 
 ```ts
 import type { ModalProps } from 'polaris-vue-elements'
-import type { ModalProps as AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
+import type { AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
 ```
 
 ## 从 React 迁移的对照 {#from-react}

@@ -220,4 +220,5 @@ tự mình gặp phải chúng.
 để biết cách nạp App Bridge, gửi request đã xác thực và dùng các API của App Bridge từ Vue.
 
 Đang dùng App Bridge? `polaris-vue-elements/app-bridge` có các component Vue cho Modal, SaveBar,
-TitleBar và nhiều hơn nữa: xem [Component App Bridge](/vi/app-bridge/).
+TitleBar và nhiều hơn nữa: xem [Component App Bridge](/vi/app-bridge/). Chúng là tùy chọn; một ứng dụng không
+import chúng sẽ không mang theo đoạn code nào của chúng.

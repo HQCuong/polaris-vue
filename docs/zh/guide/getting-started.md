@@ -219,4 +219,4 @@ function openModal(): void {
 了解如何在 Vue 中加载 App Bridge、发送经过身份验证的请求以及使用 App Bridge API。
 
 正在使用 App Bridge？`polaris-vue-elements/app-bridge` 提供了 Modal、SaveBar、TitleBar 等的 Vue 组件，
-请参阅 [App Bridge 组件](/zh/app-bridge/)。
+请参阅 [App Bridge 组件](/zh/app-bridge/)。它们是可选的；不导入它们的应用不会包含它们的任何代码。

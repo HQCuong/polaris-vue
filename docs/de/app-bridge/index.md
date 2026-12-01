@@ -10,6 +10,10 @@ description: "Typisierte Vue 3 Komponenten für Shopify App Bridge in eingebette
 von Shopify (Version 4.3.0). Sie umhüllen die App-Bridge-Elemente, die das App-Bridge-Skript
 definiert. Wie der Rest von `polaris-vue-elements` ist dies ein Community-Projekt und stammt nicht von Shopify.
 
+Die Nutzung ist optional. Der Haupteinstieg `polaris-vue-elements` importiert diesen Subpfad nie,
+sodass eine App, die `polaris-vue-elements/app-bridge` nicht importiert, nichts zusätzlich installiert
+und keinen Code davon ausliefert.
+
 | Vue-Export | Element | Shopify-Referenz |
 | --- | --- | --- |
 | `Modal` | `ui-modal` | [Modal](https://shopify.dev/docs/api/app-bridge-library/react-components/modal) |
@@ -115,12 +119,12 @@ Der Subpfad exportiert alle Typen aus `@shopify/app-bridge-types` erneut, wie es
 `TitleBarProps` und `NavMenuProps`.
 
 `ModalProps` aus `polaris-vue-elements/app-bridge` gehört zu `Modal` (`ui-modal`). Der Haupteinstieg
-exportiert ebenfalls ein `ModalProps`, für `SModal` (`s-modal`). Benennen Sie eines um, wenn Sie
-beide importieren:
+exportiert ebenfalls ein `ModalProps`, für `SModal` (`s-modal`). Wenn Sie beide importieren, verwenden Sie
+`AppBridgeModalProps`, denselben Typ unter einem Namen, der nicht kollidiert:
 
 ```ts
 import type { ModalProps } from 'polaris-vue-elements'
-import type { ModalProps as AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
+import type { AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
 ```
 
 ## Zuordnung von React {#from-react}

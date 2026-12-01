@@ -11,6 +11,10 @@ description: "埋め込みアプリで使う Shopify App Bridge 向けの型付�
 App Bridge スクリプトが定義する App Bridge 要素をラップします。
 `polaris-vue-elements` の他の部分と同様に、これはコミュニティプロジェクトであり、Shopify が作ったものではありません。
 
+これらの利用は任意です。メインの `polaris-vue-elements` エントリはこのサブパスを一切インポートしないため、
+`polaris-vue-elements/app-bridge` をインポートしないアプリでは、追加のインストールは不要で、
+そのコードも含まれません。
+
 | Vue のエクスポート | 要素 | Shopify のリファレンス |
 | --- | --- | --- |
 | `Modal` | `ui-modal` | [Modal](https://shopify.dev/docs/api/app-bridge-library/react-components/modal) |
@@ -114,11 +118,11 @@ vue({
 
 `polaris-vue-elements/app-bridge` の `ModalProps` は `Modal`（`ui-modal`）用です。メインエントリも
 `SModal`（`s-modal`）用の `ModalProps` をエクスポートしています。両方をインポートする場合は、
-どちらかの名前を変えてください。
+名前が衝突しない同じ型である `AppBridgeModalProps` を使ってください。
 
 ```ts
 import type { ModalProps } from 'polaris-vue-elements'
-import type { ModalProps as AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
+import type { AppBridgeModalProps } from 'polaris-vue-elements/app-bridge'
 ```
 
 ## React からの対応表 {#from-react}
