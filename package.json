@@ -137,12 +137,12 @@
     "vitepress": {
       "vite": "^6.4.5"
     },
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
+    "minimatch@>=7.0.0 <11.0.7": "^11.0.7",
     "js-beautify": {
       "glob": "^14.0.2"
     },
     "vitepress-plugin-llms": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.7"
     }
   }
 }
