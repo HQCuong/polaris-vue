@@ -62,7 +62,7 @@ const value = ref('')
 इसके बराबर है:
 
 ```vue-html
-<STextArea :value="value" @input="value = $event.target.value" />
+<STextArea :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

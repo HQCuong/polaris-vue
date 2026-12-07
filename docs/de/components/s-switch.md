@@ -63,7 +63,7 @@ const value = ref(false)
 entspricht:
 
 ```vue-html
-<SSwitch :checked="value" @change="value = $event.target.checked" />
+<SSwitch :checked="value" @change="value = $event.currentTarget.checked" />
 ```
 
 ## Props

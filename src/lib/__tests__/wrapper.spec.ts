@@ -61,4 +61,21 @@ describe('STextField v-model', () => {
     expect(emitted).toBeTruthy()
     expect(emitted?.[0]).toEqual(['world'])
   })
+
+  it("hands the user's listener an event whose currentTarget is the element", async () => {
+    // ElementEvent types `currentTarget` as the element; with v-model the wrapper wraps the
+    // user's @input listener, which must still run while the event is at the element.
+    let seen: EventTarget | null = null
+    const onInput = vi.fn<(event: Event) => void>((event) => {
+      seen = event.currentTarget
+    })
+    const wrapper = mount(STextField, { props: { modelValue: '' }, attrs: { onInput } })
+    const inner = document.createElement('span')
+    wrapper.element.append(inner)
+    inner.dispatchEvent(new Event('input', { bubbles: true }))
+    await wrapper.vm.$nextTick()
+
+    expect(onInput).toHaveBeenCalledTimes(1)
+    expect(seen).toBe(wrapper.element)
+  })
 })

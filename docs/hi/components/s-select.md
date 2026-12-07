@@ -76,7 +76,7 @@ const value = ref('')
 इसके बराबर है:
 
 ```vue-html
-<SSelect :value="value" @change="value = $event.target.value" />
+<SSelect :value="value" @change="value = $event.currentTarget.value" />
 ```
 
 ## Props

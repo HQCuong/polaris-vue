@@ -58,7 +58,7 @@ const value = ref('')
 다음과 동일합니다:
 
 ```vue-html
-<SDateField :value="value" @input="value = $event.target.value" />
+<SDateField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

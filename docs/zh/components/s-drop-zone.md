@@ -61,7 +61,7 @@ const value = ref('')
 等价于：
 
 ```vue-html
-<SDropZone :value="value" @input="value = $event.target.value" />
+<SDropZone :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

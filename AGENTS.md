@@ -83,7 +83,7 @@ npm install -D @shopify/app-bridge-types
 
 | Import | What you get |
 | --- | --- |
-| `polaris-vue-elements` | Every `S*` wrapper, plus types such as `ModalProps` (for `SModal`) |
+| `polaris-vue-elements` | Every `S*` wrapper, plus types such as `ModalProps` (for `SModal`), the element types (`TextFieldElement`, `ModalElement`, …) and `ElementEvent` |
 | `polaris-vue-elements/app-bridge` | Optional. `Modal`, `SaveBar`, `TitleBar`, `AppWindow`, `NavMenu`, `useAppBridge()`, every type from `@shopify/app-bridge-types`, and `ModalProps` (also as `AppBridgeModalProps`), `SaveBarProps`, `AppWindowProps`, `TitleBarProps`, `NavMenuProps` |
 | `polaris-vue-elements/elements` | Types only: types raw `<s-*>` tags in templates (opt in through `tsconfig.json` `types`) |
 | `polaris-vue-elements/app-bridge/elements` | Types only: types raw `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window`, `s-app-nav` |
@@ -107,7 +107,10 @@ Both entries export a `ModalProps`; when you import both, use the app-bridge ent
 - Bind number-typed props: `:rows="3"`, not `rows="3"`.
 - Events are the element's DOM events, by their lowercase names: `@click`, `@input`,
   `@change`, `@focus`, `@blur`, `@aftershow`, `@afterhide`. The listener gets the DOM
-  event; read values from `$event.target`.
+  event, with `currentTarget` typed as the element (`TextFieldElement`, `CheckboxElement`,
+  …): read values from `$event.currentTarget`, not `$event.target` (which may be an
+  element inside). `currentTarget` is `null` after an `await` in the listener; read it
+  first.
 - `v-model` works on the form wrappers listed with a binding in the component list below.
   Each maps to its own property and event: text-like fields bind `value` / `input`,
   `SCheckbox` and `SSwitch` bind `checked` / `change`, `SSelect` binds `value` / `change`,
@@ -116,7 +119,7 @@ Both entries export a `ModalProps`; when you import both, use the app-bridge ent
   ```vue
   <STextField v-model="name" label="Name" />
   <!-- is equivalent to -->
-  <STextField :value="name" @input="name = $event.target.value" label="Name" />
+  <STextField :value="name" @input="name = $event.currentTarget.value" label="Name" />
   ```
 
 - Named slots use Vue's slot syntax: `<template #primary-action>…</template>`.

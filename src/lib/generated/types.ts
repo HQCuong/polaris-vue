@@ -13,6 +13,13 @@ export interface AvatarEvents {
   load: Event
 }
 
+/**
+ * The `<s-avatar>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface AvatarElement extends Omit<HTMLElement, keyof AvatarProps>, Required<AvatarProps> {
+}
+
 export interface BadgeProps {
   color?: "base" | "strong"
   icon?: "color" | "info" | "adjust" | "affiliate" | "airplane" | "alert-bubble" | "alert-circle" | "alert-diamond" | "alert-location" | "alert-octagon" | "alert-octagon-filled" | "alert-triangle" | "align-horizontal-centers" | "app-extension" | "apps" | "archive" | "arrow-down" | "arrow-down-circle" | "arrow-left" | "arrow-left-circle" | "arrow-right" | "arrow-right-circle" | "arrow-up" | "arrow-up-circle" | "arrow-up-right" | "arrows-in-horizontal" | "arrows-out-horizontal" | "arrows-out-horizontal-filled" | "asterisk" | "attachment" | "automation" | "automation-filled" | "backspace" | "bag" | "bank" | "barcode" | "bill" | "bill-filled" | "blank" | "blank-filled" | "blog" | "blog-filled" | "bolt" | "bolt-filled" | "book" | "book-open" | "brain" | "bug" | "bullet" | "business-entity" | "button" | "button-press" | "calculator" | "calendar" | "calendar-check" | "calendar-compare" | "calendar-list" | "calendar-time" | "camera" | "camera-flip" | "caret-down" | "caret-left" | "caret-right" | "caret-up" | "cart" | "cart-abandoned" | "cart-abandoned-filled" | "cart-discount" | "cart-down" | "cart-down-filled" | "cart-sale" | "cart-up" | "cash-dollar" | "cash-euro" | "cash-pound" | "cash-rupee" | "cash-yen" | "catalog-product" | "categories" | "channels" | "chart-cohort" | "chart-donut" | "chart-funnel" | "chart-histogram-first" | "chart-histogram-first-last" | "chart-histogram-flat" | "chart-histogram-full" | "chart-histogram-growth" | "chart-histogram-last" | "chart-histogram-second-last" | "chart-horizontal" | "chart-line" | "chart-popular" | "chart-stacked" | "chart-vertical" | "chat" | "chat-new" | "chat-referral" | "check" | "check-circle" | "check-circle-filled" | "checkbox" | "chevron-down" | "chevron-down-circle" | "chevron-left" | "chevron-left-circle" | "chevron-right" | "chevron-right-circle" | "chevron-up" | "chevron-up-circle" | "circle" | "circle-dashed" | "clipboard" | "clipboard-check" | "clipboard-checklist" | "clock" | "clock-list" | "clock-revert" | "code" | "code-add" | "collection" | "collection-featured" | "collection-filled" | "collection-list" | "collection-reference" | "color-none" | "compass" | "compose" | "confetti" | "connect" | "content" | "contract" | "corner-pill" | "corner-round" | "corner-square" | "credit-card" | "credit-card-cancel" | "credit-card-percent" | "credit-card-reader" | "credit-card-reader-chip" | "credit-card-reader-tap" | "credit-card-secure" | "credit-card-tap-chip" | "crop" | "currency-convert" | "cursor" | "cursor-banner" | "cursor-option" | "data-presentation" | "data-table" | "database" | "database-add" | "database-connect" | "delete" | "delivery" | "desktop" | "disabled" | "discount" | "discount-add" | "discount-code" | "dns-settings" | "dock-floating" | "dock-side" | "domain" | "domain-landing-page" | "domain-new" | "domain-redirect" | "download" | "drag-drop" | "drag-handle" | "duplicate" | "edit" | "email" | "email-follow-up" | "email-newsletter" | "enabled" | "enter" | "envelope" | "envelope-soft-pack" | "eraser" | "exchange" | "exit" | "export" | "external" | "eye-check-mark" | "eye-dropper" | "eye-dropper-list" | "eye-first" | "eyeglasses" | "favicon" | "file" | "file-filled" | "file-list" | "filter" | "filter-active" | "flag" | "flip-horizontal" | "flip-vertical" | "flower" | "folder" | "folder-add" | "folder-down" | "folder-remove" | "folder-up" | "food" | "foreground" | "forklift" | "forms" | "games" | "gauge" | "gauge-filled" | "generated-app" | "generated-app-filled" | "gift-card" | "git-branch" | "git-commit" | "git-repository" | "globe" | "globe-asia" | "globe-asia-filled" | "globe-europe" | "globe-europe-filled" | "globe-filled" | "globe-lines" | "globe-list" | "grid" | "hashtag" | "hashtag-decimal" | "hashtag-list" | "heart" | "hide" | "hide-filled" | "home" | "icons" | "identity-card" | "identity-card-filled" | "image" | "image-add" | "image-alt" | "image-explore" | "image-magic" | "image-none" | "image-with-text-overlay" | "images" | "import" | "in-progress" | "incentive" | "incoming" | "incomplete" | "inheritance" | "inventory" | "inventory-filled" | "inventory-updated" | "iq" | "key" | "keyboard" | "keyboard-filled" | "keyboard-hide" | "label-printer" | "language" | "language-translate" | "layer" | "layout-block" | "layout-block-ai" | "layout-buy-button" | "layout-buy-button-horizontal" | "layout-buy-button-vertical" | "layout-column-1" | "layout-columns-2" | "layout-columns-3" | "layout-footer" | "layout-header" | "layout-logo-block" | "layout-popup" | "layout-rows-2" | "layout-section" | "layout-sidebar-left" | "layout-sidebar-right" | "lightbulb" | "link" | "link-list" | "list-bulleted" | "list-bulleted-filled" | "list-numbered" | "live" | "live-filled" | "location" | "location-none" | "lock" | "logo-apple-tap-to-pay-filled" | "magic" | "map" | "markets" | "markets-euro" | "markets-euro-filled" | "markets-rupee" | "markets-rupee-filled" | "markets-yen" | "markets-yen-filled" | "maximize" | "measurement-size" | "measurement-size-list" | "measurement-volume" | "measurement-volume-list" | "measurement-weight" | "measurement-weight-list" | "media-receiver" | "megaphone" | "megaphone-filled" | "mention" | "menu" | "menu-horizontal" | "menu-vertical" | "merge" | "metafields" | "metaobject" | "metaobject-filled" | "metaobject-list" | "metaobject-reference" | "microphone" | "microphone-muted" | "minimize" | "minus" | "minus-circle" | "mobile" | "money" | "money-filled" | "money-none" | "moon" | "nature" | "note" | "note-add" | "notification" | "number-one" | "order" | "order-batches" | "order-draft" | "order-draft-filled" | "order-first" | "order-fulfilled" | "order-repeat" | "order-unfulfilled" | "orders-status" | "organization" | "outdent" | "outgoing" | "package" | "package-fulfilled" | "package-on-hold" | "package-returned" | "page" | "page-add" | "page-attachment" | "page-clock" | "page-down" | "page-heart" | "page-list" | "page-reference" | "page-remove" | "page-report" | "page-up" | "pagination-end" | "pagination-start" | "paint-brush-flat" | "paint-brush-round" | "paper-check" | "passkey" | "passkey-filled" | "paste" | "pause-circle" | "payment" | "payment-capture" | "payout" | "payout-dollar" | "payout-euro" | "payout-pound" | "payout-rupee" | "payout-yen" | "person" | "person-add" | "person-exit" | "person-list" | "person-lock" | "person-remove" | "person-segment" | "personalized-text" | "phone" | "phone-down" | "phone-down-filled" | "phone-in" | "phone-out" | "pin" | "pin-filled" | "pin-remove" | "plan" | "play" | "play-circle" | "plus" | "plus-circle" | "plus-circle-down" | "plus-circle-filled" | "plus-circle-up" | "point-of-sale" | "price-list" | "price-list-filled" | "print" | "product" | "product-add" | "product-cost" | "product-list" | "product-reference" | "product-remove" | "product-return" | "product-unavailable" | "profile" | "profile-filled" | "question-circle" | "question-circle-filled" | "radio-control" | "rank-bottom" | "rank-top" | "receipt" | "receipt-dollar" | "receipt-euro" | "receipt-euro-filled" | "receipt-paid" | "receipt-pound" | "receipt-pound-filled" | "receipt-refund" | "receipt-rupee" | "receipt-rupee-filled" | "receipt-yen" | "receipt-yen-filled" | "receivables" | "redo" | "referral-code" | "refresh" | "remove-background" | "replace" | "replay" | "reset" | "return" | "reward" | "rocket" | "rotate-left" | "rotate-right" | "sandbox" | "save" | "search" | "search-add" | "search-list" | "search-recent" | "search-resource" | "select" | "send" | "settings" | "share" | "shield-check-mark" | "shield-network" | "shield-none" | "shield-pending" | "shield-person" | "shipping-label" | "shipping-label-filled" | "shopcodes" | "slideshow" | "smiley-happy" | "smiley-joy" | "smiley-neutral" | "smiley-sad" | "social-ad" | "social-post" | "sort" | "sort-ascending" | "sort-descending" | "sound" | "split" | "sports" | "star" | "star-filled" | "star-list" | "status" | "status-active" | "stop-circle" | "store" | "store-import" | "store-managed" | "store-online" | "sun" | "table" | "table-masonry" | "tablet" | "target" | "tax" | "team" | "text" | "text-ai" | "text-align-center" | "text-align-left" | "text-align-right" | "text-block" | "text-bold" | "text-color" | "text-font" | "text-font-list" | "text-grammar" | "text-in-columns" | "text-in-rows" | "text-in-rows-filled" | "text-indent" | "text-italic" | "text-quote" | "text-title" | "text-underline" | "text-with-image" | "theme" | "theme-cart" | "theme-edit" | "theme-store" | "theme-template" | "three-d-environment" | "thumbs-down" | "thumbs-up" | "tip-jar" | "toggle-off" | "toggle-on" | "transaction" | "transaction-fee-dollar" | "transaction-fee-euro" | "transaction-fee-pound" | "transaction-fee-rupee" | "transaction-fee-yen" | "transfer" | "transfer-in" | "transfer-internal" | "transfer-out" | "undo" | "unknown-device" | "unlock" | "upload" | "variant" | "variant-list" | "video" | "video-list" | "view" | "viewport-narrow" | "viewport-short" | "viewport-tall" | "viewport-wide" | "wallet" | "wallet-filled" | "wand" | "watch" | "wifi" | "work" | "work-filled" | "work-list" | "wrench" | "x" | "x-circle" | "empty"
@@ -21,6 +28,13 @@ export interface BadgeProps {
 }
 
 export type BadgeEvents = Record<string, never>
+
+/**
+ * The `<s-badge>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface BadgeElement extends Omit<HTMLElement, keyof BadgeProps>, Required<BadgeProps> {
+}
 
 export interface BannerProps {
   dismissible?: boolean
@@ -32,6 +46,13 @@ export interface BannerProps {
 export interface BannerEvents {
   afterhide: CustomEvent
   dismiss: CustomEvent
+}
+
+/**
+ * The `<s-banner>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface BannerElement extends Omit<HTMLElement, keyof BannerProps>, Required<BannerProps> {
 }
 
 export interface BoxProps {
@@ -70,6 +91,13 @@ export interface BoxProps {
 
 export type BoxEvents = Record<string, never>
 
+/**
+ * The `<s-box>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface BoxElement extends Omit<HTMLElement, keyof BoxProps>, Required<BoxProps> {
+}
+
 export interface ButtonProps {
   accessibilityLabel?: string
   command?: "--auto" | "--show" | "--hide" | "--toggle" | "--copy"
@@ -94,12 +122,26 @@ export interface ButtonEvents {
   focus: FocusEvent
 }
 
+/**
+ * The `<s-button>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ButtonElement extends Omit<HTMLElement, keyof ButtonProps>, Required<ButtonProps> {
+}
+
 export interface ButtonGroupProps {
   accessibilityLabel?: string
   gap?: "base" | "none"
 }
 
 export type ButtonGroupEvents = Record<string, never>
+
+/**
+ * The `<s-button-group>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ButtonGroupElement extends Omit<HTMLElement, keyof ButtonGroupProps>, Required<ButtonGroupProps> {
+}
 
 export interface CheckboxProps {
   accessibilityLabel?: string
@@ -126,6 +168,13 @@ export interface CheckboxEvents {
   input: Event
 }
 
+/**
+ * The `<s-checkbox>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface CheckboxElement extends Omit<HTMLElement, keyof CheckboxProps>, Required<CheckboxProps> {
+}
+
 export interface ChipProps {
   accessibilityLabel?: string
   color?: "subdued" | "base" | "strong"
@@ -134,6 +183,13 @@ export interface ChipProps {
 
 export interface ChipEvents {
   remove: CustomEvent
+}
+
+/**
+ * The `<s-chip>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ChipElement extends Omit<HTMLElement, keyof ChipProps>, Required<ChipProps> {
 }
 
 export interface ChoiceProps {
@@ -145,6 +201,13 @@ export interface ChoiceProps {
 }
 
 export type ChoiceEvents = Record<string, never>
+
+/**
+ * The `<s-choice>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ChoiceElement extends Omit<HTMLElement, keyof ChoiceProps>, Required<ChoiceProps> {
+}
 
 export interface ChoiceListProps {
   /** original manifest type: any */
@@ -163,6 +226,13 @@ export interface ChoiceListProps {
 export interface ChoiceListEvents {
   change: Event
   input: Event
+}
+
+/**
+ * The `<s-choice-list>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ChoiceListElement extends Omit<HTMLElement, keyof ChoiceListProps>, Required<ChoiceListProps> {
 }
 
 export interface ClickableProps {
@@ -215,6 +285,13 @@ export interface ClickableEvents {
   focus: FocusEvent
 }
 
+/**
+ * The `<s-clickable>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ClickableElement extends Omit<HTMLElement, keyof ClickableProps>, Required<ClickableProps> {
+}
+
 export interface ClickableChipProps {
   accessibilityLabel?: string
   color?: "subdued" | "base" | "strong"
@@ -231,6 +308,13 @@ export interface ClickableChipEvents {
   afterhide: CustomEvent
   click: MouseEvent
   remove: CustomEvent
+}
+
+/**
+ * The `<s-clickable-chip>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ClickableChipElement extends Omit<HTMLElement, keyof ClickableChipProps>, Required<ClickableChipProps> {
 }
 
 export interface ColorFieldProps {
@@ -260,6 +344,13 @@ export interface ColorFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-color-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ColorFieldElement extends Omit<HTMLElement, keyof ColorFieldProps>, Required<ColorFieldProps> {
+}
+
 export interface ColorPickerProps {
   alpha?: boolean
   defaultValue?: string
@@ -271,6 +362,13 @@ export interface ColorPickerProps {
 export interface ColorPickerEvents {
   change: Event
   input: Event
+}
+
+/**
+ * The `<s-color-picker>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ColorPickerElement extends Omit<HTMLElement, keyof ColorPickerProps>, Required<ColorPickerProps> {
 }
 
 export interface DateFieldProps {
@@ -307,6 +405,13 @@ export interface DateFieldEvents {
   viewchange: CustomEvent
 }
 
+/**
+ * The `<s-date-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface DateFieldElement extends Omit<HTMLElement, keyof DateFieldProps>, Required<DateFieldProps> {
+}
+
 export interface DatePickerProps {
   allow?: string
   allowDays?: string
@@ -329,12 +434,26 @@ export interface DatePickerEvents {
   viewchange: CustomEvent
 }
 
+/**
+ * The `<s-date-picker>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface DatePickerElement extends Omit<HTMLElement, keyof DatePickerProps>, Required<DatePickerProps> {
+}
+
 export interface DividerProps {
   color?: "base" | "strong"
   direction?: "block" | "inline"
 }
 
 export type DividerEvents = Record<string, never>
+
+/**
+ * The `<s-divider>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface DividerElement extends Omit<HTMLElement, keyof DividerProps>, Required<DividerProps> {
+}
 
 export interface DropZoneProps {
   accept?: string
@@ -355,6 +474,14 @@ export interface DropZoneEvents {
   change: Event
   droprejected: CustomEvent
   input: Event
+}
+
+/**
+ * The `<s-drop-zone>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface DropZoneElement extends Omit<HTMLElement, keyof DropZoneProps>, Required<DropZoneProps> {
+  readonly files: readonly File[]
 }
 
 export interface EmailFieldProps {
@@ -385,11 +512,25 @@ export interface EmailFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-email-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface EmailFieldElement extends Omit<HTMLElement, keyof EmailFieldProps>, Required<EmailFieldProps> {
+}
+
 export interface EmptyStateProps {
   heading?: string
 }
 
 export type EmptyStateEvents = Record<string, never>
+
+/**
+ * The `<s-empty-state>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface EmptyStateElement extends Omit<HTMLElement, keyof EmptyStateProps>, Required<EmptyStateProps> {
+}
 
 export interface GridProps {
   accessibilityLabel?: string
@@ -441,6 +582,13 @@ export interface GridProps {
 
 export type GridEvents = Record<string, never>
 
+/**
+ * The `<s-grid>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface GridElement extends Omit<HTMLElement, keyof GridProps>, Required<GridProps> {
+}
+
 export interface GridItemProps {
   accessibilityLabel?: string
   accessibilityRole?: "generic" | "status" | "main" | "header" | "footer" | "section" | "region" | "aside" | "navigation" | "ordered-list" | "list-item" | "list-item-separator" | "unordered-list" | "separator" | "alert" | "presentation" | "none"
@@ -479,6 +627,13 @@ export interface GridItemProps {
 
 export type GridItemEvents = Record<string, never>
 
+/**
+ * The `<s-grid-item>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface GridItemElement extends Omit<HTMLElement, keyof GridItemProps>, Required<GridItemProps> {
+}
+
 export interface HeadingProps {
   accessibilityRole?: "heading" | "presentation" | "none"
   accessibilityVisibility?: "visible" | "hidden" | "exclusive"
@@ -487,6 +642,13 @@ export interface HeadingProps {
 }
 
 export type HeadingEvents = Record<string, never>
+
+/**
+ * The `<s-heading>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface HeadingElement extends Omit<HTMLElement, keyof HeadingProps>, Required<HeadingProps> {
+}
 
 export interface IconProps {
   color?: "subdued" | "base"
@@ -497,6 +659,13 @@ export interface IconProps {
 }
 
 export type IconEvents = Record<string, never>
+
+/**
+ * The `<s-icon>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface IconElement extends Omit<HTMLElement, keyof IconProps>, Required<IconProps> {
+}
 
 export interface ImageProps {
   accessibilityRole?: "presentation" | "none" | "img"
@@ -525,6 +694,13 @@ export interface ImageEvents {
   load: CustomEvent
 }
 
+/**
+ * The `<s-image>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ImageElement extends Omit<HTMLElement, keyof ImageProps>, Required<ImageProps> {
+}
+
 export interface LinkProps {
   accessibilityLabel?: string
   command?: "--auto" | "--show" | "--hide" | "--toggle" | "--copy"
@@ -541,11 +717,25 @@ export interface LinkEvents {
   click: MouseEvent
 }
 
+/**
+ * The `<s-link>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface LinkElement extends Omit<HTMLElement, keyof LinkProps>, Required<LinkProps> {
+}
+
 export interface ListItemProps {
   id?: string
 }
 
 export type ListItemEvents = Record<string, never>
+
+/**
+ * The `<s-list-item>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ListItemElement extends Omit<HTMLElement, keyof ListItemProps>, Required<ListItemProps> {
+}
 
 export interface MenuProps {
   accessibilityLabel?: string
@@ -553,6 +743,13 @@ export interface MenuProps {
 }
 
 export type MenuEvents = Record<string, never>
+
+/**
+ * The `<s-menu>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface MenuElement extends Omit<HTMLElement, keyof MenuProps>, Required<MenuProps> {
+}
 
 export interface ModalProps {
   accessibilityLabel?: string
@@ -568,7 +765,11 @@ export interface ModalEvents {
   show: CustomEvent
 }
 
-export interface ModalElement extends HTMLElement {
+/**
+ * The `<s-modal>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ModalElement extends Omit<HTMLElement, keyof ModalProps>, Required<ModalProps> {
   hideOverlay(): void
   showOverlay(): void
   toggleOverlay(): void
@@ -603,6 +804,13 @@ export interface MoneyFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-money-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface MoneyFieldElement extends Omit<HTMLElement, keyof MoneyFieldProps>, Required<MoneyFieldProps> {
+}
+
 export interface NumberProps {
   accessibilityVisibility?: "visible" | "hidden" | "exclusive"
   color?: "subdued" | "base"
@@ -613,6 +821,13 @@ export interface NumberProps {
 }
 
 export type NumberEvents = Record<string, never>
+
+/**
+ * The `<s-number>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface NumberElement extends Omit<HTMLElement, keyof NumberProps>, Required<NumberProps> {
+}
 
 export interface NumberFieldProps {
   autocomplete?: "one-time-code" | "cc-number" | "cc-csc" | "on" | "off" | "shipping one-time-code" | "billing one-time-code" | "shipping cc-number" | "shipping cc-csc" | "billing cc-number" | "billing cc-csc"
@@ -646,6 +861,13 @@ export interface NumberFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-number-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface NumberFieldElement extends Omit<HTMLElement, keyof NumberFieldProps>, Required<NumberFieldProps> {
+}
+
 export interface OptionProps {
   defaultSelected?: boolean
   disabled?: boolean
@@ -655,6 +877,13 @@ export interface OptionProps {
 
 export type OptionEvents = Record<string, never>
 
+/**
+ * The `<s-option>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface OptionElement extends Omit<HTMLElement, keyof OptionProps>, Required<OptionProps> {
+}
+
 export interface OptionGroupProps {
   disabled?: boolean
   label?: string
@@ -662,11 +891,25 @@ export interface OptionGroupProps {
 
 export type OptionGroupEvents = Record<string, never>
 
+/**
+ * The `<s-option-group>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface OptionGroupElement extends Omit<HTMLElement, keyof OptionGroupProps>, Required<OptionGroupProps> {
+}
+
 export interface OrderedListProps {
   id?: string
 }
 
 export type OrderedListEvents = Record<string, never>
+
+/**
+ * The `<s-ordered-list>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface OrderedListElement extends Omit<HTMLElement, keyof OrderedListProps>, Required<OrderedListProps> {
+}
 
 export interface PageProps {
   heading?: string
@@ -674,6 +917,13 @@ export interface PageProps {
 }
 
 export type PageEvents = Record<string, never>
+
+/**
+ * The `<s-page>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface PageElement extends Omit<HTMLElement, keyof PageProps>, Required<PageProps> {
+}
 
 export interface ParagraphProps {
   accessibilityVisibility?: "visible" | "hidden" | "exclusive"
@@ -687,6 +937,13 @@ export interface ParagraphProps {
 }
 
 export type ParagraphEvents = Record<string, never>
+
+/**
+ * The `<s-paragraph>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ParagraphElement extends Omit<HTMLElement, keyof ParagraphProps>, Required<ParagraphProps> {
+}
 
 export interface PasswordFieldProps {
   autocomplete?: "current-password" | "new-password" | "on" | "off" | "shipping current-password" | "shipping new-password" | "billing current-password" | "billing new-password"
@@ -716,6 +973,13 @@ export interface PasswordFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-password-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface PasswordFieldElement extends Omit<HTMLElement, keyof PasswordFieldProps>, Required<PasswordFieldProps> {
+}
+
 export interface PopoverProps {
   blockSize?: "auto" | "0"
   inlineSize?: "auto" | "0"
@@ -732,6 +996,13 @@ export interface PopoverEvents {
   hide: CustomEvent
   show: CustomEvent
   toggle: Event
+}
+
+/**
+ * The `<s-popover>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface PopoverElement extends Omit<HTMLElement, keyof PopoverProps>, Required<PopoverProps> {
 }
 
 export interface PressButtonProps {
@@ -753,6 +1024,13 @@ export interface PressButtonEvents {
   focus: FocusEvent
 }
 
+/**
+ * The `<s-press-button>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface PressButtonElement extends Omit<HTMLElement, keyof PressButtonProps>, Required<PressButtonProps> {
+}
+
 export interface ProgressProps {
   accessibilityLabel?: string
   max?: number
@@ -762,12 +1040,26 @@ export interface ProgressProps {
 
 export type ProgressEvents = Record<string, never>
 
+/**
+ * The `<s-progress>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ProgressElement extends Omit<HTMLElement, keyof ProgressProps>, Required<ProgressProps> {
+}
+
 export interface QueryContainerProps {
   containerName?: string
   id?: string
 }
 
 export type QueryContainerEvents = Record<string, never>
+
+/**
+ * The `<s-query-container>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface QueryContainerElement extends Omit<HTMLElement, keyof QueryContainerProps>, Required<QueryContainerProps> {
+}
 
 export interface ScrollBoxProps {
   accessibilityLabel?: string
@@ -811,6 +1103,13 @@ export interface ScrollBoxEvents {
   scrolltoedge: CustomEvent
 }
 
+/**
+ * The `<s-scroll-box>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ScrollBoxElement extends Omit<HTMLElement, keyof ScrollBoxProps>, Required<ScrollBoxProps> {
+}
+
 export interface SearchFieldProps {
   autocomplete?: "language" | "organization" | "name" | "additional-name" | "address-level1" | "address-level2" | "address-level3" | "address-level4" | "address-line1" | "address-line2" | "address-line3" | "country-name" | "country" | "family-name" | "given-name" | "honorific-prefix" | "honorific-suffix" | "nickname" | "one-time-code" | "organization-title" | "postal-code" | "sex" | "street-address" | "transaction-currency" | "username" | "cc-additional-name" | "cc-family-name" | "cc-given-name" | "cc-name" | "cc-type" | "on" | "off" | "shipping language" | "shipping organization" | "shipping name" | "shipping additional-name" | "shipping address-level1" | "shipping address-level2" | "shipping address-level3" | "shipping address-level4" | "shipping address-line1" | "shipping address-line2" | "shipping address-line3" | "shipping country-name" | "shipping country" | "shipping family-name" | "shipping given-name" | "shipping honorific-prefix" | "shipping honorific-suffix" | "shipping nickname" | "shipping one-time-code" | "shipping organization-title" | "shipping postal-code" | "shipping sex" | "shipping street-address" | "shipping transaction-currency" | "shipping username" | "shipping cc-additional-name" | "shipping cc-family-name" | "shipping cc-given-name" | "shipping cc-name" | "shipping cc-type" | "billing language" | "billing organization" | "billing name" | "billing additional-name" | "billing address-level1" | "billing address-level2" | "billing address-level3" | "billing address-level4" | "billing address-line1" | "billing address-line2" | "billing address-line3" | "billing country-name" | "billing country" | "billing family-name" | "billing given-name" | "billing honorific-prefix" | "billing honorific-suffix" | "billing nickname" | "billing one-time-code" | "billing organization-title" | "billing postal-code" | "billing sex" | "billing street-address" | "billing transaction-currency" | "billing username" | "billing cc-additional-name" | "billing cc-family-name" | "billing cc-given-name" | "billing cc-name" | "billing cc-type"
   defaultValue?: string
@@ -839,6 +1138,13 @@ export interface SearchFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-search-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface SearchFieldElement extends Omit<HTMLElement, keyof SearchFieldProps>, Required<SearchFieldProps> {
+}
+
 export interface SectionProps {
   accessibilityLabel?: string
   heading?: string
@@ -847,6 +1153,13 @@ export interface SectionProps {
 }
 
 export type SectionEvents = Record<string, never>
+
+/**
+ * The `<s-section>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface SectionElement extends Omit<HTMLElement, keyof SectionProps>, Required<SectionProps> {
+}
 
 export interface SelectProps {
   /** original manifest type: any */
@@ -872,12 +1185,26 @@ export interface SelectEvents {
   input: Event
 }
 
+/**
+ * The `<s-select>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface SelectElement extends Omit<HTMLElement, keyof SelectProps>, Required<SelectProps> {
+}
+
 export interface SpinnerProps {
   accessibilityLabel?: string
   size?: "base" | "large" | "large-100"
 }
 
 export type SpinnerEvents = Record<string, never>
+
+/**
+ * The `<s-spinner>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface SpinnerElement extends Omit<HTMLElement, keyof SpinnerProps>, Required<SpinnerProps> {
+}
 
 export interface StackProps {
   accessibilityLabel?: string
@@ -923,6 +1250,13 @@ export interface StackProps {
 
 export type StackEvents = Record<string, never>
 
+/**
+ * The `<s-stack>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface StackElement extends Omit<HTMLElement, keyof StackProps>, Required<StackProps> {
+}
+
 export interface SwitchProps {
   accessibilityLabel?: string
   checked?: boolean
@@ -946,6 +1280,13 @@ export interface SwitchEvents {
   input: Event
 }
 
+/**
+ * The `<s-switch>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface SwitchElement extends Omit<HTMLElement, keyof SwitchProps>, Required<SwitchProps> {
+}
+
 export interface TableProps {
   hasNextPage?: boolean
   hasPreviousPage?: boolean
@@ -959,17 +1300,38 @@ export interface TableEvents {
   previouspage: Event
 }
 
+/**
+ * The `<s-table>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TableElement extends Omit<HTMLElement, keyof TableProps>, Required<TableProps> {
+}
+
 export interface TableBodyProps {
   id?: string
 }
 
 export type TableBodyEvents = Record<string, never>
 
+/**
+ * The `<s-table-body>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TableBodyElement extends Omit<HTMLElement, keyof TableBodyProps>, Required<TableBodyProps> {
+}
+
 export interface TableCellProps {
   id?: string
 }
 
 export type TableCellEvents = Record<string, never>
+
+/**
+ * The `<s-table-cell>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TableCellElement extends Omit<HTMLElement, keyof TableCellProps>, Required<TableCellProps> {
+}
 
 export interface TableHeaderProps {
   format?: "base" | "numeric" | "currency"
@@ -978,17 +1340,38 @@ export interface TableHeaderProps {
 
 export type TableHeaderEvents = Record<string, never>
 
+/**
+ * The `<s-table-header>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TableHeaderElement extends Omit<HTMLElement, keyof TableHeaderProps>, Required<TableHeaderProps> {
+}
+
 export interface TableHeaderRowProps {
   id?: string
 }
 
 export type TableHeaderRowEvents = Record<string, never>
 
+/**
+ * The `<s-table-header-row>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TableHeaderRowElement extends Omit<HTMLElement, keyof TableHeaderRowProps>, Required<TableHeaderRowProps> {
+}
+
 export interface TableRowProps {
   clickDelegate?: string
 }
 
 export type TableRowEvents = Record<string, never>
+
+/**
+ * The `<s-table-row>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TableRowElement extends Omit<HTMLElement, keyof TableRowProps>, Required<TableRowProps> {
+}
 
 export interface TextProps {
   accessibilityVisibility?: "visible" | "hidden" | "exclusive"
@@ -1003,6 +1386,13 @@ export interface TextProps {
 }
 
 export type TextEvents = Record<string, never>
+
+/**
+ * The `<s-text>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TextElement extends Omit<HTMLElement, keyof TextProps>, Required<TextProps> {
+}
 
 export interface TextAreaProps {
   autocomplete?: "language" | "organization" | "name" | "additional-name" | "address-level1" | "address-level2" | "address-level3" | "address-level4" | "address-line1" | "address-line2" | "address-line3" | "country-name" | "country" | "family-name" | "given-name" | "honorific-prefix" | "honorific-suffix" | "nickname" | "one-time-code" | "organization-title" | "postal-code" | "sex" | "street-address" | "transaction-currency" | "username" | "cc-additional-name" | "cc-family-name" | "cc-given-name" | "cc-name" | "cc-type" | "on" | "off" | "shipping language" | "shipping organization" | "shipping name" | "shipping additional-name" | "shipping address-level1" | "shipping address-level2" | "shipping address-level3" | "shipping address-level4" | "shipping address-line1" | "shipping address-line2" | "shipping address-line3" | "shipping country-name" | "shipping country" | "shipping family-name" | "shipping given-name" | "shipping honorific-prefix" | "shipping honorific-suffix" | "shipping nickname" | "shipping one-time-code" | "shipping organization-title" | "shipping postal-code" | "shipping sex" | "shipping street-address" | "shipping transaction-currency" | "shipping username" | "shipping cc-additional-name" | "shipping cc-family-name" | "shipping cc-given-name" | "shipping cc-name" | "shipping cc-type" | "billing language" | "billing organization" | "billing name" | "billing additional-name" | "billing address-level1" | "billing address-level2" | "billing address-level3" | "billing address-level4" | "billing address-line1" | "billing address-line2" | "billing address-line3" | "billing country-name" | "billing country" | "billing family-name" | "billing given-name" | "billing honorific-prefix" | "billing honorific-suffix" | "billing nickname" | "billing one-time-code" | "billing organization-title" | "billing postal-code" | "billing sex" | "billing street-address" | "billing transaction-currency" | "billing username" | "billing cc-additional-name" | "billing cc-family-name" | "billing cc-given-name" | "billing cc-name" | "billing cc-type"
@@ -1031,6 +1421,13 @@ export interface TextAreaEvents {
   change: Event
   focus: FocusEvent
   input: Event
+}
+
+/**
+ * The `<s-text-area>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TextAreaElement extends Omit<HTMLElement, keyof TextAreaProps>, Required<TextAreaProps> {
 }
 
 export interface TextFieldProps {
@@ -1064,6 +1461,13 @@ export interface TextFieldEvents {
   input: Event
 }
 
+/**
+ * The `<s-text-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TextFieldElement extends Omit<HTMLElement, keyof TextFieldProps>, Required<TextFieldProps> {
+}
+
 export interface ThumbnailProps {
   alt?: string
   loading?: "eager" | "lazy"
@@ -1076,17 +1480,38 @@ export interface ThumbnailEvents {
   load: CustomEvent
 }
 
+/**
+ * The `<s-thumbnail>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface ThumbnailElement extends Omit<HTMLElement, keyof ThumbnailProps>, Required<ThumbnailProps> {
+}
+
 export interface TooltipProps {
   id?: string
 }
 
 export type TooltipEvents = Record<string, never>
 
+/**
+ * The `<s-tooltip>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface TooltipElement extends Omit<HTMLElement, keyof TooltipProps>, Required<TooltipProps> {
+}
+
 export interface UnorderedListProps {
   id?: string
 }
 
 export type UnorderedListEvents = Record<string, never>
+
+/**
+ * The `<s-unordered-list>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface UnorderedListElement extends Omit<HTMLElement, keyof UnorderedListProps>, Required<UnorderedListProps> {
+}
 
 export interface UrlFieldProps {
   autocomplete?: "photo" | "url" | "impp" | "home impp" | "mobile impp" | "fax impp" | "pager impp" | "on" | "off" | "shipping photo" | "shipping url" | "shipping impp" | "shipping home impp" | "shipping mobile impp" | "shipping fax impp" | "shipping pager impp" | "billing photo" | "billing url" | "billing impp" | "billing home impp" | "billing mobile impp" | "billing fax impp" | "billing pager impp"
@@ -1114,4 +1539,11 @@ export interface UrlFieldEvents {
   change: Event
   focus: FocusEvent
   input: Event
+}
+
+/**
+ * The `<s-url-field>` element once the Polaris runtime has defined it: its
+ * properties and methods.
+ */
+export interface UrlFieldElement extends Omit<HTMLElement, keyof UrlFieldProps>, Required<UrlFieldProps> {
 }

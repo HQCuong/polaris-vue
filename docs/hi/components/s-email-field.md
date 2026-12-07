@@ -66,7 +66,7 @@ const value = ref('')
 इसके बराबर है:
 
 ```vue-html
-<SEmailField :value="value" @input="value = $event.target.value" />
+<SEmailField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

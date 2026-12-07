@@ -187,6 +187,7 @@ for (const raw of rawComponents) {
 
   const props = []
   const methods = []
+  const readonlyMembers = []
   for (const field of fields) {
     // Skip synthetic/private/static members that aren't real instance props
     // (e.g. `[internals]`, inherited static flags, or unnamed members).
@@ -205,6 +206,8 @@ for (const raw of rawComponents) {
     // `readonly File[]`) and `children`, an artifact of the Preact-based element typings.
     if (field.readonly === true || /^readonly\s/.test(typeText) || field.name === 'children') {
       droppedMembers.push(`${raw.tagName} ${field.name}`)
+      // Still part of the element's interface (`XElement`), as a readonly property.
+      if (field.name !== 'children') readonlyMembers.push({ name: field.name, type: typeText })
       continue
     }
 
@@ -245,6 +248,7 @@ for (const raw of rawComponents) {
     events,
     slots,
     methods,
+    readonlyMembers,
     vModel,
   })
 }
@@ -313,6 +317,17 @@ function convertMethodTypeText(typeText) {
     return { ts: '(): void', embeddable: true }
   }
   return { ts: '(...args: unknown[]): unknown', embeddable: false, original: typeText }
+}
+
+// A readonly member's type (s-drop-zone `files`: `readonly File[]`) is embeddable when it
+// is an array of a DOM type or a primitive; anything else falls back to `unknown`, with
+// the original manifest text preserved in a comment.
+const READONLY_MEMBER_TYPE_RE = /^(readonly\s+)?(File|string|number|boolean)\[\]$/
+
+function convertReadonlyMemberTypeText(typeText) {
+  const match = READONLY_MEMBER_TYPE_RE.exec(typeText)
+  if (match) return { ts: `readonly ${match[2]}[]`, embeddable: true }
+  return { ts: 'unknown', embeddable: false, original: typeText }
 }
 
 // ---------------------------------------------------------------------------
@@ -408,18 +423,35 @@ function renderTypes() {
     }
     lines.push('')
 
-    if (c.methods.length > 0) {
-      lines.push(`export interface ${c.typeName}Element extends HTMLElement {`)
-      for (const m of c.methods) {
-        const converted = convertMethodTypeText(m.type)
-        if (!converted.embeddable) {
-          lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
-        }
-        lines.push(`  ${m.name}${converted.ts}`)
+    // The element's interface, the type of the wrapper's `$el` and of `currentTarget` in
+    // its event listeners. Like the element classes in @shopify/polaris-types, every
+    // property is present once the element is defined (the runtime returns its default,
+    // never `undefined`, for one that was not set), so the props are `Required`. A prop
+    // that `HTMLElement` also declares (`prefix`, `hidden`, `dir`, ...) takes the Polaris
+    // type, as in Shopify's classes: `Omit` drops the `HTMLElement` member.
+    lines.push(`/**`)
+    lines.push(` * The \`<${c.tagName}>\` element once the Polaris runtime has defined it: its`)
+    lines.push(` * properties and methods.`)
+    lines.push(` */`)
+    lines.push(
+      `export interface ${c.typeName}Element extends Omit<HTMLElement, keyof ${c.typeName}Props>, Required<${c.typeName}Props> {`,
+    )
+    for (const m of c.readonlyMembers) {
+      const converted = convertReadonlyMemberTypeText(m.type)
+      if (!converted.embeddable) {
+        lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
       }
-      lines.push('}')
-      lines.push('')
+      lines.push(`  readonly ${m.name}: ${converted.ts}`)
     }
+    for (const m of c.methods) {
+      const converted = convertMethodTypeText(m.type)
+      if (!converted.embeddable) {
+        lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
+      }
+      lines.push(`  ${m.name}${converted.ts}`)
+    }
+    lines.push('}')
+    lines.push('')
   }
   return lines.join('\n')
 }
@@ -433,18 +465,15 @@ function renderComponents() {
   lines.push(banner())
   lines.push("import { createWrapper } from '../runtime/createWrapper.js'")
   lines.push(`import { ${components.map((c) => `${c.exportName}Meta`).join(', ')} } from './metadata.js'`)
-  const typeImports = components.flatMap((c) =>
-    c.methods.length > 0
-      ? [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
-      : [`${c.typeName}Props`, `${c.typeName}Events`],
-  )
+  const typeImports = components.flatMap((c) => [
+    `${c.typeName}Props`,
+    `${c.typeName}Events`,
+    `${c.typeName}Element`,
+  ])
   lines.push(`import type { ${typeImports.join(', ')} } from './types.js'`)
   lines.push('')
   for (const c of components) {
-    const typeArgs = [`${c.typeName}Props`, `${c.typeName}Events`]
-    if (c.methods.length > 0 || c.vModel) {
-      typeArgs.push(c.methods.length > 0 ? `${c.typeName}Element` : 'HTMLElement')
-    }
+    const typeArgs = [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
     // The v-model type: the type of the prop overrides.ts binds `modelValue` to.
     if (c.vModel) typeArgs.push(`NonNullable<${c.typeName}Props[${jsonLiteral(c.vModel.prop)}]>`)
     // `#__PURE__` lets bundlers drop the wrappers an app does not import.
@@ -475,21 +504,19 @@ function renderElements() {
   const lines = []
   lines.push(banner())
   lines.push("import type { PolarisElementTag } from '../runtime/createWrapper.js'")
-  const typeImports = components.flatMap((c) =>
-    c.methods.length > 0
-      ? [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
-      : [`${c.typeName}Props`, `${c.typeName}Events`],
-  )
+  const typeImports = components.flatMap((c) => [
+    `${c.typeName}Props`,
+    `${c.typeName}Events`,
+    `${c.typeName}Element`,
+  ])
   lines.push(`import type { ${typeImports.join(', ')} } from './types.js'`)
   lines.push('')
   lines.push("declare module 'vue' {")
   lines.push('  interface GlobalComponents {')
   for (const c of components) {
-    const typeArgs =
-      c.methods.length > 0
-        ? `${c.typeName}Props, ${c.typeName}Events, ${c.typeName}Element`
-        : `${c.typeName}Props, ${c.typeName}Events`
-    lines.push(`    ${jsonLiteral(c.tagName)}: PolarisElementTag<${typeArgs}>`)
+    lines.push(
+      `    ${jsonLiteral(c.tagName)}: PolarisElementTag<${c.typeName}Props, ${c.typeName}Events, ${c.typeName}Element>`,
+    )
   }
   lines.push('  }')
   lines.push('}')

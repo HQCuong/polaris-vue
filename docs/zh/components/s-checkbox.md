@@ -66,7 +66,7 @@ const value = ref(false)
 等价于：
 
 ```vue-html
-<SCheckbox :checked="value" @change="value = $event.target.checked" />
+<SCheckbox :checked="value" @change="value = $event.currentTarget.checked" />
 ```
 
 ## Props

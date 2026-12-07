@@ -75,7 +75,7 @@ const value = ref([])
 다음과 동일합니다:
 
 ```vue-html
-<SChoiceList :values="value" @change="value = $event.target.values" />
+<SChoiceList :values="value" @change="value = $event.currentTarget.values" />
 ```
 
 ## Props

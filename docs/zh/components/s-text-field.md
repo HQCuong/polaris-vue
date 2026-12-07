@@ -62,7 +62,7 @@ const value = ref('')
 等价于：
 
 ```vue-html
-<STextField :value="value" @input="value = $event.target.value" />
+<STextField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

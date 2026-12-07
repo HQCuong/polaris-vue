@@ -60,7 +60,7 @@ const value = ref('#008060')
 다음과 동일합니다:
 
 ```vue-html
-<SColorField :value="value" @input="value = $event.target.value" />
+<SColorField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

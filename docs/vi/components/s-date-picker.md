@@ -64,7 +64,7 @@ const value = ref('')
 tương đương với:
 
 ```vue-html
-<SDatePicker :value="value" @input="value = $event.target.value" />
+<SDatePicker :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

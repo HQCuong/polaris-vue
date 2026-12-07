@@ -2,72 +2,72 @@
 // DO NOT EDIT — re-run `npm run generate` after updating @shopify/polaris-types.
 
 import type { PolarisElementTag } from '../runtime/createWrapper.js'
-import type { AvatarProps, AvatarEvents, BadgeProps, BadgeEvents, BannerProps, BannerEvents, BoxProps, BoxEvents, ButtonProps, ButtonEvents, ButtonGroupProps, ButtonGroupEvents, CheckboxProps, CheckboxEvents, ChipProps, ChipEvents, ChoiceProps, ChoiceEvents, ChoiceListProps, ChoiceListEvents, ClickableProps, ClickableEvents, ClickableChipProps, ClickableChipEvents, ColorFieldProps, ColorFieldEvents, ColorPickerProps, ColorPickerEvents, DateFieldProps, DateFieldEvents, DatePickerProps, DatePickerEvents, DividerProps, DividerEvents, DropZoneProps, DropZoneEvents, EmailFieldProps, EmailFieldEvents, EmptyStateProps, EmptyStateEvents, GridProps, GridEvents, GridItemProps, GridItemEvents, HeadingProps, HeadingEvents, IconProps, IconEvents, ImageProps, ImageEvents, LinkProps, LinkEvents, ListItemProps, ListItemEvents, MenuProps, MenuEvents, ModalProps, ModalEvents, ModalElement, MoneyFieldProps, MoneyFieldEvents, NumberProps, NumberEvents, NumberFieldProps, NumberFieldEvents, OptionProps, OptionEvents, OptionGroupProps, OptionGroupEvents, OrderedListProps, OrderedListEvents, PageProps, PageEvents, ParagraphProps, ParagraphEvents, PasswordFieldProps, PasswordFieldEvents, PopoverProps, PopoverEvents, PressButtonProps, PressButtonEvents, ProgressProps, ProgressEvents, QueryContainerProps, QueryContainerEvents, ScrollBoxProps, ScrollBoxEvents, SearchFieldProps, SearchFieldEvents, SectionProps, SectionEvents, SelectProps, SelectEvents, SpinnerProps, SpinnerEvents, StackProps, StackEvents, SwitchProps, SwitchEvents, TableProps, TableEvents, TableBodyProps, TableBodyEvents, TableCellProps, TableCellEvents, TableHeaderProps, TableHeaderEvents, TableHeaderRowProps, TableHeaderRowEvents, TableRowProps, TableRowEvents, TextProps, TextEvents, TextAreaProps, TextAreaEvents, TextFieldProps, TextFieldEvents, ThumbnailProps, ThumbnailEvents, TooltipProps, TooltipEvents, UnorderedListProps, UnorderedListEvents, UrlFieldProps, UrlFieldEvents } from './types.js'
+import type { AvatarProps, AvatarEvents, AvatarElement, BadgeProps, BadgeEvents, BadgeElement, BannerProps, BannerEvents, BannerElement, BoxProps, BoxEvents, BoxElement, ButtonProps, ButtonEvents, ButtonElement, ButtonGroupProps, ButtonGroupEvents, ButtonGroupElement, CheckboxProps, CheckboxEvents, CheckboxElement, ChipProps, ChipEvents, ChipElement, ChoiceProps, ChoiceEvents, ChoiceElement, ChoiceListProps, ChoiceListEvents, ChoiceListElement, ClickableProps, ClickableEvents, ClickableElement, ClickableChipProps, ClickableChipEvents, ClickableChipElement, ColorFieldProps, ColorFieldEvents, ColorFieldElement, ColorPickerProps, ColorPickerEvents, ColorPickerElement, DateFieldProps, DateFieldEvents, DateFieldElement, DatePickerProps, DatePickerEvents, DatePickerElement, DividerProps, DividerEvents, DividerElement, DropZoneProps, DropZoneEvents, DropZoneElement, EmailFieldProps, EmailFieldEvents, EmailFieldElement, EmptyStateProps, EmptyStateEvents, EmptyStateElement, GridProps, GridEvents, GridElement, GridItemProps, GridItemEvents, GridItemElement, HeadingProps, HeadingEvents, HeadingElement, IconProps, IconEvents, IconElement, ImageProps, ImageEvents, ImageElement, LinkProps, LinkEvents, LinkElement, ListItemProps, ListItemEvents, ListItemElement, MenuProps, MenuEvents, MenuElement, ModalProps, ModalEvents, ModalElement, MoneyFieldProps, MoneyFieldEvents, MoneyFieldElement, NumberProps, NumberEvents, NumberElement, NumberFieldProps, NumberFieldEvents, NumberFieldElement, OptionProps, OptionEvents, OptionElement, OptionGroupProps, OptionGroupEvents, OptionGroupElement, OrderedListProps, OrderedListEvents, OrderedListElement, PageProps, PageEvents, PageElement, ParagraphProps, ParagraphEvents, ParagraphElement, PasswordFieldProps, PasswordFieldEvents, PasswordFieldElement, PopoverProps, PopoverEvents, PopoverElement, PressButtonProps, PressButtonEvents, PressButtonElement, ProgressProps, ProgressEvents, ProgressElement, QueryContainerProps, QueryContainerEvents, QueryContainerElement, ScrollBoxProps, ScrollBoxEvents, ScrollBoxElement, SearchFieldProps, SearchFieldEvents, SearchFieldElement, SectionProps, SectionEvents, SectionElement, SelectProps, SelectEvents, SelectElement, SpinnerProps, SpinnerEvents, SpinnerElement, StackProps, StackEvents, StackElement, SwitchProps, SwitchEvents, SwitchElement, TableProps, TableEvents, TableElement, TableBodyProps, TableBodyEvents, TableBodyElement, TableCellProps, TableCellEvents, TableCellElement, TableHeaderProps, TableHeaderEvents, TableHeaderElement, TableHeaderRowProps, TableHeaderRowEvents, TableHeaderRowElement, TableRowProps, TableRowEvents, TableRowElement, TextProps, TextEvents, TextElement, TextAreaProps, TextAreaEvents, TextAreaElement, TextFieldProps, TextFieldEvents, TextFieldElement, ThumbnailProps, ThumbnailEvents, ThumbnailElement, TooltipProps, TooltipEvents, TooltipElement, UnorderedListProps, UnorderedListEvents, UnorderedListElement, UrlFieldProps, UrlFieldEvents, UrlFieldElement } from './types.js'
 
 declare module 'vue' {
   interface GlobalComponents {
-    "s-avatar": PolarisElementTag<AvatarProps, AvatarEvents>
-    "s-badge": PolarisElementTag<BadgeProps, BadgeEvents>
-    "s-banner": PolarisElementTag<BannerProps, BannerEvents>
-    "s-box": PolarisElementTag<BoxProps, BoxEvents>
-    "s-button": PolarisElementTag<ButtonProps, ButtonEvents>
-    "s-button-group": PolarisElementTag<ButtonGroupProps, ButtonGroupEvents>
-    "s-checkbox": PolarisElementTag<CheckboxProps, CheckboxEvents>
-    "s-chip": PolarisElementTag<ChipProps, ChipEvents>
-    "s-choice": PolarisElementTag<ChoiceProps, ChoiceEvents>
-    "s-choice-list": PolarisElementTag<ChoiceListProps, ChoiceListEvents>
-    "s-clickable": PolarisElementTag<ClickableProps, ClickableEvents>
-    "s-clickable-chip": PolarisElementTag<ClickableChipProps, ClickableChipEvents>
-    "s-color-field": PolarisElementTag<ColorFieldProps, ColorFieldEvents>
-    "s-color-picker": PolarisElementTag<ColorPickerProps, ColorPickerEvents>
-    "s-date-field": PolarisElementTag<DateFieldProps, DateFieldEvents>
-    "s-date-picker": PolarisElementTag<DatePickerProps, DatePickerEvents>
-    "s-divider": PolarisElementTag<DividerProps, DividerEvents>
-    "s-drop-zone": PolarisElementTag<DropZoneProps, DropZoneEvents>
-    "s-email-field": PolarisElementTag<EmailFieldProps, EmailFieldEvents>
-    "s-empty-state": PolarisElementTag<EmptyStateProps, EmptyStateEvents>
-    "s-grid": PolarisElementTag<GridProps, GridEvents>
-    "s-grid-item": PolarisElementTag<GridItemProps, GridItemEvents>
-    "s-heading": PolarisElementTag<HeadingProps, HeadingEvents>
-    "s-icon": PolarisElementTag<IconProps, IconEvents>
-    "s-image": PolarisElementTag<ImageProps, ImageEvents>
-    "s-link": PolarisElementTag<LinkProps, LinkEvents>
-    "s-list-item": PolarisElementTag<ListItemProps, ListItemEvents>
-    "s-menu": PolarisElementTag<MenuProps, MenuEvents>
+    "s-avatar": PolarisElementTag<AvatarProps, AvatarEvents, AvatarElement>
+    "s-badge": PolarisElementTag<BadgeProps, BadgeEvents, BadgeElement>
+    "s-banner": PolarisElementTag<BannerProps, BannerEvents, BannerElement>
+    "s-box": PolarisElementTag<BoxProps, BoxEvents, BoxElement>
+    "s-button": PolarisElementTag<ButtonProps, ButtonEvents, ButtonElement>
+    "s-button-group": PolarisElementTag<ButtonGroupProps, ButtonGroupEvents, ButtonGroupElement>
+    "s-checkbox": PolarisElementTag<CheckboxProps, CheckboxEvents, CheckboxElement>
+    "s-chip": PolarisElementTag<ChipProps, ChipEvents, ChipElement>
+    "s-choice": PolarisElementTag<ChoiceProps, ChoiceEvents, ChoiceElement>
+    "s-choice-list": PolarisElementTag<ChoiceListProps, ChoiceListEvents, ChoiceListElement>
+    "s-clickable": PolarisElementTag<ClickableProps, ClickableEvents, ClickableElement>
+    "s-clickable-chip": PolarisElementTag<ClickableChipProps, ClickableChipEvents, ClickableChipElement>
+    "s-color-field": PolarisElementTag<ColorFieldProps, ColorFieldEvents, ColorFieldElement>
+    "s-color-picker": PolarisElementTag<ColorPickerProps, ColorPickerEvents, ColorPickerElement>
+    "s-date-field": PolarisElementTag<DateFieldProps, DateFieldEvents, DateFieldElement>
+    "s-date-picker": PolarisElementTag<DatePickerProps, DatePickerEvents, DatePickerElement>
+    "s-divider": PolarisElementTag<DividerProps, DividerEvents, DividerElement>
+    "s-drop-zone": PolarisElementTag<DropZoneProps, DropZoneEvents, DropZoneElement>
+    "s-email-field": PolarisElementTag<EmailFieldProps, EmailFieldEvents, EmailFieldElement>
+    "s-empty-state": PolarisElementTag<EmptyStateProps, EmptyStateEvents, EmptyStateElement>
+    "s-grid": PolarisElementTag<GridProps, GridEvents, GridElement>
+    "s-grid-item": PolarisElementTag<GridItemProps, GridItemEvents, GridItemElement>
+    "s-heading": PolarisElementTag<HeadingProps, HeadingEvents, HeadingElement>
+    "s-icon": PolarisElementTag<IconProps, IconEvents, IconElement>
+    "s-image": PolarisElementTag<ImageProps, ImageEvents, ImageElement>
+    "s-link": PolarisElementTag<LinkProps, LinkEvents, LinkElement>
+    "s-list-item": PolarisElementTag<ListItemProps, ListItemEvents, ListItemElement>
+    "s-menu": PolarisElementTag<MenuProps, MenuEvents, MenuElement>
     "s-modal": PolarisElementTag<ModalProps, ModalEvents, ModalElement>
-    "s-money-field": PolarisElementTag<MoneyFieldProps, MoneyFieldEvents>
-    "s-number": PolarisElementTag<NumberProps, NumberEvents>
-    "s-number-field": PolarisElementTag<NumberFieldProps, NumberFieldEvents>
-    "s-option": PolarisElementTag<OptionProps, OptionEvents>
-    "s-option-group": PolarisElementTag<OptionGroupProps, OptionGroupEvents>
-    "s-ordered-list": PolarisElementTag<OrderedListProps, OrderedListEvents>
-    "s-page": PolarisElementTag<PageProps, PageEvents>
-    "s-paragraph": PolarisElementTag<ParagraphProps, ParagraphEvents>
-    "s-password-field": PolarisElementTag<PasswordFieldProps, PasswordFieldEvents>
-    "s-popover": PolarisElementTag<PopoverProps, PopoverEvents>
-    "s-press-button": PolarisElementTag<PressButtonProps, PressButtonEvents>
-    "s-progress": PolarisElementTag<ProgressProps, ProgressEvents>
-    "s-query-container": PolarisElementTag<QueryContainerProps, QueryContainerEvents>
-    "s-scroll-box": PolarisElementTag<ScrollBoxProps, ScrollBoxEvents>
-    "s-search-field": PolarisElementTag<SearchFieldProps, SearchFieldEvents>
-    "s-section": PolarisElementTag<SectionProps, SectionEvents>
-    "s-select": PolarisElementTag<SelectProps, SelectEvents>
-    "s-spinner": PolarisElementTag<SpinnerProps, SpinnerEvents>
-    "s-stack": PolarisElementTag<StackProps, StackEvents>
-    "s-switch": PolarisElementTag<SwitchProps, SwitchEvents>
-    "s-table": PolarisElementTag<TableProps, TableEvents>
-    "s-table-body": PolarisElementTag<TableBodyProps, TableBodyEvents>
-    "s-table-cell": PolarisElementTag<TableCellProps, TableCellEvents>
-    "s-table-header": PolarisElementTag<TableHeaderProps, TableHeaderEvents>
-    "s-table-header-row": PolarisElementTag<TableHeaderRowProps, TableHeaderRowEvents>
-    "s-table-row": PolarisElementTag<TableRowProps, TableRowEvents>
-    "s-text": PolarisElementTag<TextProps, TextEvents>
-    "s-text-area": PolarisElementTag<TextAreaProps, TextAreaEvents>
-    "s-text-field": PolarisElementTag<TextFieldProps, TextFieldEvents>
-    "s-thumbnail": PolarisElementTag<ThumbnailProps, ThumbnailEvents>
-    "s-tooltip": PolarisElementTag<TooltipProps, TooltipEvents>
-    "s-unordered-list": PolarisElementTag<UnorderedListProps, UnorderedListEvents>
-    "s-url-field": PolarisElementTag<UrlFieldProps, UrlFieldEvents>
+    "s-money-field": PolarisElementTag<MoneyFieldProps, MoneyFieldEvents, MoneyFieldElement>
+    "s-number": PolarisElementTag<NumberProps, NumberEvents, NumberElement>
+    "s-number-field": PolarisElementTag<NumberFieldProps, NumberFieldEvents, NumberFieldElement>
+    "s-option": PolarisElementTag<OptionProps, OptionEvents, OptionElement>
+    "s-option-group": PolarisElementTag<OptionGroupProps, OptionGroupEvents, OptionGroupElement>
+    "s-ordered-list": PolarisElementTag<OrderedListProps, OrderedListEvents, OrderedListElement>
+    "s-page": PolarisElementTag<PageProps, PageEvents, PageElement>
+    "s-paragraph": PolarisElementTag<ParagraphProps, ParagraphEvents, ParagraphElement>
+    "s-password-field": PolarisElementTag<PasswordFieldProps, PasswordFieldEvents, PasswordFieldElement>
+    "s-popover": PolarisElementTag<PopoverProps, PopoverEvents, PopoverElement>
+    "s-press-button": PolarisElementTag<PressButtonProps, PressButtonEvents, PressButtonElement>
+    "s-progress": PolarisElementTag<ProgressProps, ProgressEvents, ProgressElement>
+    "s-query-container": PolarisElementTag<QueryContainerProps, QueryContainerEvents, QueryContainerElement>
+    "s-scroll-box": PolarisElementTag<ScrollBoxProps, ScrollBoxEvents, ScrollBoxElement>
+    "s-search-field": PolarisElementTag<SearchFieldProps, SearchFieldEvents, SearchFieldElement>
+    "s-section": PolarisElementTag<SectionProps, SectionEvents, SectionElement>
+    "s-select": PolarisElementTag<SelectProps, SelectEvents, SelectElement>
+    "s-spinner": PolarisElementTag<SpinnerProps, SpinnerEvents, SpinnerElement>
+    "s-stack": PolarisElementTag<StackProps, StackEvents, StackElement>
+    "s-switch": PolarisElementTag<SwitchProps, SwitchEvents, SwitchElement>
+    "s-table": PolarisElementTag<TableProps, TableEvents, TableElement>
+    "s-table-body": PolarisElementTag<TableBodyProps, TableBodyEvents, TableBodyElement>
+    "s-table-cell": PolarisElementTag<TableCellProps, TableCellEvents, TableCellElement>
+    "s-table-header": PolarisElementTag<TableHeaderProps, TableHeaderEvents, TableHeaderElement>
+    "s-table-header-row": PolarisElementTag<TableHeaderRowProps, TableHeaderRowEvents, TableHeaderRowElement>
+    "s-table-row": PolarisElementTag<TableRowProps, TableRowEvents, TableRowElement>
+    "s-text": PolarisElementTag<TextProps, TextEvents, TextElement>
+    "s-text-area": PolarisElementTag<TextAreaProps, TextAreaEvents, TextAreaElement>
+    "s-text-field": PolarisElementTag<TextFieldProps, TextFieldEvents, TextFieldElement>
+    "s-thumbnail": PolarisElementTag<ThumbnailProps, ThumbnailEvents, ThumbnailElement>
+    "s-tooltip": PolarisElementTag<TooltipProps, TooltipEvents, TooltipElement>
+    "s-unordered-list": PolarisElementTag<UnorderedListProps, UnorderedListEvents, UnorderedListElement>
+    "s-url-field": PolarisElementTag<UrlFieldProps, UrlFieldEvents, UrlFieldElement>
   }
 }
 

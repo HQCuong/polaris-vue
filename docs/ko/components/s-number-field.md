@@ -62,7 +62,7 @@ const value = ref('1')
 다음과 동일합니다:
 
 ```vue-html
-<SNumberField :value="value" @input="value = $event.target.value" />
+<SNumberField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

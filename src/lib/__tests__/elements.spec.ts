@@ -1,7 +1,7 @@
 import type { GlobalComponents } from 'vue'
 import { describe, expectTypeOf, it } from 'vitest'
 import type { PolarisElementTagName } from '../generated/elements'
-import type { ButtonProps, ModalElement } from '../generated/types'
+import type { ButtonElement, ButtonProps, ModalElement } from '../generated/types'
 
 // Type-only assertions for the opt-in `polaris-vue-elements/elements` augmentation,
 // which types raw `<s-*>` tags in Vue templates via `GlobalComponents`. Importing from
@@ -13,7 +13,7 @@ describe('raw <s-*> tag types', () => {
   it('types a raw tag with the same props and event listeners as its wrapper', () => {
     expectTypeOf<RawButton['$props']['variant']>().toEqualTypeOf<ButtonProps['variant']>()
     expectTypeOf<RawButton['$props']['onClick']>().toEqualTypeOf<
-      ((event: MouseEvent) => void) | undefined
+      ((event: MouseEvent & { currentTarget: ButtonElement }) => void) | undefined
     >()
   })
 

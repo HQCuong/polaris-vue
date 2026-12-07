@@ -63,7 +63,7 @@ const value = ref('')
 tương đương với:
 
 ```vue-html
-<SSearchField :value="value" @input="value = $event.target.value" />
+<SSearchField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

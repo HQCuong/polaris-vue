@@ -786,7 +786,7 @@ function renderVModelSection(component, loc) {
   lines.push('')
   lines.push('```vue-html')
   lines.push(
-    `<${component.exportName} :${override.prop}="value" @${override.event}="value = $event.target.${override.prop}" />`,
+    `<${component.exportName} :${override.prop}="value" @${override.event}="value = $event.currentTarget.${override.prop}" />`,
   )
   lines.push('```')
   lines.push('')

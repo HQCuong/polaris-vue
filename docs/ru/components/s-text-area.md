@@ -62,7 +62,7 @@ const value = ref('')
 эквивалентно:
 
 ```vue-html
-<STextArea :value="value" @input="value = $event.target.value" />
+<STextArea :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Пропсы

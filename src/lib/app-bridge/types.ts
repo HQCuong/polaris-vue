@@ -58,21 +58,21 @@ export interface DefaultSlot {
  */
 export type OverlayComponent<P, El, S = DefaultSlot> = {
   new (): {
-    $props: OverlayOwnProps<P> & FallthroughProps<OverlayOwnProps<P>>
+    $props: OverlayOwnProps<P, El> & FallthroughProps<OverlayOwnProps<P, El>, El>
     $slots: S
     $el: El
   }
 }
 
-type OverlayOwnProps<P> = P &
-  EventListenerProps<OverlayEvents> & {
+type OverlayOwnProps<P, El> = P &
+  EventListenerProps<OverlayEvents, El> & {
     'onUpdate:open'?: (open: boolean) => void
   }
 
 /** Constructor-shaped component type for `TitleBar` and `NavMenu`. */
 export type PassThroughComponent<P, El> = {
   new (): {
-    $props: P & FallthroughProps<P>
+    $props: P & FallthroughProps<P, El>
     $slots: DefaultSlot
     $el: El
   }
@@ -84,7 +84,7 @@ export type PassThroughComponent<P, El> = {
  */
 export type AppBridgeElementTag<P, E = Record<string, never>, El = HTMLElement> = {
   new (): {
-    $props: P & EventListenerProps<E> & FallthroughProps<P & EventListenerProps<E>>
+    $props: P & EventListenerProps<E, El> & FallthroughProps<P & EventListenerProps<E, El>, El>
     $el: El
   }
 }

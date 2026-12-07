@@ -60,7 +60,7 @@ const value = ref('#008060')
 tương đương với:
 
 ```vue-html
-<SColorField :value="value" @input="value = $event.target.value" />
+<SColorField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

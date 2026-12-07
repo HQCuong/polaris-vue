@@ -57,7 +57,7 @@ const value = ref('#008060')
 これは次と同等です：
 
 ```vue-html
-<SColorPicker :value="value" @input="value = $event.target.value" />
+<SColorPicker :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

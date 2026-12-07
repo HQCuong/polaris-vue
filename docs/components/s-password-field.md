@@ -63,7 +63,7 @@ const value = ref('')
 is equivalent to:
 
 ```vue-html
-<SPasswordField :value="value" @input="value = $event.target.value" />
+<SPasswordField :value="value" @input="value = $event.currentTarget.value" />
 ```
 
 ## Props

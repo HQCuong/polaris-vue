@@ -11,8 +11,27 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Added
+
+- An element type for every Polaris tag (`TextFieldElement`, `CheckboxElement`,
+  `ChoiceListElement`, …), with the element's properties, readonly members (`files` on
+  `DropZoneElement`) and methods. It types the wrapper's `$el` (before: `HTMLElement` for
+  all but `ModalElement`) and `currentTarget` in its listeners. Once the Polaris runtime has
+  defined the element, every property is present: the runtime returns a property's default
+  (`''`, `false`, `[]`) when it is unset. A prop that `HTMLElement` also declares takes the
+  Polaris type, as in Shopify's element classes (`prefix` on `TextFieldElement` is the
+  field's prefix, not the DOM's namespace prefix).
+- `currentTarget` in event listeners is typed as the element, for the Polaris events, the
+  native listeners and the App Bridge components' `show` / `hide`, the way
+  `@shopify/polaris-types` types its own listeners: `@input="name =
+  $event.currentTarget.value"` type-checks with no cast. `target` keeps its DOM type, since
+  the event may come from an element inside. The `ElementEvent` type is exported.
+
 ### Fixed
 
+- The documented controlled-input pattern (`@input="name = $event.target.value"`, in
+  AGENTS.md and the v-model section of every form component page) failed type-checking:
+  `target` is `EventTarget | null`. The docs now read `$event.currentTarget`.
 - Projects with `moduleResolution` `node16` or `nodenext` saw no exports from
   `polaris-vue-elements` (`Module has no exported member 'SButton'`) or its subpaths: the
   published `.d.ts` files used extensionless relative imports. They now use `.js`
@@ -33,6 +52,9 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
   typed raw tags are now type-checked against Vue's HTML attribute types, with or without
   `strictTemplates`: `<SButton :role="1">` or `@keydown="(e: MouseEvent) => …"`, accepted
   before, is now a type error.
+- `ModalElement` now lists the element's properties (`heading`, `size`, `padding`,
+  `accessibilityLabel`) as well as its methods, so an object built by hand as a
+  `ModalElement` (a test double with only the three methods) no longer type-checks.
 
 ## [0.8.1] - 2026-12-01
 
