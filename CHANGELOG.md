@@ -11,6 +11,21 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Fixed
+
+- Setting a bound value back to `undefined` (`v-model`, `:value`, `:checked`, `:values`)
+  now resets the element. Before, the element kept the last value: `SSelect` still showed
+  the old option and `SChoiceList` the old selection (text fields and checkboxes happened
+  to clear through their attribute). The element gets `undefined`, which restores its
+  default: empty, or `defaultValue` / `defaultChecked` when you set one. `SChoiceList`'s
+  `values` gets `[]`, because the element rejects `undefined` there. While the field has
+  focus, the text being typed is still left alone (`.trim`, `.number`, `.lazy`), also when
+  your model maps an empty field to `undefined`.
+- Changing a `SChoiceList` array in place (`selected.value.push('b')`) now updates the
+  element, with `v-model` and with `:values` plus `@change`. Before, the element's `values`
+  read back the new item but the choice stayed unticked on screen. The wrapper now hands
+  the element a copy of the array and compares it with the last one it handed over.
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

@@ -254,15 +254,62 @@ function keepsTypedValue(el: Element, current: unknown, model: ModelWrite, last:
   return model.trim && current.trim() === (model.value ?? '')
 }
 
+/**
+ * The property values each element last received. A property that was set and is now
+ * left out (the bound value became `undefined`) is reset, so clearing a v-model or a
+ * `:value` binding clears the element instead of leaving the old value on it.
+ */
+const deliveredProperties = new WeakMap<Element, Map<string, unknown>>()
+
+/**
+ * Adds a reset for every property the element received last time and that this render no
+ * longer sets. `undefined` restores the element's default (checked in polaris-2.js for every
+ * property); an array property is reset to `[]` instead, as `<s-choice-list>` throws on an
+ * undefined `values`.
+ */
+function withResets(
+  el: Element,
+  values: Map<string, unknown>,
+  previous: Map<string, unknown> | undefined,
+): Map<string, unknown> {
+  if (!previous) return values
+  let result = values
+  for (const [key, old] of previous) {
+    if (values.has(key)) continue
+    if (result === values) result = new Map(values)
+    result.set(key, Array.isArray(old) ? [] : undefined)
+  }
+  return result
+}
+
+/** Same value, or two arrays with the same items: an array value is a fresh copy each render. */
+function isSameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  return (
+    Array.isArray(a) &&
+    Array.isArray(b) &&
+    a.length === b.length &&
+    a.every((item, index) => Object.is(item, b[index]))
+  )
+}
+
 function assignProperties(
   el: Element,
   values: Map<string, unknown>,
   model?: ModelWrite,
   last?: unknown,
+  previous?: Map<string, unknown>,
 ): void {
   const target = el as unknown as UnknownRecord
   for (const [key, value] of values) {
-    if (Object.is(target[key], value)) continue
+    // An array the element holds may be one the caller then changed in place (a ref set to
+    // `$event.currentTarget.values`): it reads back the new items, but the element was never
+    // told. Skip an array only when it also equals what this element was last given.
+    if (
+      isSameValue(target[key], value) &&
+      (!Array.isArray(value) || isSameValue(previous?.get(key), value))
+    )
+      continue
     if (model && key === model.prop && keepsTypedValue(el, target[key], model, last)) continue
     target[key] = value
   }
@@ -281,16 +328,21 @@ function assignProperties(
 function deliverProperties(
   el: Element,
   tagName: string,
-  values: Map<string, unknown>,
+  rendered: Map<string, unknown>,
   model?: ModelWrite,
 ): void {
+  const previous = deliveredProperties.get(el)
+  deliveredProperties.set(el, rendered)
+  const values = withResets(el, rendered, previous)
   // Every render records its model value, also while the tag is undefined, so the `.lazy`
   // check compares against the previous render even right after a late definition.
   const last = lastModelValues.get(el)
   if (model) lastModelValues.set(el, model.value)
+  // Nothing to set and nothing waiting: no need to wait for the tag.
+  if (values.size === 0 && !pendingProperties.has(el)) return
   if (typeof customElements === 'undefined' || customElements.get(tagName)) {
     pendingProperties.delete(el)
-    assignProperties(el, values, model, last)
+    assignProperties(el, values, model, last, previous)
     return
   }
   const waiting = pendingProperties.has(el)
@@ -341,6 +393,9 @@ export function createWrapper<
     propsDef.modelModifiers = { type: null, default: undefined }
   }
 
+  // Every render delivers, even one that sets no property, so a cleared one is reset.
+  const hasProperties = meta.props.some((prop) => prop.kind === 'property')
+
   const component = defineComponent({
     name: meta.tagName,
     inheritAttrs: false,
@@ -358,7 +413,14 @@ export function createWrapper<
 
         for (const prop of meta.props) {
           let value = typedProps[prop.name]
-          if (vModel && prop.name === vModel.prop && typedProps.modelValue !== undefined) {
+          // A v-model that is `undefined` while the plain prop is unset too still guards
+          // the text being typed: a model that maps an empty field to `undefined` must not
+          // have its reset wipe a space the user just typed.
+          if (
+            vModel &&
+            prop.name === vModel.prop &&
+            (typedProps.modelValue !== undefined || value === undefined)
+          ) {
             value = typedProps.modelValue
             const modifiers = typedProps.modelModifiers as Record<string, unknown> | undefined
             modelWrite = {
@@ -376,6 +438,10 @@ export function createWrapper<
 
           if (prop.kind === 'property') {
             if (prop.boolean) value = isBooleanOn(value)
+            // A copy: reading every item makes an in-place change (`values.push(x)`)
+            // re-render the wrapper, and the element never holds the caller's array, so the
+            // copy differs from what it has whenever the caller's array changed.
+            if (Array.isArray(value)) value = [...(value as unknown[])]
             properties.set(prop.name, value)
             if (prop.attribute && isPrimitive(value)) {
               controlledAttributes.push([`^${prop.attribute}`, value])
@@ -417,7 +483,7 @@ export function createWrapper<
           }
         }
 
-        if (properties.size > 0) {
+        if (hasProperties) {
           const deliver = (vnode: VNode) => {
             if (vnode.el)
               deliverProperties(vnode.el as Element, meta.tagName, properties, modelWrite)
