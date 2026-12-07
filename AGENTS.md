@@ -114,7 +114,11 @@ Both entries export a `ModalProps`; when you import both, use the app-bridge ent
 - `v-model` works on the form wrappers listed with a binding in the component list below.
   Each maps to its own property and event: text-like fields bind `value` / `input`,
   `SCheckbox` and `SSwitch` bind `checked` / `change`, `SSelect` binds `value` / `change`,
-  `SChoiceList` binds `values` / `change`.
+  `SChoiceList` binds `values` / `change`. The modifiers work as on an `<input>`: `.lazy`
+  everywhere, `.trim` and `.number` on the string models, and the text being typed is not
+  rewritten ("1." stays "1." while the model holds 1). Use `.number` on numeric fields
+  (`SNumberField`, `SMoneyField`) and type its ref as `number | string`: an empty or
+  unparsable field gives back its string (`''`), as with Vue's own `.number`.
 
   ```vue
   <STextField v-model="name" label="Name" />

@@ -93,11 +93,17 @@ export type ModelModifiers<M> = [M] extends [string]
  * has no v-model mapping in `overrides.ts`) the only key is `modelValue?: never`: Vue
  * templates accept unknown props as fallthrough attributes, so without it vue-tsc would
  * let `<SButton v-model="x">` through; with it, any bound value is a type error.
+ *
+ * A string model also takes a number in, for `.number`: Vue's `emit` turns the field's
+ * string into a number when it parses, so the bound ref holds a number, which the wrapper
+ * writes back as a string. The update stays typed `M`: vue-tsc does not tell the types
+ * which modifiers are set, and the field's value is a string (`''` when it is empty, which
+ * `.number` keeps as `''`), so a `.number` ref is typed `number | string`.
  */
 export type ModelProps<M> = [M] extends [never]
   ? { modelValue?: never }
   : {
-      modelValue?: M
+      modelValue?: [M] extends [string] ? M | number : M
       'onUpdate:modelValue'?: (value: M) => void
       modelModifiers?: ModelModifiers<M>
     }
@@ -209,10 +215,56 @@ function setAttributeValue(target: UnknownRecord, key: string, value: unknown): 
  */
 const pendingProperties = new WeakMap<Element, Map<string, unknown>>()
 
-function assignProperties(el: Element, values: Map<string, unknown>): void {
+/**
+ * The v-model of one render: the property it binds, the bound value as the parent holds
+ * it (a number with `.number`, before the wrapper turns it into a string) and the
+ * modifiers. `assignProperties` uses it to leave alone what the user is typing.
+ */
+interface ModelWrite {
+  prop: string
+  value: unknown
+  number: boolean
+  trim: boolean
+  lazy: boolean
+}
+
+/** The model value each element last received, for the `.lazy` check below. */
+const lastModelValues = new WeakMap<Element, unknown>()
+
+/** Vue's `looseToNumber`: the number a string parses to, or the string when it does not. */
+function looseToNumber(value: string): number | string {
+  const parsed = Number.parseFloat(value)
+  return Number.isNaN(parsed) ? value : parsed
+}
+
+/**
+ * Whether writing the model value back would only rewrite what the field already holds,
+ * following `vModelText.beforeUpdate` in Vue's runtime-dom: with `.number` the field's text
+ * parses to the model ("1." is 1, "-0" is -0), so writing "1" would erase the "." being
+ * typed; and while the field has focus, `.trim` text that trims to the model ("hello ")
+ * and a `.lazy` model that has not changed are left as typed.
+ */
+function keepsTypedValue(el: Element, current: unknown, model: ModelWrite, last: unknown): boolean {
+  if (typeof current !== 'string') return false
+  const fieldValue = model.number && !/^0\d/.test(current) ? looseToNumber(current) : current
+  if (fieldValue === (model.value ?? '')) return true
+  const root = el.getRootNode() as Document | ShadowRoot
+  if (root.activeElement !== el) return false
+  if (model.lazy && model.value === last) return true
+  return model.trim && current.trim() === (model.value ?? '')
+}
+
+function assignProperties(
+  el: Element,
+  values: Map<string, unknown>,
+  model?: ModelWrite,
+  last?: unknown,
+): void {
   const target = el as unknown as UnknownRecord
   for (const [key, value] of values) {
-    if (!Object.is(target[key], value)) target[key] = value
+    if (Object.is(target[key], value)) continue
+    if (model && key === model.prop && keepsTypedValue(el, target[key], model, last)) continue
+    target[key] = value
   }
 }
 
@@ -226,10 +278,19 @@ function assignProperties(el: Element, values: Map<string, unknown>): void {
  * own properties on the un-upgraded element, which the upgrade then ignores or which
  * shadow the element's own accessors.
  */
-function deliverProperties(el: Element, tagName: string, values: Map<string, unknown>): void {
+function deliverProperties(
+  el: Element,
+  tagName: string,
+  values: Map<string, unknown>,
+  model?: ModelWrite,
+): void {
+  // Every render records its model value, also while the tag is undefined, so the `.lazy`
+  // check compares against the previous render even right after a late definition.
+  const last = lastModelValues.get(el)
+  if (model) lastModelValues.set(el, model.value)
   if (typeof customElements === 'undefined' || customElements.get(tagName)) {
     pendingProperties.delete(el)
-    assignProperties(el, values)
+    assignProperties(el, values, model, last)
     return
   }
   const waiting = pendingProperties.has(el)
@@ -293,11 +354,23 @@ export function createWrapper<
         // `forceAttribute` sibling on the same attribute.
         const controlledAttributes: Array<[string, unknown]> = []
         const typedProps = props as UnknownRecord
+        let modelWrite: ModelWrite | undefined
 
         for (const prop of meta.props) {
           let value = typedProps[prop.name]
           if (vModel && prop.name === vModel.prop && typedProps.modelValue !== undefined) {
             value = typedProps.modelValue
+            const modifiers = typedProps.modelModifiers as Record<string, unknown> | undefined
+            modelWrite = {
+              prop: prop.name,
+              value,
+              number: Boolean(modifiers?.number),
+              trim: Boolean(modifiers?.trim),
+              lazy: Boolean(modifiers?.lazy),
+            }
+            // A `.number` ref holds a number; the field's value is a string, and the Polaris
+            // runtime keeps a number it is given as a number until the user types.
+            if (typeof value === 'number') value = Number.isNaN(value) ? '' : String(value)
           }
           if (value === undefined) continue
 
@@ -346,7 +419,8 @@ export function createWrapper<
 
         if (properties.size > 0) {
           const deliver = (vnode: VNode) => {
-            if (vnode.el) deliverProperties(vnode.el as Element, meta.tagName, properties)
+            if (vnode.el)
+              deliverProperties(vnode.el as Element, meta.tagName, properties, modelWrite)
           }
           finalAttrs.onVnodeMounted = deliver
           finalAttrs.onVnodeUpdated = deliver

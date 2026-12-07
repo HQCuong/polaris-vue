@@ -32,6 +32,17 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 - The documented controlled-input pattern (`@input="name = $event.target.value"`, in
   AGENTS.md and the v-model section of every form component page) failed type-checking:
   `target` is `EventTarget | null`. The docs now read `$event.currentTarget`.
+- `v-model.number` on the string models could not be type-checked: a `number | string` ref,
+  as the 0.8.0 notes advised, was rejected (`string | number` is not assignable to
+  `string`). Every string model now also takes a number in (vue-tsc does not tell the
+  types which modifiers are set), and the wrapper writes it to the element as a string (the
+  Polaris runtime would otherwise keep the number until the user types). A `.number` ref is
+  still typed `number | string`, not `number`: an empty field gives `''`.
+- With `.number`, `.trim` or `.lazy`, the wrapper wrote the model back over the text being
+  typed: "-0.5" could not be entered in an `SNumberField` (it became "0.5"), "1." lost its
+  ".", and a `.trim` field or a `.lazy` field that re-rendered could lose what was typed.
+  The wrapper now leaves the field alone when its text already matches the model, as
+  Vue's own `v-model` does on an `<input>`.
 - Projects with `moduleResolution` `node16` or `nodenext` saw no exports from
   `polaris-vue-elements` (`Module has no exported member 'SButton'`) or its subpaths: the
   published `.d.ts` files used extensionless relative imports. They now use `.js`

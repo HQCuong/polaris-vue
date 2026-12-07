@@ -192,6 +192,15 @@ describe('v-model modifiers', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[42.5], ['abc']])
   })
 
+  it('writes a number model (a .number ref) to the element as a string', async () => {
+    const wrapper = mount(STextField, {
+      props: { modelValue: 42, modelModifiers: { number: true } },
+    })
+    await wrapper.vm.$nextTick()
+    expect((wrapper.element as unknown as { value: unknown }).value).toBe('42')
+    expect(wrapper.attributes('value')).toBe('42')
+  })
+
   it('.lazy updates on change instead of input, and keeps the user @input listener', () => {
     const onInput = vi.fn<(event: Event) => void>()
     const wrapper = mount(STextField, {
