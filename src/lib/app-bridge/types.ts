@@ -6,7 +6,7 @@ import type {
   UISaveBarAttributes,
   UITitleBarAttributes,
 } from '@shopify/app-bridge-types'
-import type { EventListenerProps } from '../runtime/createWrapper.js'
+import type { EventListenerProps, FallthroughProps } from '../runtime/createWrapper.js'
 
 /**
  * Events that `ui-modal`, `ui-save-bar` and `s-app-window` dispatch
@@ -58,19 +58,21 @@ export interface DefaultSlot {
  */
 export type OverlayComponent<P, El, S = DefaultSlot> = {
   new (): {
-    $props: P &
-      EventListenerProps<OverlayEvents> & {
-        'onUpdate:open'?: (open: boolean) => void
-      }
+    $props: OverlayOwnProps<P> & FallthroughProps<OverlayOwnProps<P>>
     $slots: S
     $el: El
   }
 }
 
+type OverlayOwnProps<P> = P &
+  EventListenerProps<OverlayEvents> & {
+    'onUpdate:open'?: (open: boolean) => void
+  }
+
 /** Constructor-shaped component type for `TitleBar` and `NavMenu`. */
 export type PassThroughComponent<P, El> = {
   new (): {
-    $props: P
+    $props: P & FallthroughProps<P>
     $slots: DefaultSlot
     $el: El
   }
@@ -82,7 +84,7 @@ export type PassThroughComponent<P, El> = {
  */
 export type AppBridgeElementTag<P, E = Record<string, never>, El = HTMLElement> = {
   new (): {
-    $props: P & EventListenerProps<E>
+    $props: P & EventListenerProps<E> & FallthroughProps<P & EventListenerProps<E>>
     $el: El
   }
 }

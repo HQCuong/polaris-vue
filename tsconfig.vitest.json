@@ -6,6 +6,12 @@
   "include": ["src/**/__tests__/*", "env.d.ts"],
   "exclude": [],
 
+  // Template fixtures (`*-consumer.vue`) are checked the way a strict consumer project
+  // would check them, so a prop the wrappers' types reject under `strictTemplates` fails here.
+  "vueCompilerOptions": {
+    "strictTemplates": true
+  },
+
   "compilerOptions": {
     // Vitest runs in a different environment than the application code.
     // Adjust lib and types accordingly. Tests run on Node 24, which supports

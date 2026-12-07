@@ -1,4 +1,12 @@
-import { defineComponent, h, type VNode } from 'vue'
+import {
+  defineComponent,
+  h,
+  type AllowedComponentProps,
+  type ComponentCustomProps,
+  type HTMLAttributes,
+  type VNode,
+  type VNodeProps,
+} from 'vue'
 import { vModelOverrides } from '../overrides.js'
 import { assignSlot } from './slotChildren.js'
 
@@ -53,9 +61,14 @@ type UnknownRecord = Record<string, unknown>
  * `{ click: MouseEvent }` -> `{ onClick?: (event: MouseEvent) => void }`), the way Vue's
  * template compiler maps `@click` to an `onClick` prop.
  */
-export type EventListenerProps<E> = {
-  [K in keyof E as `on${Capitalize<string & K>}`]?: (event: E[K]) => void
-}
+export type EventListenerProps<E> = string extends keyof E
+  ? // A tag with no manifest events has `Record<string, never>` events: map it to no
+    // listeners, rather than an `on${string}` index signature whose `never` event would
+    // shadow the native listeners `FallthroughProps` adds (`@click` on `SBox`).
+    Record<never, never>
+  : {
+      [K in keyof E as `on${Capitalize<string & K>}`]?: (event: E[K]) => void
+    }
 
 /**
  * The `v-model` modifiers a wrapper accepts: `.lazy` (update on `change` instead of
@@ -80,6 +93,26 @@ export type ModelProps<M> = [M] extends [never]
     }
 
 /**
+ * What a component accepts besides its own props `Own`, for template type-checking with
+ * `strictTemplates`: Vue's `key` and `ref`, `class` and `style`, and the HTML attributes,
+ * `aria-*` and `data-*` attributes and native event listeners that fall through to the
+ * element (plus `slot`, for placing the element in a parent's named slot). A key of `Own`
+ * keeps its own type: `Omit` drops the HTML attribute of the same name. `data-*` is listed
+ * in both spellings: vue-tsc camelizes attribute names on components (`data-test` is
+ * checked as `dataTest`), while `h()` and TSX pass the hyphenated name.
+ */
+export type FallthroughProps<Own> = VNodeProps &
+  AllowedComponentProps &
+  ComponentCustomProps &
+  Omit<HTMLAttributes, keyof Own> & {
+    slot?: string
+    [data: `data-${string}`]: unknown
+    [data: `data${Capitalize<string>}`]: unknown
+  }
+
+type WrapperOwnProps<P, E, M> = Partial<P> & EventListenerProps<E> & ModelProps<M>
+
+/**
  * A lightweight constructor-shaped type for the props of a generated wrapper component,
  * used purely so callers (and template type-checking) see the manifest-derived prop
  * and event-listener types. Deliberately not `DefineComponent<...>` — casting to that
@@ -96,7 +129,7 @@ export type WrapperComponent<
   M = never,
 > = {
   new (): {
-    $props: Partial<P> & EventListenerProps<E> & ModelProps<M>
+    $props: WrapperOwnProps<P, E, M> & FallthroughProps<WrapperOwnProps<P, E, M>>
     /**
      * The wrapped custom element's root DOM node, typed to include any imperative
      * methods declared on it (e.g. `ModalElement#showOverlay`). Vue single-root
@@ -116,7 +149,9 @@ export type WrapperComponent<
  */
 export type PolarisElementTag<P, E = UnknownRecord, El extends HTMLElement = HTMLElement> = {
   new (): {
-    $props: Partial<P> & EventListenerProps<E>
+    $props: Partial<P> &
+      EventListenerProps<E> &
+      FallthroughProps<Partial<P> & EventListenerProps<E>>
     $el: El
   }
 }

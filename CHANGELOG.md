@@ -18,6 +18,21 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
   published `.d.ts` files used extensionless relative imports. They now use `.js`
   extensions, and the declaration build runs under NodeNext so an extensionless import fails
   the build.
+- With `strictTemplates`, vue-tsc rejected `ref`, `key`, `class`, `style`, `slot`, HTML,
+  `aria-*` and `data-*` attributes and native listeners such as `@keydown` on the wrappers,
+  the App Bridge components and the raw tags typed by `polaris-vue-elements/elements` and
+  `polaris-vue-elements/app-bridge/elements`, although all of them reach the element at
+  runtime. Their types now accept these; unknown props and wrongly typed values are still
+  errors. This also types the event in an inline native listener on the 31 tags that
+  declare no events of their own (`<SBox @click="(e) => e.clientX">` failed with
+  "`clientX` does not exist on type `never`", in every mode).
+
+### Changed
+
+- HTML attributes and native listeners on the wrappers, the App Bridge components and the
+  typed raw tags are now type-checked against Vue's HTML attribute types, with or without
+  `strictTemplates`: `<SButton :role="1">` or `@keydown="(e: MouseEvent) => …"`, accepted
+  before, is now a type error.
 
 ## [0.8.1] - 2026-12-01
 
