@@ -11,6 +11,14 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Fixed
+
+- Projects with `moduleResolution` `node16` or `nodenext` saw no exports from
+  `polaris-vue-elements` (`Module has no exported member 'SButton'`) or its subpaths: the
+  published `.d.ts` files used extensionless relative imports. They now use `.js`
+  extensions, and the declaration build runs under NodeNext so an extensionless import fails
+  the build.
+
 ## [0.8.1] - 2026-12-01
 
 ### Added

@@ -6,7 +6,7 @@ import type {
   UISaveBarAttributes,
   UITitleBarAttributes,
 } from '@shopify/app-bridge-types'
-import type { EventListenerProps } from '../runtime/createWrapper'
+import type { EventListenerProps } from '../runtime/createWrapper.js'
 
 /**
  * Events that `ui-modal`, `ui-save-bar` and `s-app-window` dispatch

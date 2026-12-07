@@ -1,6 +1,6 @@
 /// <reference types="@shopify/app-bridge-types" />
 import { defineComponent, h } from 'vue'
-import type { PassThroughComponent, TitleBarProps } from './types'
+import type { PassThroughComponent, TitleBarProps } from './types.js'
 
 /**
  * Renders the App Bridge `ui-title-bar` element. `@shopify/app-bridge-react` 4.3.0

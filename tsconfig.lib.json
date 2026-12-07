@@ -15,6 +15,11 @@
     "emitDeclarationOnly": true,
     "rootDir": "src/lib",
     "outDir": "dist",
+    // NodeNext makes the declaration emit fail on an extensionless relative import, so
+    // the published `.d.ts` files stay resolvable for consumers on `moduleResolution`
+    // node16/nodenext as well as bundler.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
 
     "paths": {
       "@/*": ["./src/*"]

@@ -7,12 +7,12 @@
 // brings the `shopify` global and the element interfaces into scope for importers.
 export type * from '@shopify/app-bridge-types'
 
-export { useAppBridge } from './useAppBridge'
-export { Modal } from './Modal'
-export { SaveBar } from './SaveBar'
-export { AppWindow } from './AppWindow'
-export { TitleBar } from './TitleBar'
-export { NavMenu } from './NavMenu'
+export { useAppBridge } from './useAppBridge.js'
+export { Modal } from './Modal.js'
+export { SaveBar } from './SaveBar.js'
+export { AppWindow } from './AppWindow.js'
+export { TitleBar } from './TitleBar.js'
+export { NavMenu } from './NavMenu.js'
 export type {
   AppBridgeModalProps,
   AppWindowProps,
@@ -22,4 +22,4 @@ export type {
   OverlayOpenProps,
   SaveBarProps,
   TitleBarProps,
-} from './types'
+} from './types.js'

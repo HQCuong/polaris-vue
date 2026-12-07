@@ -12,7 +12,7 @@ import type {
   UISaveBarAttributes,
   UITitleBarAttributes,
 } from '@shopify/app-bridge-types'
-import type { AppBridgeElementTag, OverlayEvents } from './types'
+import type { AppBridgeElementTag, OverlayEvents } from './types.js'
 
 type NoChildren<T> = Omit<T, 'children'>
 

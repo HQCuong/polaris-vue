@@ -1,10 +1,10 @@
 /// <reference types="@shopify/app-bridge-types" />
 import { defineComponent, h, nextTick, shallowRef, Teleport } from 'vue'
-import { SaveBar } from './SaveBar'
-import { splitModalChildren } from './splitModalChildren'
-import { TitleBar } from './TitleBar'
-import type { ModalProps, OverlayComponent } from './types'
-import { useOverlaySync } from './useOverlaySync'
+import { SaveBar } from './SaveBar.js'
+import { splitModalChildren } from './splitModalChildren.js'
+import { TitleBar } from './TitleBar.js'
+import type { ModalProps, OverlayComponent } from './types.js'
+import { useOverlaySync } from './useOverlaySync.js'
 
 /**
  * Wrapper around the App Bridge `ui-modal` element. Mirrors `Modal` in

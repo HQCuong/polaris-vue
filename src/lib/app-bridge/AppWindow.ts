@@ -1,7 +1,7 @@
 /// <reference types="@shopify/app-bridge-types" />
 import { defineComponent, h, shallowRef } from 'vue'
-import type { AppWindowProps, OverlayComponent } from './types'
-import { useOverlaySync } from './useOverlaySync'
+import type { AppWindowProps, OverlayComponent } from './types.js'
+import { useOverlaySync } from './useOverlaySync.js'
 
 /**
  * Wrapper around the App Bridge `s-app-window` element, a fullscreen window that loads

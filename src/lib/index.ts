@@ -1,5 +1,5 @@
-export * from './generated/components'
-export * from './generated/types'
+export * from './generated/components.js'
+export * from './generated/types.js'
 // Types only: `createWrapper` and the component metadata are internal.
 export type {
   EventListenerProps,
@@ -7,4 +7,4 @@ export type {
   ModelProps,
   PolarisElementTag,
   WrapperComponent,
-} from './runtime/createWrapper'
+} from './runtime/createWrapper.js'

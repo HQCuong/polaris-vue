@@ -1,6 +1,6 @@
 import { defineComponent, h, type VNode } from 'vue'
-import { vModelOverrides } from '../overrides'
-import { assignSlot } from './slotChildren'
+import { vModelOverrides } from '../overrides.js'
+import { assignSlot } from './slotChildren.js'
 
 /**
  * How a prop reaches the element, decided by the generator from the manifest:

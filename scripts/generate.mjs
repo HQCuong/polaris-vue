@@ -351,7 +351,7 @@ function renderPropMeta(p) {
 function renderMetadata() {
   const lines = []
   lines.push(banner())
-  lines.push("import type { ComponentMeta } from '../runtime/createWrapper'")
+  lines.push("import type { ComponentMeta } from '../runtime/createWrapper.js'")
   lines.push('')
   for (const c of components) {
     lines.push(`export const ${c.exportName}Meta: ComponentMeta = {`)
@@ -431,14 +431,14 @@ function renderTypes() {
 function renderComponents() {
   const lines = []
   lines.push(banner())
-  lines.push("import { createWrapper } from '../runtime/createWrapper'")
-  lines.push(`import { ${components.map((c) => `${c.exportName}Meta`).join(', ')} } from './metadata'`)
+  lines.push("import { createWrapper } from '../runtime/createWrapper.js'")
+  lines.push(`import { ${components.map((c) => `${c.exportName}Meta`).join(', ')} } from './metadata.js'`)
   const typeImports = components.flatMap((c) =>
     c.methods.length > 0
       ? [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
       : [`${c.typeName}Props`, `${c.typeName}Events`],
   )
-  lines.push(`import type { ${typeImports.join(', ')} } from './types'`)
+  lines.push(`import type { ${typeImports.join(', ')} } from './types.js'`)
   lines.push('')
   for (const c of components) {
     const typeArgs = [`${c.typeName}Props`, `${c.typeName}Events`]
@@ -474,13 +474,13 @@ function renderComponents() {
 function renderElements() {
   const lines = []
   lines.push(banner())
-  lines.push("import type { PolarisElementTag } from '../runtime/createWrapper'")
+  lines.push("import type { PolarisElementTag } from '../runtime/createWrapper.js'")
   const typeImports = components.flatMap((c) =>
     c.methods.length > 0
       ? [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
       : [`${c.typeName}Props`, `${c.typeName}Events`],
   )
-  lines.push(`import type { ${typeImports.join(', ')} } from './types'`)
+  lines.push(`import type { ${typeImports.join(', ')} } from './types.js'`)
   lines.push('')
   lines.push("declare module 'vue' {")
   lines.push('  interface GlobalComponents {')

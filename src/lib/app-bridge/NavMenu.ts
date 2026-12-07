@@ -1,6 +1,6 @@
 /// <reference types="@shopify/app-bridge-types" />
 import { defineComponent, h } from 'vue'
-import type { NavMenuProps, PassThroughComponent } from './types'
+import type { NavMenuProps, PassThroughComponent } from './types.js'
 
 /**
  * Renders the App Bridge `ui-nav-menu` element. `@shopify/app-bridge-react` 4.3.0

@@ -1,7 +1,7 @@
 /// <reference types="@shopify/app-bridge-types" />
 import { defineComponent, h, shallowRef, watch } from 'vue'
-import type { OverlayComponent, SaveBarProps } from './types'
-import { useOverlaySync } from './useOverlaySync'
+import type { OverlayComponent, SaveBarProps } from './types.js'
+import { useOverlaySync } from './useOverlaySync.js'
 
 /**
  * A boolean prop is on for `true` and for the empty string (a bare attribute). Copied
