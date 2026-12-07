@@ -11,6 +11,8 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-07
+
 ### Added
 
 - An element type for every Polaris tag (`TextFieldElement`, `CheckboxElement`,
@@ -59,11 +61,11 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ### Changed
 
-- HTML attributes and native listeners on the wrappers, the App Bridge components and the
-  typed raw tags are now type-checked against Vue's HTML attribute types, with or without
+- **Breaking (types):** HTML attributes and native listeners on the wrappers, the App Bridge
+  components and the typed raw tags are now type-checked against Vue's HTML attribute types, with or without
   `strictTemplates`: `<SButton :role="1">` or `@keydown="(e: MouseEvent) => …"`, accepted
   before, is now a type error.
-- `ModalElement` now lists the element's properties (`heading`, `size`, `padding`,
+- **Breaking (types):** `ModalElement` now lists the element's properties (`heading`, `size`, `padding`,
   `accessibilityLabel`) as well as its methods, so an object built by hand as a
   `ModalElement` (a test double with only the three methods) no longer type-checks.
 
@@ -385,7 +387,8 @@ Initial release: typed Vue 3 wrappers for the 59 Shopify Polaris web components 
   `showOverlay()` / `hideOverlay()` / `toggleOverlay()`).
 - ESM build with bundled type declarations; `vue` ^3.5 as a peer dependency.
 
-[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/HQCuong/polaris-vue/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/HQCuong/polaris-vue/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/HQCuong/polaris-vue/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/HQCuong/polaris-vue/compare/v0.7.0...v0.7.1
