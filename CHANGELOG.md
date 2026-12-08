@@ -11,6 +11,35 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Added
+
+- Named slots are typed from the manifest: a misspelled `<template #primry-action>` is a
+  type error under vue-tsc. The default slot is accepted on every wrapper. `SPage` also
+  takes the App Bridge title-bar slot `accessory`, which Shopify documents but the Polaris
+  manifest leaves out.
+- `v-model` takes a ref that starts as `null` (`ref<string | null>(null)`), which was a
+  type error. `null` resets the element like `undefined`.
+
+### Changed
+
+- **Breaking (types):** a named slot that the component's reference does not list is a
+  type error, with or without `strictTemplates`, and so is one passed to Vue Test Utils'
+  `mount(..., { slots })`. The wrappers still forward any slot at runtime: for a slot the
+  types lack, use a dynamic name (`<template #[name]>`) or put `slot="name"` on a child in
+  the default content, and please open an issue if Shopify documents it.
+- A bare `data` attribute is no longer accepted as a data attribute (`data-*` still is).
+- `null` on a property prop (`:value`, `:checked`, `:values`) now means "not set", as for
+  Vue's own DOM props: the element is reset to its default. A plain `:checked="null"`
+  used to set `false`.
+
+### Fixed
+
+- `v-model` on a text field waits for an IME composition to finish, like `v-model` on an
+  `<input>`: typing "việt" with a Vietnamese, Chinese or Japanese input method updates
+  the model once with the finished word, not with "v", "vi", "việ". A re-render during
+  the composition (a character counter, a validation message) leaves the text being
+  composed alone.
+
 ## [0.9.1] - 2026-12-07
 
 ### Fixed

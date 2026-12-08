@@ -156,7 +156,7 @@ Releases are cut from `main` by pushing a version tag. [`release.yml`](.github/w
 <details>
 <summary><strong>Release steps (maintainers)</strong></summary>
 
-1. In [`CHANGELOG.md`](./CHANGELOG.md), move the `## [Unreleased]` entries under a new `## [x.y.z] - YYYY-MM-DD` heading and update the compare links at the bottom. The polaris-types sync PRs record new/removed components there automatically; add prop, slot and icon changes by hand (removals are breaking).
+1. In [`CHANGELOG.md`](./CHANGELOG.md), move the `## [Unreleased]` entries under a new `## [x.y.z] - YYYY-MM-DD` heading and update the compare links at the bottom. The polaris-types sync PRs record API changes there automatically (components, props and their values, events, slots, element members; removals marked breaking): check their wording.
 2. `npm version x.y.z --no-git-tag-version`, commit both files, and push to `main`.
 3. `git tag vx.y.z && git push origin vx.y.z`. Tags with a pre-release suffix (e.g. `v0.3.0-rc.0`) publish under the `next` dist-tag.
 

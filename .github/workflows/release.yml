@@ -35,6 +35,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so the next step can tell whether the tagged commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Only a commit that reached main (through CI and review) is published: a tag pushed
+      # on a side branch or on a local commit that was never merged fails here.
+      - name: Verify the tagged commit is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::error::$GITHUB_REF_NAME points at $GITHUB_SHA, which is not on main. Merge it into main first, then tag the commit on main."
+            exit 1
+          fi
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

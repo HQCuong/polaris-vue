@@ -1,7 +1,11 @@
 import { mount } from '@vue/test-utils'
-import { Comment, Fragment, Text, createVNode, h, nextTick, reactive } from 'vue'
+import { Comment, Fragment, Text, createVNode, h, nextTick, reactive, type Component } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { SButton, SChoice, SModal, STextField } from '../generated/components'
+
+// The runtime forwards any slot name, also one the manifest does not list; several tests
+// use a made-up `x`, which the wrapper's types reject (they list the manifest's slots).
+const AnySlotModal = SModal as unknown as Component
 
 const slotted = (el: Element, name: string) => el.querySelectorAll(`[slot="${name}"]`)
 
@@ -22,7 +26,7 @@ describe('named slots', () => {
   })
 
   it('flattens nested multi-root fragments', () => {
-    const wrapper = mount(SModal, {
+    const wrapper = mount(AnySlotModal, {
       slots: {
         x: () => [
           createVNode(Fragment, null, [
@@ -36,7 +40,7 @@ describe('named slots', () => {
   })
 
   it('drops comment placeholders (v-if false)', () => {
-    const wrapper = mount(SModal, {
+    const wrapper = mount(AnySlotModal, {
       slots: { x: () => [createVNode(Comment, null, 'v-if'), h('s-button', 'A')] },
     })
     expect(wrapper.element.querySelectorAll('*')).toHaveLength(1)
@@ -44,7 +48,7 @@ describe('named slots', () => {
   })
 
   it('renders nothing for a slot that is only a v-if=false placeholder', () => {
-    const wrapper = mount(SModal, {
+    const wrapper = mount(AnySlotModal, {
       slots: { x: () => [createVNode(Fragment, null, [createVNode(Comment, null, 'v-if')])] },
     })
     expect(wrapper.element.querySelectorAll('*')).toHaveLength(0)
@@ -62,7 +66,7 @@ describe('named slots', () => {
   })
 
   it('handles mixed text and element content', () => {
-    const wrapper = mount(SModal, {
+    const wrapper = mount(AnySlotModal, {
       slots: { x: () => [createVNode(Text, null, 'hi'), h('s-button', 'A')] },
     })
     const found = slotted(wrapper.element, 'x')
@@ -72,7 +76,7 @@ describe('named slots', () => {
   })
 
   it('drops whitespace-only text', () => {
-    const wrapper = mount(SModal, {
+    const wrapper = mount(AnySlotModal, {
       slots: { x: () => [createVNode(Text, null, '  \n '), h('s-button', 'A')] },
     })
     expect(slotted(wrapper.element, 'x')).toHaveLength(1)

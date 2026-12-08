@@ -10,6 +10,8 @@ const count = ref(0)
 const checked = ref(false)
 const values = ref<string[]>([])
 const amount = ref<number | string>(0)
+const maybe = ref<string | null>(null)
+const picked = ref<string[] | null>(null)
 </script>
 
 <template>
@@ -22,6 +24,10 @@ const amount = ref<number | string>(0)
   <!-- .number: the ref holds a number, or the string when the field does not parse -->
   <SNumberField v-model.number="amount" label="Amount" />
   <STextField v-model.number.lazy="amount" label="Amount" />
+
+  <!-- A ref that starts empty as null: null resets the field like undefined -->
+  <STextField v-model="maybe" label="Maybe" />
+  <SChoiceList v-model="picked" label="Picked" />
 
   <!-- @vue-expect-error SButton has no v-model -->
   <SButton v-model="text">Button</SButton>

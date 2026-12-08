@@ -118,7 +118,9 @@ Both entries export a `ModalProps`; when you import both, use the app-bridge ent
   everywhere, `.trim` and `.number` on the string models, and the text being typed is not
   rewritten ("1." stays "1." while the model holds 1). Use `.number` on numeric fields
   (`SNumberField`, `SMoneyField`) and type its ref as `number | string`: an empty or
-  unparsable field gives back its string (`''`), as with Vue's own `.number`.
+  unparsable field gives back its string (`''`), as with Vue's own `.number`. A ref may
+  start as `null`; `null` or `undefined` resets the field. As on an `<input>`, the model
+  waits for an IME composition (Vietnamese, Chinese, Japanese input) to finish.
 
   ```vue
   <STextField v-model="name" label="Name" />
@@ -126,7 +128,9 @@ Both entries export a `ModalProps`; when you import both, use the app-bridge ent
   <STextField :value="name" @input="name = $event.currentTarget.value" label="Name" />
   ```
 
-- Named slots use Vue's slot syntax: `<template #primary-action>…</template>`.
+- Named slots use Vue's slot syntax: `<template #primary-action>…</template>`. Slot names
+  are type-checked against the component's reference, so a misspelled one is a vue-tsc
+  error.
 - Raw `<s-*>` tags work too (and are the way to use a Polaris component that has no
   wrapper yet), but have no `v-model`: bind `:value` and listen for `@input` / `@change`.
 

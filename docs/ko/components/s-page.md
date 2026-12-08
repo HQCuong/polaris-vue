@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | 설명 |
 | --- | --- |
 | `default` | 페이지 컴포넌트 안에 표시되는 주요 페이지 콘텐츠로, 페이지의 정보와 인터페이스 요소를 담는 기본 컨테이너 역할을 합니다. |
+| `accessory` | 페이지 제목 옆에 표시되는 상태 배지입니다. "Draft", "Published", "Archived"처럼 페이지 상태를 나타낼 때 사용합니다. 상태를 전달하려면 `tone`과 선택 사항인 `icon` 속성을 가진 `s-badge` 요소에 `slot="accessory"`를 지정하세요. |
 | `aside` | 페이지의 aside 영역에 표시할 콘텐츠입니다. 이 슬롯은 `inlineSize`가 "base"일 때만 렌더링됩니다. |
 | `breadcrumb-actions` | 페이지의 뒤로 가기 내비게이션 액션입니다. 링크 컴포넌트만 허용합니다. |
 | `primary-action` | 페이지의 주 액션입니다. `variant`가 `primary`인 단일 버튼 컴포넌트만 허용합니다. |

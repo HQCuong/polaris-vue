@@ -99,6 +99,25 @@ describe('clearing a bound value clears the element', () => {
     expect(el.stored).toEqual([])
   })
 
+  it('null clears like undefined, and a choice list gets an empty array', async () => {
+    const text = ref<string | null>('abc')
+    const field = mountWith(STextField, undefined, () => vModel(text)(text.value))
+    text.value = null
+    await nextTick()
+    expect(field.el.writes).toEqual(['abc', undefined])
+
+    const picked = ref<string[] | null>(['a'])
+    const list = mountWith(SChoiceList, undefined, () => vModel(picked)(picked.value))
+    picked.value = null
+    await nextTick()
+    expect(list.el.writes).toEqual([['a'], []])
+  })
+
+  it('a null bound from the start is not written', async () => {
+    const { el } = mountWith<string[] | null>(SChoiceList, null, (values) => ({ values }))
+    expect(el.writes).toEqual([])
+  })
+
   it('does not reset a property that was never set, nor reset twice', async () => {
     const { el, model, tick } = mountWith<string | undefined>(STextField, undefined, (value) => ({
       value,

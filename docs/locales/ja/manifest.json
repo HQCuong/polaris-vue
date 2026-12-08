@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "前のページのデータがあるかどうか。",
   "Whether there's an additional page of data.": "追加のページのデータがあるかどうか。",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "カラーピッカーでアルファ（透明度）チャンネルの選択を有効にし、ユーザーが半透明の色を選べるようにするかどうか。",
-  "Whether to use pagination controls.": "ページネーションコントロールを使用するかどうか。"
+  "Whether to use pagination controls.": "ページネーションコントロールを使用するかどうか。",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "ページ見出しの横に表示されるステータスバッジです。\"Draft\"、\"Published\"、\"Archived\" などページの状態を示すのに使います。ステータスを伝えるには、`tone` と任意の `icon` 属性を持つ `s-badge` 要素に `slot=\"accessory\"` を指定します。"
 }

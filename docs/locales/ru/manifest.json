@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "Есть ли предыдущая страница данных.",
   "Whether there's an additional page of data.": "Есть ли ещё одна страница данных.",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "Включить ли выбор альфа-канала (прозрачности) в палитре цветов, чтобы пользователи могли выбирать полупрозрачные цвета.",
-  "Whether to use pagination controls.": "Использовать ли элементы управления пагинацией."
+  "Whether to use pagination controls.": "Использовать ли элементы управления пагинацией.",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "Бейдж статуса рядом с заголовком страницы. Показывает состояние страницы, например «Draft», «Published» или «Archived». Укажите `slot=\"accessory\"` на элементе `s-badge` с атрибутами `tone` и необязательным `icon`, чтобы передать статус."
 }

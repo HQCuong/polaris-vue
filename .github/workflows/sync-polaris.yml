@@ -62,12 +62,18 @@ jobs:
         if: steps.versions.outputs.changed == 'true'
         run: npm install -D --ignore-scripts @shopify/polaris-types@latest
 
+      # A prop whose new manifest type is neither embeddable nor a string type is typed
+      # `unknown`; the warning goes into the PR body.
       - name: Regenerate wrappers
         if: steps.versions.outputs.changed == 'true'
-        run: npm run generate
+        run: |
+          set -o pipefail
+          npm run generate 2>&1 | tee "$RUNNER_TEMP/generate.log"
+          awk '/typed `unknown`/ { found = 1 } /^\[generate\] (wrote|left out)/ { found = 0 } found' "$RUNNER_TEMP/generate.log" > "$RUNNER_TEMP/generate-unknown.txt"
 
-      # Component-level changes are recorded automatically; prop/slot/icon-level changes
-      # still need a human pass over the diff before release (see the PR body).
+      # Components, props (with their union values and types), events and slots that
+      # changed are recorded automatically (scripts/api-diff.mjs compares the regenerated
+      # files with main); removals are marked Breaking. Review the wording before release.
       - name: Record the sync in CHANGELOG.md
         if: steps.versions.outputs.changed == 'true'
         env:
@@ -75,12 +81,7 @@ jobs:
           LATEST: ${{ steps.versions.outputs.latest }}
         run: |
           node scripts/changelog.mjs add Changed "Regenerated from \`@shopify/polaris-types\` ${LATEST} (was ${CURRENT})."
-          for name in $(git diff -U0 -- src/lib/generated/components.ts | sed -n 's/^+export const \(S[A-Za-z0-9]*\) = .*/\1/p'); do
-            node scripts/changelog.mjs add Added "\`${name}\` wrapper (new in \`@shopify/polaris-types\` ${LATEST})."
-          done
-          for name in $(git diff -U0 -- src/lib/generated/components.ts | sed -n 's/^-export const \(S[A-Za-z0-9]*\) = .*/\1/p'); do
-            node scripts/changelog.mjs add Removed "**Breaking:** \`${name}\` wrapper — the component was removed in \`@shopify/polaris-types\` ${LATEST}."
-          done
+          node scripts/api-diff.mjs --base HEAD --changelog --summary "$RUNNER_TEMP/api-diff.md"
 
       # Fails by design when Shopify ships a new component: scripts/generate-docs.mjs
       # requires every tag to be filed in its hand-maintained CATEGORIES map. Report it
@@ -165,8 +166,21 @@ jobs:
             fi
             echo "Automated sync of \`@shopify/polaris-types\` from \`${{ steps.versions.outputs.current }}\` to \`${{ steps.versions.outputs.latest }}\`."
             echo ""
-            echo "Generated with \`npm run generate\` and pushed here for review. New and removed components were added to the \`## [Unreleased]\` section of \`CHANGELOG.md\`; before the next release, review \`src/lib/generated/types.ts\` in this diff and note prop, slot and icon changes there too (especially removals, which are breaking)."
+            echo "Generated with \`npm run generate\` and pushed here for review. The API changes below were added to the \`## [Unreleased]\` section of \`CHANGELOG.md\`; review their wording before the next release (removals are breaking)."
             echo ""
+            echo "### API changes"
+            echo ""
+            cat "$RUNNER_TEMP/api-diff.md"
+            echo ""
+            if [ -s "$RUNNER_TEMP/generate-unknown.txt" ]; then
+              echo "> [!WARNING]"
+              echo "> Some props are now typed \`unknown\`: their manifest type is not a string type and has no embeddable form. Add a conversion in \`convertTypeText\` (scripts/generate.mjs)."
+              echo ""
+              echo '```'
+              cat "$RUNNER_TEMP/generate-unknown.txt"
+              echo '```'
+              echo ""
+            fi
             echo "### Check results"
             echo ""
             echo "| Check | Result |"

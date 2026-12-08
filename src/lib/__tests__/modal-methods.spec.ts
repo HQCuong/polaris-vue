@@ -1,4 +1,4 @@
-import { h } from 'vue'
+import { h, type Component } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { SButton, SModal } from '../generated/components'
@@ -40,7 +40,8 @@ describe('SModal method fields', () => {
     // (potentially wrong or incomplete) slot-name list.
     expect(SModalMeta.slots).not.toContain('somethingCustom')
 
-    const wrapper = mount(SModal, {
+    // A slot name the manifest does not list: rejected by the types, forwarded at runtime.
+    const wrapper = mount(SModal as unknown as Component, {
       slots: {
         somethingCustom: () => h(SButton, {}, () => 'Custom'),
       },

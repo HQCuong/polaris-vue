@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | 说明 |
 | --- | --- |
 | `default` | 页面组件中显示的主要页面内容。页面组件是页面信息和界面元素的主要容器。 |
+| `accessory` | 显示在页面标题旁的状态徽章。用于表示页面状态，例如 "Draft"、"Published" 或 "Archived"。在带有 `tone` 和可选 `icon` 属性的 `s-badge` 元素上设置 `slot="accessory"` 来表达状态。 |
 | `aside` | 在页面侧边区域中显示的内容。仅当 `inlineSize` 为 "base" 时才会渲染此 slot。 |
 | `breadcrumb-actions` | 页面的返回导航操作。只接受链接组件。 |
 | `primary-action` | 页面的主操作。只接受单个 `variant` 为 `primary` 的按钮组件。 |

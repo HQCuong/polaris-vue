@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | Mô tả |
 | --- | --- |
 | `default` | Nội dung chính của trang hiển thị bên trong component page, đóng vai trò vùng chứa chính cho thông tin và các phần tử giao diện của trang. |
+| `accessory` | Huy hiệu trạng thái hiển thị cạnh tiêu đề trang. Dùng để cho biết trạng thái của trang như "Draft", "Published" hoặc "Archived". Đặt `slot="accessory"` trên một phần tử `s-badge` có thuộc tính `tone` và `icon` (tuỳ chọn) để thể hiện trạng thái. |
 | `aside` | Nội dung hiển thị trong phần aside của trang. Slot này chỉ được render khi `inlineSize` là "base". |
 | `breadcrumb-actions` | Các hành động điều hướng quay lại của trang. Chỉ chấp nhận component link. |
 | `primary-action` | Hành động chính của trang. Chỉ chấp nhận một component button duy nhất có `variant` là `primary`. |

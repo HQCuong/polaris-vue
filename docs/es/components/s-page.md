@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | Descripción |
 | --- | --- |
 | `default` | El contenido principal de la página que se muestra dentro del componente page, que sirve como contenedor principal de la información y los elementos de interfaz de la página. |
+| `accessory` | Una insignia de estado que aparece junto al encabezado de la página. Úsala para indicar el estado de la página, como "Draft", "Published" o "Archived". Usa `slot="accessory"` en un elemento `s-badge` con los atributos `tone` e `icon` (opcional) para mostrar el estado. |
 | `aside` | El contenido que se muestra en la sección lateral (aside) de la página. Este slot solo se muestra cuando `inlineSize` es "base". |
 | `breadcrumb-actions` | Las acciones de navegación hacia atrás de la página. Solo acepta componentes link. |
 | `primary-action` | La acción principal de la página. Solo acepta un único componente button con un `variant` de `primary`. |

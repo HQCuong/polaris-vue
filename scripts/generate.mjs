@@ -16,6 +16,8 @@ import path from 'node:path'
 import { vModelOverrides } from '../src/lib/overrides.ts'
 import { domEventType } from './dom-event-types.mjs'
 import { renderTokensCss } from './tokens-lib.mjs'
+import { createPropertyTypeChecker } from './polaris-prop-types.mjs'
+import { EXTRA_SLOTS } from './extra-slots.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(scriptDir, '..')
@@ -115,7 +117,10 @@ function propKind(typeText, isModelProp) {
 // marked `forceAttribute` and the runtime writes it with Vue's `^` attribute key. Without
 // that Vue sees `value in el` and sets the `value` property, leaving `defaultValue` empty.
 function isDefaultOf(candidate, controlled) {
-  return candidate.name === `default${controlled.name.charAt(0).toUpperCase()}${controlled.name.slice(1)}`
+  return (
+    candidate.name ===
+    `default${controlled.name.charAt(0).toUpperCase()}${controlled.name.slice(1)}`
+  )
 }
 
 function markSharedAttributes(tagName, props) {
@@ -129,7 +134,10 @@ function markSharedAttributes(tagName, props) {
   for (const [attribute, group] of byAttribute) {
     if (group.length < 2) continue
     const names = group.map((p) => p.name).join(', ')
-    assert(group.length === 2, `"${tagName}" has ${group.length} props on attribute "${attribute}": ${names}`)
+    assert(
+      group.length === 2,
+      `"${tagName}" has ${group.length} props on attribute "${attribute}": ${names}`,
+    )
     const [a, b] = group
     const defaultProp = isDefaultOf(a, b) ? a : isDefaultOf(b, a) ? b : null
     assert(
@@ -160,8 +168,14 @@ function toComponentName(tagName) {
 const components = []
 
 for (const raw of rawComponents) {
-  assert(typeof raw.tagName === 'string' && raw.tagName.length > 0, 'component is missing a tagName')
-  assert(typeof raw.name === 'string' && raw.name.length > 0, `component "${raw.tagName}" is missing a name`)
+  assert(
+    typeof raw.tagName === 'string' && raw.tagName.length > 0,
+    'component is missing a tagName',
+  )
+  assert(
+    typeof raw.name === 'string' && raw.name.length > 0,
+    `component "${raw.tagName}" is missing a name`,
+  )
 
   const fields = (raw.members ?? []).filter((m) => m.kind === 'field')
   const attributes = raw.attributes ?? []
@@ -169,7 +183,10 @@ for (const raw of rawComponents) {
 
   const attributesByFieldName = new Map()
   for (const attr of attributes) {
-    assert(typeof attr.name === 'string', `component "${raw.tagName}" has an attribute with no name`)
+    assert(
+      typeof attr.name === 'string',
+      `component "${raw.tagName}" has an attribute with no name`,
+    )
     // The manifest links an attribute back to its property via `fieldName`; fall back
     // to matching lowercase(field name) === attribute name if that's ever missing.
     const fieldName = typeof attr.fieldName === 'string' ? attr.fieldName : attr.name
@@ -238,6 +255,7 @@ for (const raw of rawComponents) {
   events.sort((a, b) => a.name.localeCompare(b.name))
 
   const slots = (raw.slots ?? []).map((s) => (typeof s.name === 'string' ? s.name : ''))
+  for (const { name } of EXTRA_SLOTS[raw.tagName] ?? []) if (!slots.includes(name)) slots.push(name)
   slots.sort((a, b) => a.localeCompare(b))
 
   components.push({
@@ -388,6 +406,12 @@ function renderMetadata() {
 // types.ts
 // ---------------------------------------------------------------------------
 
+// A manifest type that is not embeddable becomes `string` only when the element's real
+// property takes a string (scripts/polaris-prop-types.mjs); otherwise `unknown`, reported.
+const checkPropertyType = createPropertyTypeChecker(repoRoot)
+/** Props typed `unknown` because their manifest type is not a string type. */
+const unknownProps = []
+
 function renderTypes() {
   const lines = []
   lines.push(banner())
@@ -395,10 +419,17 @@ function renderTypes() {
     lines.push(`export interface ${c.typeName}Props {`)
     for (const p of c.props) {
       const converted = convertTypeText(p.type)
+      const checked = converted.embeddable ? 'string' : checkPropertyType(c.tagName, p.name, p.type)
+      if (checked !== 'string') {
+        converted.ts = 'unknown'
+        unknownProps.push(`${c.tagName} ${p.name} (${checked.unknown}): ${p.type}`)
+      }
       if (converted.embeddable) {
         lines.push(`  ${p.name}?: ${converted.ts}`)
       } else {
-        lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
+        lines.push(
+          `  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`,
+        )
         lines.push(`  ${p.name}?: ${converted.ts}`)
       }
     }
@@ -415,7 +446,9 @@ function renderTypes() {
       for (const e of c.events) {
         const converted = convertEventTypeText(e.type)
         if (!converted.embeddable) {
-          lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
+          lines.push(
+            `  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`,
+          )
         }
         lines.push(`  ${e.name}: ${converted.ts}`)
       }
@@ -439,14 +472,18 @@ function renderTypes() {
     for (const m of c.readonlyMembers) {
       const converted = convertReadonlyMemberTypeText(m.type)
       if (!converted.embeddable) {
-        lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
+        lines.push(
+          `  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`,
+        )
       }
       lines.push(`  readonly ${m.name}: ${converted.ts}`)
     }
     for (const m of c.methods) {
       const converted = convertMethodTypeText(m.type)
       if (!converted.embeddable) {
-        lines.push(`  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`)
+        lines.push(
+          `  /** original manifest type: ${converted.original.replace(/\*\//g, '*\\/')} */`,
+        )
       }
       lines.push(`  ${m.name}${converted.ts}`)
     }
@@ -464,7 +501,9 @@ function renderComponents() {
   const lines = []
   lines.push(banner())
   lines.push("import { createWrapper } from '../runtime/createWrapper.js'")
-  lines.push(`import { ${components.map((c) => `${c.exportName}Meta`).join(', ')} } from './metadata.js'`)
+  lines.push(
+    `import { ${components.map((c) => `${c.exportName}Meta`).join(', ')} } from './metadata.js'`,
+  )
   const typeImports = components.flatMap((c) => [
     `${c.typeName}Props`,
     `${c.typeName}Events`,
@@ -475,7 +514,12 @@ function renderComponents() {
   for (const c of components) {
     const typeArgs = [`${c.typeName}Props`, `${c.typeName}Events`, `${c.typeName}Element`]
     // The v-model type: the type of the prop overrides.ts binds `modelValue` to.
-    if (c.vModel) typeArgs.push(`NonNullable<${c.typeName}Props[${jsonLiteral(c.vModel.prop)}]>`)
+    typeArgs.push(
+      c.vModel ? `NonNullable<${c.typeName}Props[${jsonLiteral(c.vModel.prop)}]>` : 'never',
+    )
+    // The named slots, so vue-tsc rejects a misspelled `<template #name>`.
+    const named = c.slots.filter((slot) => slot !== '')
+    typeArgs.push(named.length > 0 ? named.map((slot) => jsonLiteral(slot)).join(' | ') : 'never')
     // `#__PURE__` lets bundlers drop the wrappers an app does not import.
     lines.push(
       `export const ${c.exportName} = /*#__PURE__*/ createWrapper<${typeArgs.join(', ')}>(${c.exportName}Meta)`,
@@ -538,6 +582,11 @@ mkdirSync(outDir, { recursive: true })
 
 writeFileSync(path.join(outDir, 'metadata.ts'), renderMetadata())
 writeFileSync(path.join(outDir, 'types.ts'), renderTypes())
+if (unknownProps.length > 0) {
+  console.warn(
+    `[generate] ${unknownProps.length} prop(s) typed \`unknown\`: their manifest type has no embeddable form and is not a string type. Add a conversion in convertTypeText for:\n  ${unknownProps.join('\n  ')}`,
+  )
+}
 writeFileSync(path.join(outDir, 'components.ts'), renderComponents())
 writeFileSync(path.join(outDir, 'elements.ts'), renderElements())
 
@@ -547,8 +596,12 @@ writeFileSync(
   JSON.stringify({ hash: manifestHash, version: polarisTypesVersion }, null, 2) + '\n',
 )
 
-console.warn(`[generate] wrote ${components.length} components to ${path.relative(repoRoot, outDir)}`)
-console.warn(`[generate] left out of the props (readonly or children): ${droppedMembers.join(', ')}`)
+console.warn(
+  `[generate] wrote ${components.length} components to ${path.relative(repoRoot, outDir)}`,
+)
+console.warn(
+  `[generate] left out of the props (readonly or children): ${droppedMembers.join(', ')}`,
+)
 
 // tokens/tokens.css from the committed tokens/tokens.json (offline; the extraction from the
 // Polaris CDN is a separate step, `node scripts/extract-tokens.mjs`).

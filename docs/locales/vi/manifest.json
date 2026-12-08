@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "Có trang dữ liệu trước đó hay không.",
   "Whether there's an additional page of data.": "Có thêm trang dữ liệu tiếp theo hay không.",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "Có bật lựa chọn kênh alpha (độ trong suốt) trong color picker hay không, cho phép người dùng chọn màu bán trong suốt.",
-  "Whether to use pagination controls.": "Có dùng các control phân trang hay không."
+  "Whether to use pagination controls.": "Có dùng các control phân trang hay không.",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "Huy hiệu trạng thái hiển thị cạnh tiêu đề trang. Dùng để cho biết trạng thái của trang như \"Draft\", \"Published\" hoặc \"Archived\". Đặt `slot=\"accessory\"` trên một phần tử `s-badge` có thuộc tính `tone` và `icon` (tuỳ chọn) để thể hiện trạng thái."
 }

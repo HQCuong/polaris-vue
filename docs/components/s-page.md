@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | Description |
 | --- | --- |
 | `default` | The main page content displayed within the page component, which serves as the primary container for the page's information and interface elements. |
+| `accessory` | A status badge displayed next to the page heading. Use to indicate page state such as "Draft", "Published", or "Archived". Use `slot="accessory"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status. |
 | `aside` | The content to display in the aside section of the page. This slot is only rendered when `inlineSize` is "base". |
 | `breadcrumb-actions` | The navigation back actions for the page. Only accepts link components. |
 | `primary-action` | The primary action for the page. Only accepts a single button component with a `variant` of `primary`. |

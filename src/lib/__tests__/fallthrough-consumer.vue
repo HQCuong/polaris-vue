@@ -34,6 +34,11 @@ function onMouse(event: MouseEvent) {
   <SaveBar ref="saveBar" id="save-bar" :key="1" class="bar" />
   <s-button ref="rawButton" class="raw" :key="1" aria-label="Raw" @keydown="onKey">Raw</s-button>
   <ui-modal ref="rawModal" class="raw" id="raw-modal" />
+  <SBox data-test="box" data-v2="x" data-2x="z" data-_x="w" data-é="v" :data-count="1" dataCamel="y"
+    >Data attributes</SBox
+  >
+  <!-- @vue-expect-error a bare `data` is not a data attribute -->
+  <SBox data="x">Bare data</SBox>
   <!-- A tag with no manifest events still gets typed native listeners -->
   <SBox @click="(e) => e.clientX" @keydown="onKey">Box</SBox>
   <s-box @click="(e) => e.clientX" @keydown="onKey">Raw box</s-box>

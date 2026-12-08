@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "Ob es eine vorherige Datenseite gibt.",
   "Whether there's an additional page of data.": "Ob es eine weitere Datenseite gibt.",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "Ob im Farbwähler die Auswahl des Alphakanals (Transparenz) aktiviert ist, sodass Benutzer halbtransparente Farben wählen können.",
-  "Whether to use pagination controls.": "Ob Paginierungs-Steuerelemente verwendet werden."
+  "Whether to use pagination controls.": "Ob Paginierungs-Steuerelemente verwendet werden.",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "Ein Status-Badge neben der Seitenüberschrift. Zeigt den Zustand der Seite an, etwa „Draft“, „Published“ oder „Archived“. Setze `slot=\"accessory\"` auf ein `s-badge`-Element mit `tone` und optional `icon`, um den Status zu vermitteln."
 }

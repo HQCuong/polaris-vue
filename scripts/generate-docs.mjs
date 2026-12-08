@@ -14,6 +14,7 @@
 // src/lib/overrides.ts): when present, its content is inlined verbatim into that
 // component's "Example" section instead of a generated one.
 
+import { EXTRA_SLOTS } from './extra-slots.mjs'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -187,6 +188,10 @@ for (const raw of rawComponents) {
     description: manifestDescription(s.description),
     source: typeof s.description === 'string' ? s.description.trim() : '',
   }))
+  for (const extra of EXTRA_SLOTS[raw.tagName] ?? []) {
+    if (slots.some((slot) => slot.name === extra.name)) continue
+    slots.push({ ...extra, source: extra.description })
+  }
   slots.sort((a, b) => a.name.localeCompare(b.name))
 
   components.push({

@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "是否存在上一页数据。",
   "Whether there's an additional page of data.": "是否存在下一页数据。",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "是否在颜色选择器中启用 alpha（透明度）通道选择，允许用户选择半透明颜色。",
-  "Whether to use pagination controls.": "是否使用分页控件。"
+  "Whether to use pagination controls.": "是否使用分页控件。",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "显示在页面标题旁的状态徽章。用于表示页面状态，例如 \"Draft\"、\"Published\" 或 \"Archived\"。在带有 `tone` 和可选 `icon` 属性的 `s-badge` 元素上设置 `slot=\"accessory\"` 来表达状态。"
 }

@@ -4,6 +4,7 @@ import {
   type AllowedComponentProps,
   type ComponentCustomProps,
   type HTMLAttributes,
+  type Slot,
   type VNode,
   type VNodeProps,
 } from 'vue'
@@ -99,11 +100,14 @@ export type ModelModifiers<M> = [M] extends [string]
  * writes back as a string. The update stays typed `M`: vue-tsc does not tell the types
  * which modifiers are set, and the field's value is a string (`''` when it is empty, which
  * `.number` keeps as `''`), so a `.number` ref is typed `number | string`.
+ *
+ * `null` is taken too, for a ref that starts empty (`ref<string | null>(null)`): it resets
+ * the element like `undefined`.
  */
 export type ModelProps<M> = [M] extends [never]
   ? { modelValue?: never }
   : {
-      modelValue?: [M] extends [string] ? M | number : M
+      modelValue?: ([M] extends [string] ? M | number : M) | null
       'onUpdate:modelValue'?: (value: M) => void
       modelModifiers?: ModelModifiers<M>
     }
@@ -135,8 +139,13 @@ export type FallthroughProps<Own, El = unknown> = VNodeProps &
   Omit<NativeListeners<El>, keyof Own> & {
     slot?: string
     [data: `data-${string}`]: unknown
+    // vue-tsc checks `data-test` as `dataTest` too. `Capitalize<string>` also matches the
+    // empty string, so a bare `data` is ruled out on its own.
     [data: `data${Capitalize<string>}`]: unknown
+    data?: never
   }
+
+type WrapperSlots<S extends string> = { default?: Slot } & { [K in S]?: Slot }
 
 type WrapperOwnProps<P, E, El, M> = Partial<P> & EventListenerProps<E, El> & ModelProps<M>
 
@@ -148,16 +157,24 @@ type WrapperOwnProps<P, E, El, M> = Partial<P> & EventListenerProps<E, El> & Mod
  * concrete component defined below is itself a `DefineComponent` instantiated with
  * different type args.
  *
- * `M` is the v-model type; the default `never` means the wrapper has no v-model.
+ * `M` is the v-model type; the default `never` means the wrapper has no v-model. `S` is
+ * the union of its named slots (`never` for none; the default `string` allows any name).
  */
 export type WrapperComponent<
   P,
   E = UnknownRecord,
   El extends HTMLElement = HTMLElement,
   M = never,
+  S extends string = string,
 > = {
   new (): {
     $props: WrapperOwnProps<P, E, El, M> & FallthroughProps<WrapperOwnProps<P, E, El, M>, El>
+    /**
+     * The element's named slots from the manifest (`S`), so a misspelled
+     * `<template #primry-action>` is a type error. The default slot is always accepted:
+     * the manifest leaves it out of some elements whose content is still used.
+     */
+    $slots: WrapperSlots<S>
     /**
      * The wrapped custom element's root DOM node, typed as the element (`TextFieldElement`,
      * `ModalElement`, ...): its properties and imperative methods
@@ -237,6 +254,24 @@ function looseToNumber(value: string): number | string {
   return Number.isNaN(parsed) ? value : parsed
 }
 
+/** Elements whose IME composition has started and not ended. */
+const composingElements = new WeakSet<Element>()
+
+/**
+ * Whether an `input` event belongs to an unfinished composition. A real `InputEvent` says
+ * so itself (and a `false` there also ends a composition whose `compositionend` was
+ * missed); an element that re-dispatches `input` as a plain `Event` does not, so the
+ * composition events decide then.
+ */
+function isComposing(event: Event): boolean {
+  const el = event.currentTarget as Element | null
+  if (typeof InputEvent !== 'undefined' && event instanceof InputEvent) {
+    if (!event.isComposing && el) composingElements.delete(el)
+    return event.isComposing
+  }
+  return el !== null && composingElements.has(el)
+}
+
 /**
  * Whether writing the model value back would only rewrite what the field already holds,
  * following `vModelText.beforeUpdate` in Vue's runtime-dom: with `.number` the field's text
@@ -245,6 +280,8 @@ function looseToNumber(value: string): number | string {
  * and a `.lazy` model that has not changed are left as typed.
  */
 function keepsTypedValue(el: Element, current: unknown, model: ModelWrite, last: unknown): boolean {
+  // The model waits for a composition to end, so it is behind the field until then.
+  if (composingElements.has(el)) return true
   if (typeof current !== 'string') return false
   const fieldValue = model.number && !/^0\d/.test(current) ? looseToNumber(current) : current
   if (fieldValue === (model.value ?? '')) return true
@@ -357,6 +394,26 @@ function deliverProperties(
 }
 
 /**
+ * Runs `handler` for `eventName` on the element, before the listeners the caller bound to
+ * the same event (one or several, as Vue merges them into an array).
+ */
+function addListener(
+  attrs: UnknownRecord,
+  eventName: string,
+  handler: (event: Event) => void,
+): void {
+  const key = `on${eventName.charAt(0).toUpperCase()}${eventName.slice(1)}`
+  const existing = attrs[key]
+  const listeners = (Array.isArray(existing) ? existing : existing ? [existing] : []) as Array<
+    (event: Event) => void
+  >
+  attrs[key] = (event: Event) => {
+    handler(event)
+    for (const listener of listeners) listener(event)
+  }
+}
+
+/**
  * Creates a Vue component that wraps a single Polaris custom element.
  *
  * - All manifest-derived props are declared so they don't leak into `$attrs`.
@@ -381,7 +438,8 @@ export function createWrapper<
   E extends object = UnknownRecord,
   El extends HTMLElement = HTMLElement,
   M = never,
->(meta: ComponentMeta): WrapperComponent<P, E, El, M> {
+  S extends string = string,
+>(meta: ComponentMeta): WrapperComponent<P, E, El, M, S> {
   const vModel = vModelOverrides[meta.tagName]
 
   const propsDef: Record<string, { type: null; default: undefined }> = {}
@@ -412,16 +470,18 @@ export function createWrapper<
         let modelWrite: ModelWrite | undefined
 
         for (const prop of meta.props) {
-          let value = typedProps[prop.name]
-          // A v-model that is `undefined` while the plain prop is unset too still guards
-          // the text being typed: a model that maps an empty field to `undefined` must not
-          // have its reset wipe a space the user just typed.
+          // `null` means "not set", as for Vue's own DOM props: the element is reset
+          // instead of being handed a `null` (which `<s-choice-list>` rejects).
+          let value = typedProps[prop.name] ?? undefined
+          // A v-model that is unset while the plain prop is unset too still guards the
+          // text being typed: a model that maps an empty field to `undefined` must not have
+          // its reset wipe a space the user just typed.
           if (
             vModel &&
             prop.name === vModel.prop &&
-            (typedProps.modelValue !== undefined || value === undefined)
+            (typedProps.modelValue != null || value === undefined)
           ) {
-            value = typedProps.modelValue
+            value = typedProps.modelValue ?? undefined
             const modifiers = typedProps.modelModifiers as Record<string, unknown> | undefined
             modelWrite = {
               prop: prop.name,
@@ -469,17 +529,34 @@ export function createWrapper<
           const modifiers = typedProps.modelModifiers as Record<string, unknown> | undefined
           const modelEvent =
             modifiers?.lazy && meta.events.includes('change') ? 'change' : vModel.event
-          const eventKey = `on${modelEvent.charAt(0).toUpperCase()}${modelEvent.slice(1)}`
-          const existing = finalAttrs[eventKey]
-          const userListeners = (
-            Array.isArray(existing) ? existing : existing ? [existing] : []
-          ) as Array<(event: Event) => void>
-          finalAttrs[eventKey] = (event: Event) => {
+          const update = (event: Event) => {
             // `currentTarget` is the wrapped element; `target` may be a nested element
             // the event bubbled up from.
             const source = (event.currentTarget ?? event.target) as unknown as UnknownRecord
             emit('update:modelValue', source[vModel.prop])
-            for (const listener of userListeners) listener(event)
+          }
+          addListener(finalAttrs, modelEvent, (event) => {
+            if (modelEvent === 'input' && isComposing(event)) return
+            update(event)
+          })
+          if (vModel.event === 'input') {
+            // Like Vue's `vModelText`: while an IME composes a character (Vietnamese,
+            // Chinese, Japanese, ...), the model waits for the finished text instead of
+            // taking each step ("v", "vi", "việ"), and a re-render leaves the text being
+            // composed alone (see `assignProperties`). The last `input` of a composition
+            // fires while it is still composing, so the end of it updates the model.
+            // Tracked with `.lazy` too, so switching it mid-composition leaves no element
+            // marked as composing. Only the field's own composition counts: one in a
+            // light-DOM child (`target` is that child) is not the field's text.
+            addListener(finalAttrs, 'compositionstart', (event) => {
+              if (event.target === event.currentTarget)
+                composingElements.add(event.currentTarget as Element)
+            })
+            addListener(finalAttrs, 'compositionend', (event) => {
+              if (event.target !== event.currentTarget) return
+              composingElements.delete(event.currentTarget as Element)
+              if (modelEvent === 'input') update(event)
+            })
           }
         }
 
@@ -509,5 +586,5 @@ export function createWrapper<
     },
   })
 
-  return component as unknown as WrapperComponent<P, E, El, M>
+  return component as unknown as WrapperComponent<P, E, El, M, S>
 }

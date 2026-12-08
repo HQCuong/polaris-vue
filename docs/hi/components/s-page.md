@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | विवरण |
 | --- | --- |
 | `default` | page component के अंदर दिखाई जाने वाली मुख्य page सामग्री, जो page की जानकारी और interface elements के लिए प्राथमिक container का काम करती है। |
+| `accessory` | पेज हेडिंग के पास दिखने वाला स्टेटस बैज। पेज की स्थिति बताने के लिए उपयोग करें, जैसे "Draft", "Published" या "Archived"। स्टेटस दिखाने के लिए `tone` और वैकल्पिक `icon` attributes वाले `s-badge` element पर `slot="accessory"` लगाएँ। |
 | `aside` | page के aside section में दिखाई जाने वाली सामग्री। यह slot केवल तभी render होता है जब `inlineSize` "base" हो। |
 | `breadcrumb-actions` | page के लिए पीछे जाने वाले navigation actions। केवल link components स्वीकार करता है। |
 | `primary-action` | page का प्राथमिक action। केवल एक button component स्वीकार करता है जिसका `variant` `primary` हो। |

@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "क्या data का कोई पिछला page मौजूद है।",
   "Whether there's an additional page of data.": "क्या data का कोई अतिरिक्त page मौजूद है।",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "क्या color picker में alpha (transparency) channel चयन सक्षम करना है, जिससे उपयोगकर्ता अर्ध-पारदर्शी colors चुन सकें।",
-  "Whether to use pagination controls.": "क्या pagination controls का उपयोग करना है।"
+  "Whether to use pagination controls.": "क्या pagination controls का उपयोग करना है।",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "पेज हेडिंग के पास दिखने वाला स्टेटस बैज। पेज की स्थिति बताने के लिए उपयोग करें, जैसे \"Draft\", \"Published\" या \"Archived\"। स्टेटस दिखाने के लिए `tone` और वैकल्पिक `icon` attributes वाले `s-badge` element पर `slot=\"accessory\"` लगाएँ।"
 }

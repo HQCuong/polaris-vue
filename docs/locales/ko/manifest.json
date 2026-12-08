@@ -286,5 +286,6 @@
   "Whether there's a previous page of data.": "데이터의 이전 페이지가 있는지 여부입니다.",
   "Whether there's an additional page of data.": "데이터의 추가 페이지가 있는지 여부입니다.",
   "Whether to enable alpha (transparency) channel selection in the color picker, allowing users to choose semi-transparent colors.": "색상 선택기에서 알파(투명도) 채널 선택을 활성화하여 사용자가 반투명 색상을 선택할 수 있게 할지 여부입니다.",
-  "Whether to use pagination controls.": "페이지네이션 컨트롤을 사용할지 여부입니다."
+  "Whether to use pagination controls.": "페이지네이션 컨트롤을 사용할지 여부입니다.",
+  "A status badge displayed next to the page heading. Use to indicate page state such as \"Draft\", \"Published\", or \"Archived\". Use `slot=\"accessory\"` on an `s-badge` element with `tone` and optional `icon` attributes to convey status.": "페이지 제목 옆에 표시되는 상태 배지입니다. \"Draft\", \"Published\", \"Archived\"처럼 페이지 상태를 나타낼 때 사용합니다. 상태를 전달하려면 `tone`과 선택 사항인 `icon` 속성을 가진 `s-badge` 요소에 `slot=\"accessory\"`를 지정하세요."
 }

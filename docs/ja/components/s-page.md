@@ -83,6 +83,7 @@ import { SPage, SSection, SParagraph, SButton } from 'polaris-vue-elements'
 | Slot | 説明 |
 | --- | --- |
 | `default` | ページコンポーネント内に表示されるメインのページコンテンツです。ページの情報やインターフェース要素のための主要なコンテナとして機能します。 |
+| `accessory` | ページ見出しの横に表示されるステータスバッジです。"Draft"、"Published"、"Archived" などページの状態を示すのに使います。ステータスを伝えるには、`tone` と任意の `icon` 属性を持つ `s-badge` 要素に `slot="accessory"` を指定します。 |
 | `aside` | ページの aside セクションに表示するコンテンツです。このスロットは `inlineSize` が "base" の場合にのみレンダリングされます。 |
 | `breadcrumb-actions` | ページの「戻る」ナビゲーションアクションです。リンクコンポーネントのみを受け付けます。 |
 | `primary-action` | ページのプライマリアクションです。`variant` が `primary` の単一のボタンコンポーネントのみを受け付けます。 |

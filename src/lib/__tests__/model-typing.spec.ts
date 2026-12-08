@@ -1,6 +1,6 @@
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref, watch } from 'vue'
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SEmailField, SNumberField, SSearchField, SUrlField } from '../generated/components'
 
 // While the user types, a v-model with `.number`, `.trim` or `.lazy` makes the parent hold
@@ -168,5 +168,109 @@ describe('v-model does not rewrite what the user is typing', () => {
     lazy.model.value = 'https://example.com'
     await nextTick()
     expect(lazy.el.text).toBe('https://example.com')
+  })
+})
+
+describe('v-model waits for an IME composition to finish', () => {
+  async function compose(el: TypedElement, steps: string[], final: string, safariOrder = false) {
+    el.dispatchEvent(new CompositionEvent('compositionstart'))
+    for (const text of steps) {
+      el.text = text
+      el.dispatchEvent(new InputEvent('input', { isComposing: true }))
+      // oxlint-disable-next-line no-await-in-loop
+      await nextTick()
+    }
+    el.text = final
+    if (safariOrder) {
+      // Safari ends the composition first, then fires a plain `input`.
+      el.dispatchEvent(new CompositionEvent('compositionend'))
+      el.dispatchEvent(new InputEvent('input'))
+    } else {
+      el.dispatchEvent(new InputEvent('input', { isComposing: true }))
+      el.dispatchEvent(new CompositionEvent('compositionend'))
+    }
+    await nextTick()
+  }
+
+  it('takes only the finished text ("việt", not "v", "vi", "việ")', async () => {
+    const { el, model } = mountModel(SSearchField, {})
+    const seen: unknown[] = []
+    watch(model, (v) => seen.push(v), { flush: 'sync' })
+    await compose(el, ['v', 'vi', 'việ'], 'việt')
+    expect(seen).toEqual(['việt'])
+    expect(el.text).toBe('việt')
+  })
+
+  it('also when the element fires a plain input event during the composition', async () => {
+    // An element that re-dispatches `input` as a plain `Event` has no `isComposing`.
+    const { el, model } = mountModel(SSearchField, {})
+    el.dispatchEvent(new CompositionEvent('compositionstart'))
+    el.text = 'vi'
+    el.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(model.value).toBe('')
+    el.text = 'việt'
+    el.dispatchEvent(new CompositionEvent('compositionend'))
+    await nextTick()
+    expect(model.value).toBe('việt')
+  })
+
+  it('a re-render during the composition leaves the composed text alone', async () => {
+    const { el, model, error } = mountModel(SSearchField, {})
+    el.dispatchEvent(new CompositionEvent('compositionstart'))
+    el.text = 'xin ch'
+    el.dispatchEvent(new InputEvent('input', { isComposing: true }))
+    // A validation message changes while the word is still being composed.
+    error.value = 'Too short'
+    await nextTick()
+    expect(el.writes).toEqual([])
+    expect(el.text).toBe('xin ch')
+    el.text = 'xin chào'
+    el.dispatchEvent(new CompositionEvent('compositionend'))
+    await nextTick()
+    expect(model.value).toBe('xin chào')
+  })
+
+  it('a missed compositionend does not freeze the model', async () => {
+    const { el, model } = mountModel(SSearchField, {})
+    el.dispatchEvent(new CompositionEvent('compositionstart'))
+    el.text = 'abc'
+    el.dispatchEvent(new InputEvent('input', { isComposing: false }))
+    await nextTick()
+    expect(model.value).toBe('abc')
+  })
+
+  it('a composition inside a light-DOM child is not the field’s', async () => {
+    const { el, model } = mountModel(SSearchField, {})
+    const child = document.createElement('span')
+    el.append(child)
+    child.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    el.text = 'abc'
+    el.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(model.value).toBe('abc')
+  })
+
+  it('also when the composition ends before the last input (Safari)', async () => {
+    const { el, model } = mountModel(SSearchField, {})
+    await compose(el, ['v', 'việ'], 'việt', true)
+    expect(model.value).toBe('việt')
+  })
+
+  it('still calls the caller’s own @input listener during the composition', async () => {
+    const onInput = vi.fn<(event: Event) => void>()
+    const model = ref('')
+    const Parent = defineComponent({
+      setup: () => () =>
+        h(SSearchField as never, {
+          modelValue: model.value,
+          'onUpdate:modelValue': (v: string) => (model.value = v),
+          onInput,
+        }),
+    })
+    const el = mount(Parent, { attachTo: document.body }).element as TypedElement
+    await compose(el, ['v', 'vi'], 'việt')
+    expect(onInput).toHaveBeenCalledTimes(3)
+    expect(model.value).toBe('việt')
   })
 })

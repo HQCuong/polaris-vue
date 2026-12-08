@@ -14,6 +14,7 @@ import type {
 } from '../app-bridge'
 import type { AppBridgeElementTagName } from '../app-bridge/elements'
 import type { PageProps } from '../generated/types'
+import { SPageMeta } from '../generated/metadata'
 
 // Detects API drift in `@shopify/app-bridge-types`, which the hand-written wrappers in
 // src/lib/app-bridge mirror. The sync workflow bumps the package and runs this spec.
@@ -109,6 +110,15 @@ describe('@shopify/app-bridge-types drift', () => {
       'The s-page title-bar slots changed: check SPage and the App Bridge docs page',
     ).toEqual(['accessory', 'breadcrumbActions', 'primaryAction', 'secondaryActions'])
     expect(memberNames(interfaceBlock('SPageElement'))).toEqual(['children', 'heading'])
+  })
+
+  it('types every s-page title-bar slot on SPage', () => {
+    const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+    for (const slot of memberNames(interfaceBlock('SPageChildren')).map(kebab)) {
+      expect(SPageMeta.slots, `EXTRA_SLOTS in scripts/extra-slots.mjs lacks "${slot}"`).toContain(
+        slot,
+      )
+    }
   })
 
   it('matches the reviewed interface snapshot', () => {

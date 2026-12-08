@@ -640,7 +640,7 @@ export const SPageMeta: ComponentMeta = {
     { name: "inlineSize", attribute: "inlinesize", kind: "attribute" },
   ],
   events: [],
-  slots: ["","aside","breadcrumb-actions","primary-action","secondary-actions","supplemental-start"],
+  slots: ["","accessory","aside","breadcrumb-actions","primary-action","secondary-actions","supplemental-start"],
 }
 
 export const SParagraphMeta: ComponentMeta = {
