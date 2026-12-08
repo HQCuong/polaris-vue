@@ -110,7 +110,9 @@ vue({
 ```
 
 यह `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` और
-`s-app-nav` को type करता है, साथ ही `<button>` और `<a>` के `variant`, `tone` और `loading` attributes को।
+`s-app-nav` को type करता है। `<button>` और `<a>` के `variant`, `tone` और `loading` attributes
+`polaris-vue-elements/app-bridge` के साथ ही आते हैं, इसलिए `SaveBar` और `TitleBar` के children
+इन types के बिना भी type-check होते हैं।
 `s-page` को `polaris-vue-elements/elements` type करता है।
 
 ## Types {#types}

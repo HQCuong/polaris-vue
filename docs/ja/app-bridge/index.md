@@ -107,8 +107,9 @@ vue({
 }
 ```
 
-これは `ui-modal`、`ui-save-bar`、`ui-title-bar`、`ui-nav-menu`、`s-app-window`、`s-app-nav`、
-および `<button>` と `<a>` の `variant`、`tone`、`loading` 属性に型を付けます。
+これは `ui-modal`、`ui-save-bar`、`ui-title-bar`、`ui-nav-menu`、`s-app-window`、`s-app-nav` に型を付けます。
+`<button>` と `<a>` の `variant`、`tone`、`loading` 属性は `polaris-vue-elements/app-bridge` 自体に含まれるため、
+`SaveBar` と `TitleBar` の子要素はこの型がなくても型チェックを通ります。
 `s-page` には `polaris-vue-elements/elements` が型を付けます。
 
 ## 型 {#types}

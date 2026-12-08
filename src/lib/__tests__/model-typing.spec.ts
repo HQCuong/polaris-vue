@@ -257,6 +257,76 @@ describe('v-model waits for an IME composition to finish', () => {
     expect(model.value).toBe('việt')
   })
 
+  function mountCounting() {
+    const updates: unknown[] = []
+    const Parent = defineComponent({
+      setup: () => () =>
+        h(SSearchField as never, {
+          modelValue: '',
+          'onUpdate:modelValue': (v: string) => updates.push(v),
+        }),
+    })
+    const el = mount(Parent, { attachTo: document.body }).element as TypedElement
+    return { el, updates }
+  }
+
+  it('updates the model once when Safari fires an input after compositionend', async () => {
+    const { el, updates } = mountCounting()
+    await compose(el, ['v', 'việ'], 'việt', true)
+    expect(updates).toEqual(['việt'])
+  })
+
+  it('the next keystroke after a composition still updates the model', async () => {
+    const { el, updates } = mountCounting()
+    await compose(el, ['v'], 'việt')
+    el.text = 'việt '
+    el.dispatchEvent(new InputEvent('input'))
+    expect(updates).toEqual(['việt', 'việt '])
+  })
+
+  it('a trailing input with different text still updates the model', async () => {
+    const { el, updates } = mountCounting()
+    await compose(el, ['v'], 'việt', true)
+    el.text = 'việt!'
+    el.dispatchEvent(new InputEvent('input'))
+    expect(updates).toEqual(['việt', 'việt!'])
+  })
+
+  it('a trailing plain Event with the same text is skipped too', async () => {
+    const { el, updates } = mountCounting()
+    el.dispatchEvent(new CompositionEvent('compositionstart'))
+    el.text = 'việt'
+    el.dispatchEvent(new CompositionEvent('compositionend'))
+    el.dispatchEvent(new Event('input'))
+    expect(updates).toEqual(['việt'])
+  })
+
+  it('with .lazy, a composition remembers nothing and updates nothing', async () => {
+    const updates: unknown[] = []
+    const Parent = defineComponent({
+      setup: () => () =>
+        h(SSearchField as never, {
+          modelValue: '',
+          modelModifiers: { lazy: true },
+          'onUpdate:modelValue': (v: string) => updates.push(v),
+        }),
+    })
+    const el = mount(Parent, { attachTo: document.body }).element as TypedElement
+    await compose(el, ['v'], 'việt', true)
+    expect(updates).toEqual([])
+    el.dispatchEvent(new Event('change'))
+    expect(updates).toEqual(['việt'])
+  })
+
+  it('forgets the composed value after the composition’s task', async () => {
+    const { el, updates } = mountCounting()
+    await compose(el, ['v'], 'việt')
+    await new Promise((resolve) => setTimeout(resolve))
+    // Same text again later (an element re-dispatching input): not the Safari duplicate.
+    el.dispatchEvent(new InputEvent('input'))
+    expect(updates).toEqual(['việt', 'việt'])
+  })
+
   it('still calls the caller’s own @input listener during the composition', async () => {
     const onInput = vi.fn<(event: Event) => void>()
     const model = ref('')

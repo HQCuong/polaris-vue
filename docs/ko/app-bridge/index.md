@@ -110,7 +110,9 @@ vue({
 ```
 
 이 타입은 `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window`,
-`s-app-nav`와 `<button>`, `<a>`의 `variant`, `tone`, `loading` 속성에 타입을 지정합니다.
+`s-app-nav`에 타입을 지정합니다. `<button>`, `<a>`의 `variant`, `tone`, `loading` 속성은
+`polaris-vue-elements/app-bridge`에 포함되어 있으므로 `SaveBar`와 `TitleBar`의 자식은 이 타입
+없이도 타입 검사를 통과합니다.
 `s-page`는 `polaris-vue-elements/elements`가 타입을 지정합니다.
 
 ## 타입 {#types}

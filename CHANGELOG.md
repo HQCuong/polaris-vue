@@ -11,6 +11,17 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+### Fixed
+
+- `<button variant="primary">` (and `tone`, `loading`, and `variant` on `<a>`) inside
+  `SaveBar` and `TitleBar` type-checks under `strictTemplates` with only
+  `polaris-vue-elements/app-bridge` imported. Before, it needed the opt-in
+  `polaris-vue-elements/app-bridge/elements` types, so the documented usage was a type
+  error. As with `@shopify/app-bridge-types` for React, this applies to every `<button>`
+  and `<a>` in an app that imports `polaris-vue-elements/app-bridge`.
+- After an IME composition, Safari and Firefox fire one more `input` with the same text;
+  `v-model` no longer updates the model a second time for it.
+
 ## [0.10.0] - 2026-12-08
 
 ### Added

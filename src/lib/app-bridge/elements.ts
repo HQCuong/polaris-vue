@@ -50,18 +50,4 @@ declare module 'vue' {
       SAppNavElement
     >
   }
-
-  // Mirrors the `React.ButtonHTMLAttributes` / `AnchorHTMLAttributes` augmentation in
-  // `@shopify/app-bridge-types`: buttons and links inside `ui-title-bar` and
-  // `ui-save-bar` take `variant`, `tone` and `loading`.
-  interface ButtonHTMLAttributes {
-    variant?: HTMLButtonElement['variant']
-    tone?: HTMLButtonElement['tone']
-    loading?: HTMLButtonElement['loading']
-  }
-  interface AnchorHTMLAttributes {
-    variant?: HTMLAnchorElement['variant']
-    tone?: HTMLAnchorElement['tone']
-    loading?: HTMLAnchorElement['loading']
-  }
 }

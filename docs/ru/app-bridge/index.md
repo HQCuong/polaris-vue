@@ -105,7 +105,9 @@ vue({
 ```
 
 Он типизирует `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` и
-`s-app-nav`, а также атрибуты `variant`, `tone` и `loading` у `<button>` и `<a>`.
+`s-app-nav`. Атрибуты `variant`, `tone` и `loading` у `<button>` и `<a>` поставляются вместе с
+самим `polaris-vue-elements/app-bridge`, поэтому дочерние элементы `SaveBar` и `TitleBar`
+проходят проверку типов и без этих типов.
 `s-page` типизируется пакетом `polaris-vue-elements/elements`.
 
 ## Типы {#types}

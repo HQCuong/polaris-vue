@@ -134,6 +134,48 @@ const modal = useTemplateRef<InstanceType<typeof SModal>>('modal')
   <STextField label="L" :maxLength="'3'" />
 </template>
 `,
+
+  // Checked on its own (see `soloChecks` below): an app that uses the App Bridge
+  // components without the opt-in raw-tag types, whose augmentations would otherwise
+  // leak in from entries.ts.
+  'AppBridge.vue': `
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Modal, SaveBar, TitleBar } from 'polaris-vue-elements/app-bridge'
+
+const open = ref(false)
+function save(): void {}
+</script>
+
+<template>
+  <SaveBar id="bar" v-model:open="open">
+    <button variant="primary" :loading="false" @click="save">Save</button>
+    <button>Discard</button>
+  </SaveBar>
+  <Modal id="m" v-model:open="open">
+    <TitleBar title="Title">
+      <a variant="breadcrumb" href="/">Back</a>
+      <button variant="primary" tone="critical">Delete</button>
+    </TitleBar>
+  </Modal>
+  <!-- @vue-expect-error variant takes App Bridge's values only -->
+  <button variant="bogus">Bad</button>
+</template>
+`,
+
+  // The main entry alone does not bring App Bridge's button attributes (or anything else
+  // from App Bridge): checked on its own, like AppBridge.vue.
+  'MainOnly.vue': `
+<script setup lang="ts">
+import { SButton } from 'polaris-vue-elements'
+</script>
+
+<template>
+  <SButton variant="primary">Polaris</SButton>
+  <!-- @vue-expect-error only polaris-vue-elements/app-bridge adds variant to <button> -->
+  <button variant="primary">Native</button>
+</template>
+`,
 }
 for (const [name, content] of Object.entries(files)) writeFileSync(path.join(dir, name), content)
 
@@ -144,8 +186,21 @@ const modes = [
 ]
 const vueTsc = path.join(root, 'node_modules', '.bin', 'vue-tsc')
 const failed = []
-for (const mode of modes) {
-  const config = `tsconfig.${mode.moduleResolution}.json`
+const soloChecks = [
+  { name: 'app-bridge-only', include: ['AppBridge.vue'], mode: modes[0] },
+  { name: 'app-bridge-only-bundler', include: ['AppBridge.vue'], mode: modes[2] },
+  { name: 'main-only', include: ['MainOnly.vue'], mode: modes[0] },
+]
+const runs = [
+  ...modes.map((mode) => ({
+    name: mode.moduleResolution,
+    include: ['entries.ts', 'App.vue'],
+    mode,
+  })),
+  ...soloChecks,
+]
+for (const { name: runName, include, mode } of runs) {
+  const config = `tsconfig.${runName}.json`
   writeFileSync(
     path.join(dir, config),
     JSON.stringify({
@@ -159,15 +214,15 @@ for (const mode of modes) {
         lib: ['es2022', 'dom', 'dom.iterable'],
       },
       vueCompilerOptions: { strictTemplates: true },
-      include: ['entries.ts', 'App.vue'],
+      include,
     }),
   )
   try {
     execFileSync(vueTsc, ['-p', config], { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
-    process.stdout.write(`[check-packed-types] ${mode.moduleResolution}: ok\n`)
+    process.stdout.write(`[check-packed-types] ${runName}: ok\n`)
   } catch (error) {
-    failed.push(mode.moduleResolution)
-    console.error(`[check-packed-types] ${mode.moduleResolution}: FAILED`)
+    failed.push(runName)
+    console.error(`[check-packed-types] ${runName}: FAILED`)
     console.error(String(error.stdout || '') + String(error.stderr || '') || error.message)
   }
 }

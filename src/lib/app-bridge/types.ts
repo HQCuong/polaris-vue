@@ -88,3 +88,21 @@ export type AppBridgeElementTag<P, E = Record<string, never>, El = HTMLElement> 
     $el: El
   }
 }
+
+declare module 'vue' {
+  // Mirrors the `React.ButtonHTMLAttributes` / `AnchorHTMLAttributes` augmentation in
+  // `@shopify/app-bridge-types`: buttons and links inside `ui-title-bar` and
+  // `ui-save-bar` (the children of `TitleBar` and `SaveBar`) take `variant`, `tone` and
+  // `loading`. Part of this entry, not only of `app-bridge/elements`, so that templates
+  // using the components type-check under `strictTemplates` without the raw-tag types.
+  interface ButtonHTMLAttributes {
+    variant?: HTMLButtonElement['variant']
+    tone?: HTMLButtonElement['tone']
+    loading?: HTMLButtonElement['loading']
+  }
+  interface AnchorHTMLAttributes {
+    variant?: HTMLAnchorElement['variant']
+    tone?: HTMLAnchorElement['tone']
+    loading?: HTMLAnchorElement['loading']
+  }
+}

@@ -258,6 +258,13 @@ function looseToNumber(value: string): number | string {
 const composingElements = new WeakSet<Element>()
 
 /**
+ * The value each element's composition ended with, until the next task: Safari and Firefox
+ * fire one more (non-composing) `input` right after `compositionend`, with the same text,
+ * which must not update the model a second time.
+ */
+const composedValues = new WeakMap<Element, unknown>()
+
+/**
  * Whether an `input` event belongs to an unfinished composition. A real `InputEvent` says
  * so itself (and a `false` there also ends a composition whose `compositionend` was
  * missed); an element that re-dispatches `input` as a plain `Event` does not, so the
@@ -529,14 +536,21 @@ export function createWrapper<
           const modifiers = typedProps.modelModifiers as Record<string, unknown> | undefined
           const modelEvent =
             modifiers?.lazy && meta.events.includes('change') ? 'change' : vModel.event
-          const update = (event: Event) => {
-            // `currentTarget` is the wrapped element; `target` may be a nested element
-            // the event bubbled up from.
-            const source = (event.currentTarget ?? event.target) as unknown as UnknownRecord
-            emit('update:modelValue', source[vModel.prop])
-          }
+          // `currentTarget` is the wrapped element; `target` may be a nested element the
+          // event bubbled up from.
+          const sourceOf = (event: Event) =>
+            (event.currentTarget ?? event.target) as unknown as UnknownRecord
+          const update = (event: Event) => emit('update:modelValue', sourceOf(event)[vModel.prop])
           addListener(finalAttrs, modelEvent, (event) => {
-            if (modelEvent === 'input' && isComposing(event)) return
+            if (modelEvent === 'input') {
+              if (isComposing(event)) return
+              const el = event.currentTarget as Element | null
+              if (el && composedValues.has(el)) {
+                const composed = composedValues.get(el)
+                composedValues.delete(el)
+                if (Object.is(sourceOf(event)[vModel.prop], composed)) return
+              }
+            }
             update(event)
           })
           if (vModel.event === 'input') {
@@ -554,8 +568,16 @@ export function createWrapper<
             })
             addListener(finalAttrs, 'compositionend', (event) => {
               if (event.target !== event.currentTarget) return
-              composingElements.delete(event.currentTarget as Element)
-              if (modelEvent === 'input') update(event)
+              const el = event.currentTarget as Element
+              composingElements.delete(el)
+              if (modelEvent !== 'input') return
+              update(event)
+              const composed = sourceOf(event)[vModel.prop]
+              composedValues.set(el, composed)
+              // Only this composition's entry: a newer one may have replaced it meanwhile.
+              setTimeout(() => {
+                if (Object.is(composedValues.get(el), composed)) composedValues.delete(el)
+              })
             })
           }
         }

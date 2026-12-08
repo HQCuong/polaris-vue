@@ -110,7 +110,8 @@ vue({
 ```
 
 它为 `ui-modal`、`ui-save-bar`、`ui-title-bar`、`ui-nav-menu`、`s-app-window` 和
-`s-app-nav` 提供类型，同时也为 `<button>` 和 `<a>` 的 `variant`、`tone` 和 `loading` attribute 提供类型。
+`s-app-nav` 提供类型。`<button>` 和 `<a>` 的 `variant`、`tone` 和 `loading` attribute 由
+`polaris-vue-elements/app-bridge` 本身提供，因此 `SaveBar` 和 `TitleBar` 的子元素无需这些类型也能通过类型检查。
 `s-page` 的类型由 `polaris-vue-elements/elements` 提供。
 
 ## 类型 {#types}

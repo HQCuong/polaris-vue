@@ -109,7 +109,9 @@ Typen von `polaris-vue-elements/elements`, falls Sie sie verwenden:
 ```
 
 Sie typisiert `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` und
-`s-app-nav` sowie die Attribute `variant`, `tone` und `loading` von `<button>` und `<a>`.
+`s-app-nav`. Die Attribute `variant`, `tone` und `loading` von `<button>` und `<a>` bringt
+`polaris-vue-elements/app-bridge` selbst mit, sodass die Kinder von `SaveBar` und `TitleBar`
+auch ohne diese Typen typgeprüft werden.
 `s-page` wird von `polaris-vue-elements/elements` typisiert.
 
 ## Typen {#types}

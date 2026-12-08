@@ -109,7 +109,9 @@ các type `polaris-vue-elements/elements` nếu bạn dùng chúng:
 ```
 
 Nó định type cho `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` và
-`s-app-nav`, cùng các attribute `variant`, `tone` và `loading` của `<button>` và `<a>`.
+`s-app-nav`. Các attribute `variant`, `tone` và `loading` của `<button>` và `<a>` có sẵn trong
+chính `polaris-vue-elements/app-bridge`, nên phần tử con của `SaveBar` và `TitleBar` qua kiểm
+tra type mà không cần các type này.
 `s-page` được định type bởi `polaris-vue-elements/elements`.
 
 ## Type {#types}
