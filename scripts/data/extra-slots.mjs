@@ -1,6 +1,7 @@
-// Slots Shopify documents that the Polaris manifest leaves out, for scripts/generate.mjs
-// (the wrappers' slot types) and scripts/generate-docs.mjs (the slot tables). Without them a
-// documented slot would be a type error. The description is Shopify's own text.
+// Slots Shopify documents that the Polaris manifest leaves out. scripts/lib/manifest.mjs adds
+// them to the component model, for the wrappers' slot types (scripts/generate.mjs) and the
+// slot tables of the docs (scripts/generate-docs.mjs). Without them a documented slot would
+// be a type error. The description is Shopify's own text.
 //
 // `s-page`'s title-bar slots come from App Bridge: `SPageChildren` in
 // @shopify/app-bridge-types (src/lib/__tests__/app-bridge-drift.spec.ts checks that every

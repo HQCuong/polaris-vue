@@ -1,7 +1,7 @@
 import { computed, reactive } from 'vue'
 
 import tokensDoc from '../../../../tokens/tokens.json'
-import { groupOf } from '../../../../scripts/token-groups.mjs'
+import { groupOf } from '../../../../scripts/lib/token-groups.mjs'
 
 // Page-wide state shared by the toolbar, the specimen and every group table on
 // docs/css-variables/reference.md. SSR renders the defaults (nothing filtered); only the

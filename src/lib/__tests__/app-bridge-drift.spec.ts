@@ -115,9 +115,10 @@ describe('@shopify/app-bridge-types drift', () => {
   it('types every s-page title-bar slot on SPage', () => {
     const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
     for (const slot of memberNames(interfaceBlock('SPageChildren')).map(kebab)) {
-      expect(SPageMeta.slots, `EXTRA_SLOTS in scripts/extra-slots.mjs lacks "${slot}"`).toContain(
-        slot,
-      )
+      expect(
+        SPageMeta.slots,
+        `EXTRA_SLOTS in scripts/data/extra-slots.mjs lacks "${slot}"`,
+      ).toContain(slot)
     }
   })
 

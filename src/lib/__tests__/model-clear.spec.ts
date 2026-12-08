@@ -2,6 +2,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SCheckbox, SChoiceList, STextField, SUrlField } from '../generated/components'
+import { stubElement, type StubElement as RecordingElement } from './polaris-stubs'
 
 // Clearing a bound value must clear the element, and an array changed in place must reach
 // it. Checked in a real browser with polaris-2.js as well (text fields, checkbox, select,
@@ -11,29 +12,8 @@ import { SCheckbox, SChoiceList, STextField, SUrlField } from '../generated/comp
  * A stand-in that keeps what it is given, as the Polaris elements do, and logs writes.
  * `undefined` restores its default, as on the real elements.
  */
-function recordingElement(prop: string, initial: unknown) {
-  return class extends HTMLElement {
-    stored: unknown = initial
-    writes: unknown[] = []
-    constructor() {
-      super()
-      Object.defineProperty(this, prop, {
-        get: () => this.stored,
-        set: (v: unknown) => {
-          // Like `<s-choice-list>`, which throws on an undefined `values`.
-          if (Array.isArray(initial) && v === undefined) throw new TypeError('values')
-          this.writes.push(v)
-          this.stored = v === undefined ? initial : v
-        },
-      })
-    }
-  }
-}
-
-interface RecordingElement extends HTMLElement {
-  stored: unknown
-  writes: unknown[]
-}
+const recordingElement = (prop: string, initial: unknown) =>
+  stubElement(prop, { initial, resets: true })
 
 customElements.define('s-text-field', recordingElement('value', ''))
 customElements.define('s-choice-list', recordingElement('values', []))

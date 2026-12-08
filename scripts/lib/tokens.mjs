@@ -1,5 +1,6 @@
-// Pure helpers behind scripts/extract-tokens.mjs and the tokens.css generator. No I/O
-// here, so the unit tests (scripts/__tests__/tokens-lib.spec.mjs) can feed fixture strings.
+// Pure helpers behind scripts/extract-tokens.mjs and the tokens.css step of
+// scripts/generate.mjs. No I/O here, so the unit tests (scripts/__tests__/tokens.spec.mjs)
+// can feed fixture strings.
 //
 // The Polaris web components runtime (https://cdn.shopify.com/shopifycloud/polaris-N.js)
 // embeds its design tokens as CSS inside JS string literals: `:root{--p-…-HASH:value;…}`
@@ -9,14 +10,13 @@
 
 import { parse as parseCss } from 'postcss'
 
+import { fail } from './cli.mjs'
 import { GROUP_TITLES, groupTokens } from './token-groups.mjs'
-
-export { GROUP_TITLES, TOKEN_GROUPS, groupOf, groupTokens } from './token-groups.mjs'
 
 /** Minimum number of base tokens a healthy extraction must produce. */
 export const MIN_BASE_TOKENS = 300
 /** Maximum allowed drop in base token count versus the committed tokens.json. */
-export const MAX_DROP_RATIO = 0.2
+const MAX_DROP_RATIO = 0.2
 
 // Identifier-like words after which a `/` starts a regex literal, not a division.
 const KEYWORDS_BEFORE_EXPRESSION = new Set([
@@ -186,7 +186,7 @@ export function extractStringLiterals(js) {
  * @param {string} raw
  * @returns {string}
  */
-export function decodeJsString(raw) {
+function decodeJsString(raw) {
   const simple = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }
   return raw.replace(
     /\\(?:x([0-9a-fA-F]{2})|u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|(\r\n|\n|\r)|([\s\S]))/g,
@@ -244,7 +244,7 @@ export function detectHash(cssStrings) {
  * @param {string} css
  * @param {string | null} hash
  */
-export function stripHash(css, hash) {
+function stripHash(css, hash) {
   if (!hash) return css
   return css.replace(new RegExp(`(--[\\w-]+?)-${hash}(?![\\w-])`, 'g'), '$1')
 }
@@ -315,7 +315,7 @@ export function resolveInternalRefs(value, unresolved = new Set()) {
 const THEME_CLASS = /p-partial-theme-([a-z0-9-]+)/g
 
 /** Excluded from tokens: internal media-condition flags, not design tokens. */
-export function isTokenName(name) {
+function isTokenName(name) {
   return name.startsWith('--p-') && !name.startsWith('--p-when-')
 }
 
@@ -444,17 +444,17 @@ export function extractTokens(js) {
  * @param {Record<string, T>} obj
  * @returns {Record<string, T>}
  */
-export function sortObject(obj) {
-  return Object.fromEntries(Object.entries(obj).toSorted(([a], [b]) => compareNames(a, b)))
+function sortObject(obj) {
+  return Object.fromEntries(Object.entries(obj).toSorted(([a], [b]) => compareTokenNames(a, b)))
 }
 
 /** Natural sort so `--p-space-100` comes before `--p-space-1000`, `-z-index-2` before `-12`. */
-export function compareNames(a, b) {
+export function compareTokenNames(a, b) {
   return a.localeCompare(b, 'en', { numeric: true })
 }
 
 /**
- * Throws when the extraction looks broken: too few base tokens, or a large drop versus
+ * Fails when the extraction looks broken: too few base tokens, or a large drop versus
  * the previously committed tokens.json. Never silently wipe tokens.
  *
  * @param {Record<string, string>} tokens
@@ -463,14 +463,14 @@ export function compareNames(a, b) {
 export function guardTokens(tokens, previousTokens) {
   const count = Object.keys(tokens).length
   if (count < MIN_BASE_TOKENS) {
-    throw new Error(
+    fail(
       `only ${count} base tokens extracted (minimum ${MIN_BASE_TOKENS}); the runtime's CSS format probably changed`,
     )
   }
   if (previousTokens) {
     const previous = Object.keys(previousTokens).length
     if (previous > 0 && count < previous * (1 - MAX_DROP_RATIO)) {
-      throw new Error(
+      fail(
         `base token count dropped from ${previous} to ${count} (more than ${MAX_DROP_RATIO * 100}%); refusing to overwrite tokens.json`,
       )
     }
@@ -522,7 +522,8 @@ export function diffSummary(before, after) {
     )
     for (const name of added) lines.push(`- added \`${name}\``)
     for (const name of removed) lines.push(`- **removed** \`${name}\``)
-    for (const { name, from, to } of changed) lines.push(`- changed \`${name}\`: \`${from}\` → \`${to}\``)
+    for (const { name, from, to } of changed)
+      lines.push(`- changed \`${name}\`: \`${from}\` → \`${to}\``)
     lines.push('')
   }
   return { changed: any, markdown: any ? lines.join('\n') : 'No token changes.\n' }
@@ -538,7 +539,7 @@ export function diffSummary(before, after) {
 // that same class makes tokens.css follow whichever theme the runtime applies. The
 // `admin-next-dark` theme is only applied to parts inside specific components, never to the
 // document, so it stays in tokens.json only.
-export const CSS_THEME_SELECTORS = {
+const CSS_THEME_SELECTORS = {
   'admin-next': ':root.p-partial-theme-admin-next',
 }
 

@@ -1,4 +1,4 @@
-// Token categories shared by the tokens.css generator (scripts/tokens-lib.mjs) and the docs
+// Token categories shared by the tokens.css generator (scripts/lib/tokens.mjs) and the docs
 // tables (docs/.vitepress/theme/CssVariables.vue). Dependency-free so the docs client bundle
 // can import it.
 

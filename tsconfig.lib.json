@@ -20,6 +20,10 @@
     // node16/nodenext as well as bundler.
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    // Inherited as true from @vue/tsconfig. Off here, so a type the declarations reach
+    // through another module is written as `import("../runtime/types.js")`, the file the
+    // package ships, not as `import("../runtime/types.ts")`.
+    "allowImportingTsExtensions": false,
 
     "paths": {
       "@/*": ["./src/*"]

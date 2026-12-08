@@ -1,5 +1,6 @@
-// Runtime types for Polaris events the manifest mistypes. Shared by generate.mjs (the
-// `*Events` interfaces) and generate-docs.mjs (the Events tables) so the two can't drift.
+// Runtime types for Polaris events the manifest mistypes. Applied by scripts/lib/manifest.mjs,
+// so the `*Events` interfaces (generate.mjs) and the Events tables of the docs
+// (generate-docs.mjs) get the same types.
 //
 // The manifest declares every event as `CustomEvent`, but these are native DOM events:
 // in a browser against polaris-2.js, `click` is a PointerEvent, `focus`/`blur` are

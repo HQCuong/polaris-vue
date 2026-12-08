@@ -11,7 +11,7 @@ describe('typed event listeners', () => {
   type Props = InstanceType<typeof SButton>['$props']
 
   it('types native events with their DOM types, not the manifest CustomEvent', () => {
-    // scripts/dom-event-types.mjs: the manifest says CustomEvent, the runtime fires
+    // scripts/lib/dom-event-types.mjs: the manifest says CustomEvent, the runtime fires
     // PointerEvent / FocusEvent / Event. `currentTarget` is the element (ElementEvent).
     expectTypeOf<Props>().toHaveProperty('onClick')
     expectTypeOf<Props['onClick']>().toEqualTypeOf<

@@ -77,26 +77,19 @@ jobs:
       - name: Extract release notes from CHANGELOG.md
         run: node scripts/changelog.mjs notes "${{ steps.meta.outputs.version }}" > notes.md
 
+      # The same npm scripts as ci.yml.
       - name: Lint
-        run: |
-          npx oxlint .
-          npx eslint .
-          npx oxfmt --check src/
+        run: npm run check:lint
 
       - name: Verify generated code is up to date
-        run: |
-          npm run generate
-          npm run docs:generate
-          git diff --exit-code
+        run: npm run check:generated
 
       # Same checks as `prepublishOnly`, which does not run when publishing a tarball.
       - name: Type-check, test and build
         run: |
           npm run type-check
-          npx vitest run
-          npm run build:lib
-          node scripts/check-dist-isolation.mjs
-          node scripts/check-bundle-size.mjs
+          npm test
+          npm run check:dist
 
       - name: Pack
         run: |
@@ -106,7 +99,7 @@ jobs:
       # A consumer app type-checks against this exact tarball under nodenext, node16 and
       # bundler resolution, with strictTemplates.
       - name: Packed package type-checks in a consumer
-        run: node scripts/check-packed-types.mjs --tarball package.tgz
+        run: npm run check:packed -- --tarball package.tgz
 
       - name: Upload tarball and release notes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

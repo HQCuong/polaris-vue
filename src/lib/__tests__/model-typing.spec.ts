@@ -2,6 +2,7 @@ import { defineComponent, h, nextTick, ref, watch } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SEmailField, SNumberField, SSearchField, SUrlField } from '../generated/components'
+import { stubElement, type StubElement as TypedElement } from './polaris-stubs'
 
 // While the user types, a v-model with `.number`, `.trim` or `.lazy` makes the parent hold
 // a value that differs from the field's text ("1." is held as 1). The wrapper must not
@@ -9,26 +10,9 @@ import { SEmailField, SNumberField, SSearchField, SUrlField } from '../generated
 // way Vue's own `vModelText` leaves an <input> alone. Checked in a real browser with
 // polaris-2.js as well; these stand-ins pin the wrapper's side.
 
-// A defined stand-in element whose `value` the "user" edits directly (as typing does),
-// while the wrapper's writes go through the setter and are recorded.
-function typedElement() {
-  return class extends HTMLElement {
-    text = ''
-    writes: string[] = []
-    get value(): string {
-      return this.text
-    }
-    set value(v: string) {
-      this.writes.push(v)
-      this.text = v
-    }
-  }
-}
-
-interface TypedElement extends HTMLElement {
-  text: string
-  writes: string[]
-}
+// A defined stand-in element whose `value` the "user" edits directly (as typing does, through
+// `stored`), while the wrapper's writes go through the setter and are recorded.
+const typedElement = () => stubElement('value', { initial: '' })
 
 customElements.define('s-number-field', typedElement())
 customElements.define('s-search-field', typedElement())
@@ -68,7 +52,7 @@ function mountModel(component: unknown, modifiers: Record<string, boolean>) {
 }
 
 async function type(el: TypedElement, text: string, event = 'input'): Promise<void> {
-  el.text = text
+  el.stored = text
   el.dispatchEvent(new Event(event))
   await nextTick()
 }
@@ -88,7 +72,7 @@ async function typeEach(
     await type(el, text)
     // oxlint-disable-next-line no-await-in-loop
     if (between) await between()
-    expect(el.text).toBe(text)
+    expect(el.stored).toBe(text)
   }
 }
 
@@ -109,7 +93,7 @@ describe('v-model does not rewrite what the user is typing', () => {
     await type(el, '1.5')
     model.value = 42
     await nextTick()
-    expect(el.text).toBe('42')
+    expect(el.stored).toBe('42')
   })
 
   it('.trim keeps a trailing space while the field has focus', async () => {
@@ -117,10 +101,10 @@ describe('v-model does not rewrite what the user is typing', () => {
     el.focus()
     await type(el, 'hello ')
     await type(el, 'hello w')
-    expect(el.text).toBe('hello w')
+    expect(el.stored).toBe('hello w')
     expect(model.value).toBe('hello w')
     await type(el, 'hello ')
-    expect(el.text).toBe('hello ')
+    expect(el.stored).toBe('hello ')
     expect(model.value).toBe('hello')
   })
 
@@ -130,7 +114,7 @@ describe('v-model does not rewrite what the user is typing', () => {
     await type(el, 'abc')
     error.value = 'Enter a URL'
     await nextTick()
-    expect(el.text).toBe('abc')
+    expect(el.stored).toBe('abc')
     expect(model.value).toBe('')
     await type(el, 'abc', 'change')
     expect(model.value).toBe('abc')
@@ -146,7 +130,7 @@ describe('v-model does not rewrite what the user is typing', () => {
     await type(upgraded, 'abc')
     error.value = 'Enter an email'
     await nextTick()
-    expect(upgraded.text).toBe('abc')
+    expect(upgraded.stored).toBe('abc')
     expect(model.value).toBe('')
   })
 
@@ -154,12 +138,12 @@ describe('v-model does not rewrite what the user is typing', () => {
     // "007" parses to 7 but is excluded from the number check (Vue's `^0\d` rule).
     const number = mountModel(SNumberField, { number: true })
     await type(number.el, '007')
-    expect(number.el.text).toBe('7')
+    expect(number.el.stored).toBe('7')
 
     // `.trim` only keeps the untrimmed text while the field has focus.
     const trim = mountModel(SSearchField, { trim: true })
     await type(trim.el, 'hello ')
-    expect(trim.el.text).toBe('hello')
+    expect(trim.el.stored).toBe('hello')
 
     // `.lazy` with focus still takes a value set from code.
     const lazy = mountModel(SUrlField, { lazy: true })
@@ -167,7 +151,7 @@ describe('v-model does not rewrite what the user is typing', () => {
     await type(lazy.el, 'abc')
     lazy.model.value = 'https://example.com'
     await nextTick()
-    expect(lazy.el.text).toBe('https://example.com')
+    expect(lazy.el.stored).toBe('https://example.com')
   })
 })
 
@@ -175,12 +159,12 @@ describe('v-model waits for an IME composition to finish', () => {
   async function compose(el: TypedElement, steps: string[], final: string, safariOrder = false) {
     el.dispatchEvent(new CompositionEvent('compositionstart'))
     for (const text of steps) {
-      el.text = text
+      el.stored = text
       el.dispatchEvent(new InputEvent('input', { isComposing: true }))
       // oxlint-disable-next-line no-await-in-loop
       await nextTick()
     }
-    el.text = final
+    el.stored = final
     if (safariOrder) {
       // Safari ends the composition first, then fires a plain `input`.
       el.dispatchEvent(new CompositionEvent('compositionend'))
@@ -198,18 +182,18 @@ describe('v-model waits for an IME composition to finish', () => {
     watch(model, (v) => seen.push(v), { flush: 'sync' })
     await compose(el, ['v', 'vi', 'việ'], 'việt')
     expect(seen).toEqual(['việt'])
-    expect(el.text).toBe('việt')
+    expect(el.stored).toBe('việt')
   })
 
   it('also when the element fires a plain input event during the composition', async () => {
     // An element that re-dispatches `input` as a plain `Event` has no `isComposing`.
     const { el, model } = mountModel(SSearchField, {})
     el.dispatchEvent(new CompositionEvent('compositionstart'))
-    el.text = 'vi'
+    el.stored = 'vi'
     el.dispatchEvent(new Event('input'))
     await nextTick()
     expect(model.value).toBe('')
-    el.text = 'việt'
+    el.stored = 'việt'
     el.dispatchEvent(new CompositionEvent('compositionend'))
     await nextTick()
     expect(model.value).toBe('việt')
@@ -218,14 +202,14 @@ describe('v-model waits for an IME composition to finish', () => {
   it('a re-render during the composition leaves the composed text alone', async () => {
     const { el, model, error } = mountModel(SSearchField, {})
     el.dispatchEvent(new CompositionEvent('compositionstart'))
-    el.text = 'xin ch'
+    el.stored = 'xin ch'
     el.dispatchEvent(new InputEvent('input', { isComposing: true }))
     // A validation message changes while the word is still being composed.
     error.value = 'Too short'
     await nextTick()
     expect(el.writes).toEqual([])
-    expect(el.text).toBe('xin ch')
-    el.text = 'xin chào'
+    expect(el.stored).toBe('xin ch')
+    el.stored = 'xin chào'
     el.dispatchEvent(new CompositionEvent('compositionend'))
     await nextTick()
     expect(model.value).toBe('xin chào')
@@ -234,7 +218,7 @@ describe('v-model waits for an IME composition to finish', () => {
   it('a missed compositionend does not freeze the model', async () => {
     const { el, model } = mountModel(SSearchField, {})
     el.dispatchEvent(new CompositionEvent('compositionstart'))
-    el.text = 'abc'
+    el.stored = 'abc'
     el.dispatchEvent(new InputEvent('input', { isComposing: false }))
     await nextTick()
     expect(model.value).toBe('abc')
@@ -245,7 +229,7 @@ describe('v-model waits for an IME composition to finish', () => {
     const child = document.createElement('span')
     el.append(child)
     child.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
-    el.text = 'abc'
+    el.stored = 'abc'
     el.dispatchEvent(new Event('input'))
     await nextTick()
     expect(model.value).toBe('abc')
@@ -279,7 +263,7 @@ describe('v-model waits for an IME composition to finish', () => {
   it('the next keystroke after a composition still updates the model', async () => {
     const { el, updates } = mountCounting()
     await compose(el, ['v'], 'việt')
-    el.text = 'việt '
+    el.stored = 'việt '
     el.dispatchEvent(new InputEvent('input'))
     expect(updates).toEqual(['việt', 'việt '])
   })
@@ -287,7 +271,7 @@ describe('v-model waits for an IME composition to finish', () => {
   it('a trailing input with different text still updates the model', async () => {
     const { el, updates } = mountCounting()
     await compose(el, ['v'], 'việt', true)
-    el.text = 'việt!'
+    el.stored = 'việt!'
     el.dispatchEvent(new InputEvent('input'))
     expect(updates).toEqual(['việt', 'việt!'])
   })
@@ -295,7 +279,7 @@ describe('v-model waits for an IME composition to finish', () => {
   it('a trailing plain Event with the same text is skipped too', async () => {
     const { el, updates } = mountCounting()
     el.dispatchEvent(new CompositionEvent('compositionstart'))
-    el.text = 'việt'
+    el.stored = 'việt'
     el.dispatchEvent(new CompositionEvent('compositionend'))
     el.dispatchEvent(new Event('input'))
     expect(updates).toEqual(['việt'])

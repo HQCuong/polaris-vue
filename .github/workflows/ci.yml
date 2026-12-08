@@ -26,49 +26,38 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: oxlint (no autofix)
-        run: npx oxlint .
+      # Every check below is an npm script, shared with release.yml and sync-polaris.yml
+      # (`npm run verify` runs them all locally).
 
-      - name: eslint (no autofix)
-        run: npx eslint .
-
-      # Handwritten sources only; src/lib/generated is excluded in .oxfmtrc.json.
-      - name: oxfmt (check only)
-        run: npx oxfmt --check src/
+      # oxlint, eslint and oxfmt (handwritten sources; src/lib/generated is excluded in
+      # .oxfmtrc.json), without autofix.
+      - name: Lint
+        run: npm run check:lint
 
       - name: Type-check
         run: npm run type-check
 
       - name: Unit tests
-        run: npx vitest run
+        run: npm test
 
       - name: Build
         run: npm run build
 
-      - name: Build library
-        run: npm run build:lib
-
-      # The main entry must not carry App Bridge code or share a chunk with the
-      # `polaris-vue-elements/app-bridge` entry.
-      - name: Main entry is isolated from App Bridge
-        run: node scripts/check-dist-isolation.mjs
-
-      # Importing one wrapper must not bundle all of them (tree-shaking of the main entry).
-      - name: Main entry tree-shakes
-        run: node scripts/check-bundle-size.mjs
+      # Builds the library, then: the main entry must not carry App Bridge code or share a
+      # chunk with `polaris-vue-elements/app-bridge`, and importing one wrapper must not
+      # bundle all of them.
+      - name: Build library and check the bundle
+        run: npm run check:dist
 
       # What `npm pack` ships (exports map, declarations, their import paths) must
       # type-check in a consumer app under nodenext, node16 and bundler resolution, with
       # strictTemplates. The tests above check the sources, not the package.
       - name: Packed package type-checks in a consumer
-        run: node scripts/check-packed-types.mjs
+        run: npm run check:packed
 
       # Same freshness check release.yml runs, so a PR can't pass here and then fail the release.
       - name: Verify generated code is up to date
-        run: |
-          npm run generate
-          npm run docs:generate
-          git diff --exit-code
+        run: npm run check:generated
 
       # The Cloudflare deploy runs this after merge; catch dead links and broken pages first.
       - name: Build docs

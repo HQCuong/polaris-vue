@@ -3,7 +3,7 @@ import { inBrowser } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { defineAsyncComponent, h } from 'vue'
 
-import { TOKEN_GROUPS } from '../../../scripts/token-groups.mjs'
+import { TOKEN_GROUPS } from '../../../scripts/lib/token-groups.mjs'
 import AppBridgeBeta from './AppBridgeBeta.vue'
 import BackToTop from './BackToTop.vue'
 import './custom.css'

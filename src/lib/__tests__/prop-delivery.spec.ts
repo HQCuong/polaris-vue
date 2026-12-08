@@ -11,41 +11,12 @@ import {
   STextField,
 } from '../generated/components'
 import { createWrapper } from '../runtime/createWrapper'
+import { stubElement, type StubElement as FakeElement } from './polaris-stubs'
 
-// A stand-in for a Polaris form element: `value` is a property with its own storage, and
+// A stand-in for a Polaris form element: the property keeps its own value, and
 // `defaultValue` reflects the `value` attribute, the way the real elements behave.
 // Every property write is recorded, so a test can tell what the wrapper assigned.
-function fakeElement(...propertyNames: string[]) {
-  return class extends HTMLElement {
-    writes: Array<[string, unknown]> = []
-    store: Record<string, unknown> = {}
-    static {
-      for (const name of propertyNames) {
-        Object.defineProperty(this.prototype, name, {
-          configurable: true,
-          get(this: { store: Record<string, unknown> }) {
-            return this.store[name]
-          },
-          set(this: { store: Record<string, unknown>; writes: Array<[string, unknown]> }, v) {
-            this.writes.push([name, v])
-            this.store[name] = v
-          },
-        })
-      }
-    }
-    get defaultValue(): string {
-      return this.getAttribute('value') ?? ''
-    }
-    set defaultValue(v: string) {
-      this.setAttribute('value', v)
-    }
-  }
-}
-
-interface FakeElement extends HTMLElement {
-  writes: Array<[string, unknown]>
-  store: Record<string, unknown>
-}
+const fakeElement = (prop: string) => stubElement(prop, { defaultValue: true })
 
 async function flushMicrotasks(): Promise<void> {
   await Promise.resolve()
@@ -70,8 +41,8 @@ describe('property props when the runtime loads after mount', () => {
     await flushMicrotasks()
 
     const el = wrapper.element as FakeElement
-    expect(el.writes).toEqual([['value', 'latest']])
-    expect(el.store.value).toBe('latest')
+    expect(el.writes).toEqual(['latest'])
+    expect(el.stored).toBe('latest')
     wrapper.unmount()
   })
 
@@ -88,7 +59,7 @@ describe('property props when the runtime loads after mount', () => {
     await flushMicrotasks()
 
     const el = wrapper.element as FakeElement
-    expect(el.writes).toEqual([['values', ['y']]])
+    expect(el.writes).toEqual([['y']])
     expect(wrapper.attributes('values')).toBeUndefined()
     wrapper.unmount()
   })
@@ -101,7 +72,7 @@ describe('property props when the runtime loads after mount', () => {
     await customElements.whenDefined('s-text-area')
     await flushMicrotasks()
 
-    expect((wrapper.element as FakeElement).store.value).toBe('plain')
+    expect((wrapper.element as FakeElement).stored).toBe('plain')
     wrapper.unmount()
   })
 })
@@ -111,18 +82,18 @@ describe('property props when the runtime is already loaded', () => {
     customElements.define('s-switch', fakeElement('checked'))
     const wrapper = mount(SSwitch, { props: { modelValue: true } })
     const el = wrapper.element as FakeElement
-    expect(el.store.checked).toBe(true)
+    expect(el.stored).toBe(true)
     expect(wrapper.attributes('checked')).toBe('')
 
     await wrapper.setProps({ modelValue: false })
-    expect(el.store.checked).toBe(false)
+    expect(el.stored).toBe(false)
     expect(wrapper.attributes('checked')).toBeUndefined()
   })
 
   it('treats a bare boolean attribute (empty string) as on', () => {
     customElements.define('s-checkbox', fakeElement('checked'))
     const wrapper = mount(SCheckbox, { props: { checked: '' as unknown as boolean } })
-    expect((wrapper.element as FakeElement).store.checked).toBe(true)
+    expect((wrapper.element as FakeElement).stored).toBe(true)
   })
 
   it('writes defaultValue to the value attribute only, never to the value property', () => {
@@ -137,7 +108,7 @@ describe('property props when the runtime is already loaded', () => {
   it('lets the controlled value win the attribute it shares with defaultValue', () => {
     const wrapper = mount(SEmailField, { props: { defaultValue: 'initial', modelValue: 'now' } })
     expect(wrapper.attributes('value')).toBe('now')
-    expect((wrapper.element as FakeElement).store.value).toBe('now')
+    expect((wrapper.element as FakeElement).stored).toBe('now')
   })
 })
 

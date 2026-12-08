@@ -1,3 +1,8 @@
+// Reads the raw Custom Elements Manifest for the drift guards (coverage, overrides and
+// freshness specs). Deliberately not scripts/lib/manifest.mjs, the reader the generators
+// use: these specs check the generators' output and src/lib/overrides.ts against the
+// manifest itself, so they must not go through the code they are guarding.
+
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'

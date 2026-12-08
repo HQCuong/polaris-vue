@@ -1,10 +1,8 @@
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { createPropertyTypeChecker } from '../polaris-prop-types.mjs'
+import { repoRoot } from '../lib/cli.mjs'
+import { createPropertyTypeChecker } from '../lib/polaris-prop-types.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const check = createPropertyTypeChecker(root)
+const check = createPropertyTypeChecker(repoRoot)
 
 describe('polaris-prop-types', () => {
   it('keeps string for string-shaped Polaris types', () => {

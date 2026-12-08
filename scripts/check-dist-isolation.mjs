@@ -2,6 +2,8 @@
 // Checks that the main `polaris-vue-elements` entry does not pull in App Bridge code.
 // Run after `npm run build:lib` (CI and the release workflow do).
 //
+// Usage: node scripts/check-dist-isolation.mjs
+//
 // - `npm pack --dry-run` must list the `polaris-vue-elements/app-bridge` files.
 // - No published `.js` or `.d.ts` file outside `dist/app-bridge/` may mention an App
 //   Bridge element or package (that would mean the main entry or a shared chunk carries it).
@@ -10,9 +12,11 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+import { createLog, fail, parseOptions, repoRoot, runIfMain } from './lib/cli.mjs'
+
+const log = createLog(import.meta.url)
+
 const FORBIDDEN =
   /ui-modal|ui-save-bar|ui-title-bar|ui-nav-menu|s-app-window|s-app-nav|app-bridge|AppBridge/
 const REQUIRED = [
@@ -21,39 +25,45 @@ const REQUIRED = [
   'dist/app-bridge/elements.d.ts',
 ]
 
-const problems = []
+/** @param {string[]} argv */
+export function main(argv) {
+  parseOptions(argv)
+  const problems = []
 
-const [pack] = JSON.parse(
-  execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-    cwd: root,
-    encoding: 'utf8',
-  }),
-)
-const files = pack.files.map((file) => file.path)
+  const [pack] = JSON.parse(
+    execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    }),
+  )
+  const files = pack.files.map((file) => file.path)
 
-for (const required of REQUIRED) {
-  if (!files.includes(required)) problems.push(`missing from the package: ${required}`)
+  for (const required of REQUIRED) {
+    if (!files.includes(required)) problems.push(`missing from the package: ${required}`)
+  }
+
+  for (const file of files) {
+    if (file.startsWith('dist/app-bridge/')) continue
+    if (!file.endsWith('.js') && !file.endsWith('.d.ts')) continue
+    const match = readFileSync(path.join(repoRoot, file), 'utf8').match(FORBIDDEN)
+    if (match) problems.push(`${file} mentions "${match[0]}"`)
+  }
+
+  const mainImports = [
+    ...readFileSync(path.join(repoRoot, 'dist/index.js'), 'utf8').matchAll(
+      /(?:^|[\s;])(?:import|export)\b[^'"]*?from\s*['"]([^'"]+)['"]/g,
+    ),
+  ].map((m) => m[1])
+  for (const specifier of new Set(mainImports)) {
+    if (specifier !== 'vue') problems.push(`dist/index.js imports "${specifier}"`)
+  }
+
+  if (problems.length > 0) {
+    fail(
+      `The main entry is not isolated from App Bridge:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`,
+    )
+  }
+  log.info(`ok (${files.length} packed files checked)`)
 }
 
-for (const file of files) {
-  if (file.startsWith('dist/app-bridge/')) continue
-  if (!file.endsWith('.js') && !file.endsWith('.d.ts')) continue
-  const match = readFileSync(path.join(root, file), 'utf8').match(FORBIDDEN)
-  if (match) problems.push(`${file} mentions "${match[0]}"`)
-}
-
-const mainImports = [
-  ...readFileSync(path.join(root, 'dist/index.js'), 'utf8').matchAll(
-    /(?:^|[\s;])(?:import|export)\b[^'"]*?from\s*['"]([^'"]+)['"]/g,
-  ),
-].map((m) => m[1])
-for (const specifier of new Set(mainImports)) {
-  if (specifier !== 'vue') problems.push(`dist/index.js imports "${specifier}"`)
-}
-
-if (problems.length > 0) {
-  console.error('[check-dist-isolation] The main entry is not isolated from App Bridge:')
-  for (const problem of problems) console.error(`  - ${problem}`)
-  process.exit(1)
-}
-process.stdout.write(`[check-dist-isolation] ok (${files.length} packed files checked)\n`)
+await runIfMain(import.meta.url, main)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watchEffect } from 'vue'
 
-import { groupOf } from '../../../../scripts/token-groups.mjs'
+import { groupOf } from '../../../../scripts/lib/token-groups.mjs'
 import { useLabels } from './labels'
 import { copy, differs, matches, namesIn, resolved, state, valueOf } from './store'
 
@@ -10,7 +10,7 @@ import { copy, differs, matches, namesIn, resolved, state, valueOf } from './sto
 // content and picks a renderer per group. Search, theme and copy format come from the
 // page-wide store that <CssVariablesToolbar> edits; without a toolbar the defaults apply.
 const props = defineProps<{
-  /** Group key from scripts/token-groups.mjs (`color-bg`, `space`, …). */
+  /** Group key from scripts/lib/token-groups.mjs (`color-bg`, `space`, …). */
   group: string
 }>()
 

@@ -10,7 +10,7 @@ import {
   normalizeValue,
   renderTokensCss,
   resolveInternalRefs,
-} from '../tokens-lib.mjs'
+} from '../lib/tokens.mjs'
 
 // A tiny stand-in for polaris-N.js: token CSS inside JS string literals, next to code with
 // a regex literal and a comment that contain quote characters.
@@ -122,7 +122,10 @@ describe('helpers', () => {
     const out = renderTokensCss({
       source: 'https://example.test/polaris-2.js',
       tokens: { '--p-space-100': '.25rem', '--p-color-bg': '#fff' },
-      themes: { 'admin-next': { '--p-color-bg': '#000' }, 'admin-next-dark': { '--p-color-bg': '#111' } },
+      themes: {
+        'admin-next': { '--p-color-bg': '#000' },
+        'admin-next-dark': { '--p-color-bg': '#111' },
+      },
     })
     expect(out).toContain('/* Color: background */\n  --p-color-bg: #fff;')
     expect(out).toContain('/* Space */\n  --p-space-100: .25rem;')

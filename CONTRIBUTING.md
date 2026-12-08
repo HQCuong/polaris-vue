@@ -25,8 +25,9 @@ npm run docs:dev       # documentation site
 ## Ground rules
 
 1. **Never edit `src/lib/generated/` or `docs/components/` by hand.** They are overwritten by the
-   generators. Change `scripts/generate.mjs` / `scripts/generate-docs.mjs` instead, then run
-   `npm run generate && npm run docs:generate` and commit the output.
+   generators. Change `scripts/generate.mjs` / `scripts/generate-docs.mjs` (and the code they
+   run, in `scripts/lib/`) instead, then run `npm run generate && npm run docs:generate` and
+   commit the output.
 2. **New form component needs v-model?** Add one line to `src/lib/overrides.ts` (the
    `overrides.spec.ts` drift guard points at exactly what's missing).
 3. **Curated docs example?** Add `docs/examples/<tag>.md` (complex live demos go in
@@ -57,17 +58,44 @@ npm run docs:dev       # documentation site
    touch types or docs, and the automated `@shopify/app-bridge-types` sync pull requests, are
    exempt.
 
+## Scripts
+
+The build and docs scripts in `scripts/` all follow one pattern:
+
+- **Entry scripts** are the `scripts/*.mjs` files, the ones `package.json` and the workflows
+  run. Each starts with a comment saying what it does and its `Usage:`, exports `main(argv)`
+  and ends with `runIfMain(import.meta.url, main)`, so it can be imported without running.
+- **Library code** lives in `scripts/lib/` (docs rendering in `scripts/lib/docs/`) and does
+  nothing on import. **Hand-written data** lives in `scripts/data/`.
+- `scripts/lib/cli.mjs` has the shared plumbing: `repoRoot`, `parseOptions` for
+  command-line options, `fail(message)` / `assert` for errors (never `process.exit`), and
+  `createLog` for output: progress on stdout, warnings on stderr, both as
+  `[script-name] message`.
+- `scripts/lib/manifest.mjs` is the only reader of the Polaris manifest: both generators
+  render from the component model it returns. No script parses another script's output:
+  `scripts/api-diff.mjs` compares `src/lib/generated/api.json`, which `npm run generate` writes.
+- Tests are in `scripts/__tests__/` (`npx vitest run scripts/`), and `scripts/` is formatted
+  with `npm run format`.
+
 ## Before opening a pull request
 
 Run the same checks CI runs:
 
 ```sh
-npm run generate && npm run docs:generate   # generated code must be up to date
-npm run check                               # oxlint + eslint + vue-tsc
-npx vitest run
-npm run build:lib
-npm run docs:build                          # if you touched docs or the docs generator
+npm run verify       # regenerates, then the CI checks for the package (not the app or docs builds)
+npm run docs:build   # if you touched docs or the docs generator
 ```
+
+`npm run verify` runs `generate` and `docs:generate` (commit what they change), then the npm
+scripts the workflows call one by one:
+
+| Script | Checks |
+| --- | --- |
+| `npm run check` | `check:lint` (oxlint, eslint, oxfmt on `src/` and `scripts/`) and vue-tsc; also the pre-push hook |
+| `npm test` | the unit tests (`vitest run`) |
+| `npm run check:dist` | builds the library; the main entry carries no App Bridge code and tree-shakes |
+| `npm run check:packed` | the packed package type-checks in a consumer app |
+| `npm run check:generated` | CI only: `generate` and `docs:generate` leave no diff against the commit |
 
 Then:
 

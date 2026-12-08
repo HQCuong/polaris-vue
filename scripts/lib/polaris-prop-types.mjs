@@ -1,10 +1,12 @@
 // Reads the real TypeScript type of a Polaris element property from @shopify/polaris-types,
-// for scripts/generate.mjs: a manifest type it cannot embed (an alias such as
+// for scripts/lib/wrappers.mjs: a manifest type it cannot embed (an alias such as
 // `MaybeResponsive<...>`, or a union TypeScript printed truncated) is typed `string` only
 // when the element's property takes a string.
 
 import path from 'node:path'
 import ts from 'typescript'
+
+import { fail } from './cli.mjs'
 
 /**
  * Returns `check(tagName, propName, manifestType)`, which gives `'string'` when the property
@@ -36,11 +38,11 @@ export function createPropertyTypeChecker(repoRoot) {
   const program = ts.createProgram([entry], options, host)
   const checker = program.getTypeChecker()
   const entryFile = program.getSourceFiles().find((file) => isEntry(file.fileName))
-  if (!entryFile) throw new Error('polaris-prop-types: the virtual entry file was not loaded')
+  if (!entryFile) fail('polaris-prop-types: the virtual entry file was not loaded')
   const alias = entryFile.statements.find(ts.isTypeAliasDeclaration)
   const elementMap = checker.getTypeAtLocation(alias.name)
   if (!checker.getPropertyOfType(elementMap, 's-button')) {
-    throw new Error('polaris-prop-types: @shopify/polaris-types did not register its elements')
+    fail('polaris-prop-types: @shopify/polaris-types did not register its elements')
   }
 
   return (tagName, propName, manifestType) => {

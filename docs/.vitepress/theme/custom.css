@@ -268,7 +268,7 @@
  * Sidebar
  *
  * Component pages are grouped by category (see CATEGORIES in
- * scripts/generate-docs.mjs). With 7 groups on screen the group headings do
+ * scripts/data/categories.mjs). With 7 groups on screen the group headings do
  * the navigating, so they get small-caps treatment to separate them from the
  * component links underneath.
  * ========================================================================== */

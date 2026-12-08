@@ -19,6 +19,6 @@
 ## Checklist
 
 - [ ] PR title follows Conventional Commits (`fix: ...`, `feat: ...`, `docs: ...`)
-- [ ] `npm run check` and `npx vitest run` pass
+- [ ] `npm run verify` passes
 - [ ] Generated files are regenerated, not hand-edited (`npm run generate && npm run docs:generate`)
 - [ ] `CHANGELOG.md` has an entry under `[Unreleased]` (if users would notice the change)
