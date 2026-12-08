@@ -11,6 +11,8 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
 ### Added
 
 - Named slots are typed from the manifest: a misspelled `<template #primry-action>` is a
@@ -433,7 +435,8 @@ Initial release: typed Vue 3 wrappers for the 59 Shopify Polaris web components 
   `showOverlay()` / `hideOverlay()` / `toggleOverlay()`).
 - ESM build with bundled type declarations; `vue` ^3.5 as a peer dependency.
 
-[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/HQCuong/polaris-vue/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/HQCuong/polaris-vue/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/HQCuong/polaris-vue/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/HQCuong/polaris-vue/compare/v0.8.0...v0.8.1
