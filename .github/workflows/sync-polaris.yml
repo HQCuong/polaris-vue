@@ -6,6 +6,12 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch: {}
 
+# Each job opens its PR with create-pull-request, which needs both. To keep that write
+# token away from third-party code: checkout does not store it in .git/config (the
+# action sets up its own credential from `token` for the push), and npm runs no
+# install scripts, so a compromised or newly published dependency cannot run code
+# during install. Every step below works without them (simple-git-hooks, fsevents and
+# esbuild's binary check are the only install scripts in the lockfile).
 permissions:
   contents: write
   pull-requests: write
@@ -17,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -25,7 +33,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Compare installed vs. latest version
         id: versions
@@ -52,7 +60,7 @@ jobs:
 
       - name: Install latest @shopify/polaris-types
         if: steps.versions.outputs.changed == 'true'
-        run: npm install -D @shopify/polaris-types@latest
+        run: npm install -D --ignore-scripts @shopify/polaris-types@latest
 
       - name: Regenerate wrappers
         if: steps.versions.outputs.changed == 'true'
@@ -116,6 +124,18 @@ jobs:
         continue-on-error: true
         run: npx vitest run
 
+      # The generated wrappers and their declarations ship in the package: build it and
+      # type-check it in a consumer, as CI does after merge.
+      - name: Build library
+        id: check_buildlib
+        if: steps.versions.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          npm run build:lib
+          node scripts/check-dist-isolation.mjs
+          node scripts/check-bundle-size.mjs
+          node scripts/check-packed-types.mjs
+
       - name: Build PR summary
         id: summary
         if: steps.versions.outputs.changed == 'true'
@@ -133,6 +153,7 @@ jobs:
           ESLINT_STATUS=$(status "${{ steps.check_eslint.outcome }}")
           TYPECHECK_STATUS=$(status "${{ steps.check_typecheck.outcome }}")
           VITEST_STATUS=$(status "${{ steps.check_vitest.outcome }}")
+          BUILDLIB_STATUS=$(status "${{ steps.check_buildlib.outcome }}")
           DOCS_STATUS=$(status "${{ steps.check_docs.outcome }}")
           DOCSBUILD_STATUS=$(status "${{ steps.check_docsbuild.outcome }}")
 
@@ -154,10 +175,11 @@ jobs:
             echo "| eslint | ${ESLINT_STATUS} |"
             echo "| type-check | ${TYPECHECK_STATUS} |"
             echo "| vitest | ${VITEST_STATUS} |"
+            echo "| build:lib | ${BUILDLIB_STATUS} |"
             echo "| docs:generate | ${DOCS_STATUS} |"
             echo "| docs:build | ${DOCSBUILD_STATUS} |"
             echo ""
-            if [ "$OXLINT_STATUS" = "passed" ] && [ "$ESLINT_STATUS" = "passed" ] && [ "$TYPECHECK_STATUS" = "passed" ] && [ "$VITEST_STATUS" = "passed" ] && [ "$DOCS_STATUS" = "passed" ] && [ "$DOCSBUILD_STATUS" = "passed" ]; then
+            if [ "$OXLINT_STATUS" = "passed" ] && [ "$ESLINT_STATUS" = "passed" ] && [ "$TYPECHECK_STATUS" = "passed" ] && [ "$VITEST_STATUS" = "passed" ] && [ "$BUILDLIB_STATUS" = "passed" ] && [ "$DOCS_STATUS" = "passed" ] && [ "$DOCSBUILD_STATUS" = "passed" ]; then
               echo "All checks passed. This should be safe to review and merge."
             else
               echo "One or more checks FAILED. Investigate before merging - a common cause is a new form-like component missing a \`v-model\` override in \`src/lib/overrides.ts\`, or a new component missing from \`CATEGORIES\` in \`scripts/generate-docs.mjs\` (docs:generate), or manifest text that breaks the VitePress build (docs:build)."
@@ -187,6 +209,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -195,7 +219,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # No continue-on-error: the extractor's guard (too few tokens, a >20% drop, CSS that
       # no longer parses) must fail this job loudly rather than open a PR that wipes tokens.
@@ -337,6 +361,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -345,7 +371,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Compare installed vs. latest versions
         id: versions
@@ -375,7 +401,7 @@ jobs:
 
       - name: Install latest @shopify/app-bridge-types
         if: steps.versions.outputs.changed == 'true'
-        run: npm install -D @shopify/app-bridge-types@latest
+        run: npm install -D --ignore-scripts @shopify/app-bridge-types@latest
 
       - name: Record the sync in CHANGELOG.md
         if: steps.versions.outputs.changed == 'true'
@@ -418,6 +444,7 @@ jobs:
           npm run build:lib
           node scripts/check-dist-isolation.mjs
           node scripts/check-bundle-size.mjs
+          node scripts/check-packed-types.mjs
 
       # Regenerates docs/app-bridge/types/ (and its translations) from the new types, so
       # the reference pages change in the same PR as the bump.

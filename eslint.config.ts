@@ -27,6 +27,8 @@ export default defineConfigWithVueTs(
     // Playwright output of the local admin E2E harness.
     'e2e/admin/playwright-report/**',
     'e2e/admin/test-results/**',
+    // Consumer app of scripts/check-packed-types.mjs, kept after a failed run.
+    '.packed-check/**',
   ]),
 
   ...pluginVue.configs['flat/essential'],

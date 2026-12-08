@@ -57,6 +57,12 @@ jobs:
       - name: Main entry tree-shakes
         run: node scripts/check-bundle-size.mjs
 
+      # What `npm pack` ships (exports map, declarations, their import paths) must
+      # type-check in a consumer app under nodenext, node16 and bundler resolution, with
+      # strictTemplates. The tests above check the sources, not the package.
+      - name: Packed package type-checks in a consumer
+        run: node scripts/check-packed-types.mjs
+
       # Same freshness check release.yml runs, so a PR can't pass here and then fail the release.
       - name: Verify generated code is up to date
         run: |

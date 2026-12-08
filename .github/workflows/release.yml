@@ -89,6 +89,11 @@ jobs:
           npm pack
           mv polaris-vue-elements-*.tgz package.tgz
 
+      # A consumer app type-checks against this exact tarball under nodenext, node16 and
+      # bundler resolution, with strictTemplates.
+      - name: Packed package type-checks in a consumer
+        run: node scripts/check-packed-types.mjs --tarball package.tgz
+
       - name: Upload tarball and release notes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

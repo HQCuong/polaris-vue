@@ -50,3 +50,6 @@ e2e/admin/.env
 .shopify/
 # A named app config from `shopify app config link` (holds your app's client ID)
 e2e/admin/shopify.app.*.toml
+
+# scripts/check-packed-types.mjs
+.packed-check
