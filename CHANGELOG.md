@@ -11,6 +11,23 @@ major your app loads (`polaris-1.js`, `polaris-2.js`, …).
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-09
+
+### Fixed
+
+- A raw `<s-link rel="home">` inside `<s-app-nav>`, which Shopify documents to set the
+  app's home page, type-checks under `strictTemplates` with the opt-in
+  `polaris-vue-elements/app-bridge/elements` types. Before, `rel` was a type error. Only
+  the raw tag takes it: `rel` is App Bridge's, not a Polaris prop, so `SLink` and
+  `LinkElement` are unchanged; in a file that imports `SLink`, a raw `<s-link>` is checked
+  as `SLink`. `PolarisElementTag` takes the tag name as an optional fourth type argument
+  for this.
+- The App Bridge docs example "Ask before leaving with Vue Router" no longer leaves the
+  navigation waiting forever. On the web, `shopify.saveBar.leaveConfirmation()` shakes the
+  save bar and its promise stays pending, as Shopify documents; the guard now cancels the
+  navigation instead of awaiting it. Every App Bridge docs example now runs in a live
+  admin (`e2e/admin`), and each page says what could not be checked there.
+
 ## [0.10.2] - 2026-12-09
 
 No change to the public API or behaviour. This release ships internal restructuring,
@@ -464,7 +481,8 @@ Initial release: typed Vue 3 wrappers for the 59 Shopify Polaris web components 
   `showOverlay()` / `hideOverlay()` / `toggleOverlay()`).
 - ESM build with bundled type declarations; `vue` ^3.5 as a peer dependency.
 
-[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/HQCuong/polaris-vue/compare/v0.10.3...HEAD
+[0.10.3]: https://github.com/HQCuong/polaris-vue/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/HQCuong/polaris-vue/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/HQCuong/polaris-vue/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/HQCuong/polaris-vue/compare/v0.9.1...v0.10.0
