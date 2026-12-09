@@ -1,6 +1,6 @@
 /// <reference types="@shopify/app-bridge-types" />
-import { defineComponent, h } from 'vue'
-import type { PassThroughComponent, TitleBarProps } from './types.js'
+import { definePassThrough } from './define.js'
+import type { TitleBarProps } from './types.js'
 
 /**
  * Renders the App Bridge `ui-title-bar` element. `@shopify/app-bridge-react` 4.3.0
@@ -13,14 +13,7 @@ import type { PassThroughComponent, TitleBarProps } from './types.js'
  *
  * @see https://shopify.dev/docs/api/app-bridge-library/react-components/titlebar
  */
-export const TitleBar = /*@__PURE__*/ defineComponent({
-  name: 'ui-title-bar',
-  inheritAttrs: false,
-  setup(_, { attrs, slots }) {
-    return () => {
-      const { title, ...rest } = attrs
-      const data = title === undefined ? rest : { ...rest, '^title': title }
-      return h('ui-title-bar', data, slots.default?.())
-    }
-  },
-}) as unknown as PassThroughComponent<TitleBarProps, UITitleBarElement>
+export const TitleBar = /*#__PURE__*/ definePassThrough<TitleBarProps, UITitleBarElement>({
+  tag: 'ui-title-bar',
+  mapAttrs: ({ title, ...rest }) => (title === undefined ? rest : { ...rest, '^title': title }),
+})

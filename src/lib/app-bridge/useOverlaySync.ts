@@ -13,6 +13,14 @@ export interface OverlaySyncHooks {
   onShow?: () => void
 }
 
+export interface OverlaySyncOptions extends OverlaySyncHooks {
+  /** The element's tag, for `customElements.whenDefined()` and the missing-tag warning. */
+  tag: string
+  elRef: Readonly<ShallowRef<OverlayElement | null>>
+  props: { readonly open: boolean }
+  emit: OverlayEmit
+}
+
 export interface OverlaySync {
   /** True once the tag is defined and the first sync has run. */
   isReady: () => boolean
@@ -37,7 +45,8 @@ function isDevelopment(): boolean {
   }
 }
 
-const MISSING_TAG_WARNING_DELAY = 3000
+/** How long after mount a still-undefined tag logs a warning, in development. */
+export const MISSING_TAG_WARNING_DELAY = 3000
 
 /**
  * Syncs the `open` prop of an App Bridge overlay element with its `show()`/`hide()`
@@ -54,13 +63,8 @@ const MISSING_TAG_WARNING_DELAY = 3000
  * - `hide()` on unmount runs in `onBeforeUnmount`, while the element is still in the
  *   document; React's cleanup runs after the element is removed.
  */
-export function useOverlaySync(
-  tag: string,
-  elRef: Readonly<ShallowRef<OverlayElement | null>>,
-  props: { readonly open: boolean },
-  emit: OverlayEmit,
-  hooks: OverlaySyncHooks = {},
-): OverlaySync {
+export function useOverlaySync(options: OverlaySyncOptions): OverlaySync {
+  const { tag, elRef, props, emit } = options
   let ready = false
   let disposed = false
   let warnTimer: ReturnType<typeof setTimeout> | undefined
@@ -73,7 +77,7 @@ export function useOverlaySync(
   }
 
   const onShow = (event: Event): void => {
-    hooks.onShow?.()
+    options.onShow?.()
     emit('show', event)
     if (!props.open) emit('update:open', true)
   }
@@ -85,7 +89,7 @@ export function useOverlaySync(
   const firstSync = async (): Promise<void> => {
     await customElements.whenDefined(tag)
     if (disposed) return
-    await hooks.beforeFirstSync?.()
+    await options.beforeFirstSync?.()
     if (disposed) return
     ready = true
     sync()

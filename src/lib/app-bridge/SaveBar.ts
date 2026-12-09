@@ -1,14 +1,15 @@
 /// <reference types="@shopify/app-bridge-types" />
-import { defineComponent, h, shallowRef, watch } from 'vue'
-import type { OverlayComponent, SaveBarProps } from './types.js'
-import { useOverlaySync } from './useOverlaySync.js'
+import { watch } from 'vue'
+import { defineOverlay } from './define.js'
+import type { SaveBarProps } from './types.js'
 
 /**
  * A boolean prop is on for `true` and for the empty string (a bare attribute). Copied
  * from `runtime/createWrapper.ts` on purpose: sharing a module with the main entry
- * would make Rollup emit a shared chunk that `dist/index.js` imports.
+ * would make Rollup emit a shared chunk that `dist/index.js` imports. Exported only for
+ * `app-bridge-internals.spec.ts`, which checks that the two copies agree.
  */
-function isBooleanOn(value: unknown): boolean {
+export function isBooleanOn(value: unknown): boolean {
   return value === '' || Boolean(value)
 }
 
@@ -20,35 +21,28 @@ function isBooleanOn(value: unknown): boolean {
  *
  * @see https://shopify.dev/docs/api/app-bridge-library/react-components/savebar
  */
-export const SaveBar = /*@__PURE__*/ defineComponent({
-  name: 'ui-save-bar',
-  inheritAttrs: false,
+export const SaveBar = /*#__PURE__*/ defineOverlay<SaveBarProps, UISaveBarElement>({
+  tag: 'ui-save-bar',
   props: {
-    open: { type: Boolean, default: false },
     // Assigned as a DOM property: `@shopify/app-bridge-types` documents only the
     // `discardConfirmation` getter/setter, not an attribute name.
     discardConfirmation: { type: null, default: undefined },
   },
-  emits: ['show', 'hide', 'update:open'],
-  setup(props, { attrs, slots, emit }) {
-    const elRef = shallowRef<UISaveBarElement | null>(null)
-
+  setup({ props, elRef, slots, sync }) {
     const applyDiscardConfirmation = (): void => {
       const el = elRef.value
       if (!el || props.discardConfirmation === undefined) return
       el.discardConfirmation = isBooleanOn(props.discardConfirmation)
     }
-
-    const sync = useOverlaySync('ui-save-bar', elRef, props, emit, {
-      beforeFirstSync: applyDiscardConfirmation,
-    })
     watch(
       () => props.discardConfirmation,
       () => {
         if (sync.isReady()) applyDiscardConfirmation()
       },
     )
-
-    return () => h('ui-save-bar', { ...attrs, ref: elRef }, slots.default?.())
+    return {
+      beforeFirstSync: applyDiscardConfirmation,
+      children: () => slots.default?.(),
+    }
   },
-}) as unknown as OverlayComponent<SaveBarProps, UISaveBarElement>
+})

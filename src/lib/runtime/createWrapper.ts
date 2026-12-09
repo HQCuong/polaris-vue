@@ -25,9 +25,11 @@ export type {
 /**
  * A boolean prop is on for `true` and for the empty string. Vue hands a bare attribute
  * (`<SButton disabled />`) to a prop declared without a Boolean type as `''`, which is falsy
- * but means "present" under HTML's boolean-attribute rules.
+ * but means "present" under HTML's boolean-attribute rules. Exported only for a test: the
+ * optional subpath entry keeps its own copy (sharing this module would make the build emit
+ * a chunk shared by both entries), and the test checks that the two agree.
  */
-function isBooleanOn(value: unknown): boolean {
+export function isBooleanOn(value: unknown): boolean {
   return value === '' || Boolean(value)
 }
 

@@ -13,6 +13,7 @@ let serverProxy: ShopifyGlobal | undefined
  * @see https://shopify.dev/docs/api/app-bridge-library/react-hooks/useappbridge
  */
 export function useAppBridge(): ShopifyGlobal {
+  // Errors are app-bridge-react's word for word, so no `[polaris-vue-elements]` prefix.
   if (typeof window === 'undefined') {
     // Created lazily, so importing this module has no side effect.
     serverProxy ??= new Proxy({} as ShopifyGlobal, {

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { describe, expect, expectTypeOf, it } from 'vitest'
@@ -24,8 +24,47 @@ const repoRoot = path.resolve(here, '../../../')
 const abtDir = path.join(repoRoot, 'node_modules', '@shopify', 'app-bridge-types')
 const snapshotPath = path.resolve(here, '../app-bridge/abt-snapshot.json')
 
-/** The `@shopify/app-bridge-react` version whose behaviour the wrappers mirror. */
-const MIRRORED_APP_BRIDGE_REACT = '4.3.0'
+interface Snapshot {
+  appBridgeTypes: string
+  /** The `@shopify/app-bridge-react` version whose behaviour the wrappers mirror. */
+  appBridgeReact: string
+  interfaces: Record<string, string>
+}
+
+function readSnapshot(): Snapshot {
+  if (!existsSync(snapshotPath)) {
+    throw new Error(
+      `${path.relative(repoRoot, snapshotPath)} is missing. Create it as {"appBridgeReact": "<version>"}, with the @shopify/app-bridge-react version the wrappers mirror set by hand, then run \`UPDATE_APP_BRIDGE_SNAPSHOT=1 npx vitest run app-bridge-drift\` to fill in the rest.`,
+    )
+  }
+  return JSON.parse(readFileSync(snapshotPath, 'utf8')) as Snapshot
+}
+
+/**
+ * Hand-written files that name the mirrored `@shopify/app-bridge-react` version: the
+ * App Bridge sources (their JSDoc ships in the `.d.ts` files), AGENTS.md and the App
+ * Bridge docs page in every locale.
+ */
+function versionMentionFiles(): string[] {
+  const sources = readdirSync(path.join(repoRoot, 'src/lib/app-bridge'))
+    .filter((name) => name.endsWith('.ts'))
+    .map((name) => `src/lib/app-bridge/${name}`)
+  const locales = readdirSync(path.join(repoRoot, 'docs'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `docs/${entry.name}/app-bridge/index.md`)
+    .filter((file) => existsSync(path.join(repoRoot, file)))
+  return [...sources, 'AGENTS.md', 'docs/app-bridge/index.md', ...locales]
+}
+
+/**
+ * `app-bridge-react` followed, within a short stretch of non-digits (a closing backtick
+ * or link, a line break, a localized "(version "), by an x.y.z version. The version may
+ * end the line or be followed by punctuation.
+ */
+const VERSION_MENTION = /app-bridge-react[^\d]{0,90}?(\d+\.\d+\.\d+)(?![\d.]*\d)/g
+
+/** One per App Bridge docs page (11 locales), AGENTS.md and 9 App Bridge sources. */
+const MIN_VERSION_MENTIONS = 21
 
 /** ABT interfaces the wrappers depend on; their normalized text is hashed. */
 const HASHED_INTERFACES = [
@@ -122,24 +161,45 @@ describe('@shopify/app-bridge-types drift', () => {
     }
   })
 
+  it('names the mirrored @shopify/app-bridge-react version everywhere', () => {
+    const { appBridgeReact } = readSnapshot()
+    const mentions: { at: string; version: string }[] = []
+    const filesWithout: string[] = []
+    for (const file of versionMentionFiles()) {
+      const text = readFileSync(path.join(repoRoot, file), 'utf8')
+      const before = mentions.length
+      for (const match of text.matchAll(VERSION_MENTION)) {
+        const offset = match.index + match[0].length - match[1]!.length
+        const line = text.slice(0, offset).split('\n').length
+        mentions.push({ at: `${file}:${line}`, version: match[1]! })
+      }
+      if (mentions.length === before && !file.startsWith('src/')) filesWithout.push(file)
+    }
+    expect(filesWithout, 'These files no longer name the version; update the spec').toEqual([])
+    expect(mentions.length).toBeGreaterThanOrEqual(MIN_VERSION_MENTIONS)
+    const mismatches = mentions
+      .filter((mention) => mention.version !== appBridgeReact)
+      .map((mention) => `${mention.at} (${mention.version})`)
+    expect(
+      mismatches,
+      `abt-snapshot.json's appBridgeReact is ${appBridgeReact}; update these mentions to match`,
+    ).toEqual([])
+  })
+
   it('matches the reviewed interface snapshot', () => {
     const interfaces = Object.fromEntries(
       HASHED_INTERFACES.map((name) => [name, normalizedHash(interfaceBlock(name))]),
     )
     if (process.env.UPDATE_APP_BRIDGE_SNAPSHOT) {
-      const snapshot = {
+      // `appBridgeReact` is edited by hand when the wrappers are ported to a new version.
+      const snapshot: Snapshot = {
         appBridgeTypes: abtVersion,
-        appBridgeReact: MIRRORED_APP_BRIDGE_REACT,
+        appBridgeReact: readSnapshot().appBridgeReact,
         interfaces,
       }
       writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`)
     }
-    const recorded = JSON.parse(readFileSync(snapshotPath, 'utf8')) as {
-      appBridgeTypes: string
-      appBridgeReact: string
-      interfaces: Record<string, string>
-    }
-    expect(recorded.appBridgeReact).toBe(MIRRORED_APP_BRIDGE_REACT)
+    const recorded = readSnapshot()
     expect(
       interfaces,
       `An App Bridge interface changed since @shopify/app-bridge-types ${recorded.appBridgeTypes} (now ${abtVersion}). Review the wrappers in src/lib/app-bridge against the diff, then run \`UPDATE_APP_BRIDGE_SNAPSHOT=1 npx vitest run app-bridge-drift\``,

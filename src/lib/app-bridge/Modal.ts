@@ -1,10 +1,10 @@
 /// <reference types="@shopify/app-bridge-types" />
-import { defineComponent, h, nextTick, shallowRef, Teleport } from 'vue'
+import { h, nextTick, shallowRef, Teleport } from 'vue'
+import { defineOverlay } from './define.js'
 import { SaveBar } from './SaveBar.js'
 import { splitModalChildren } from './splitModalChildren.js'
 import { TitleBar } from './TitleBar.js'
-import type { ModalProps, OverlayComponent } from './types.js'
-import { useOverlaySync } from './useOverlaySync.js'
+import type { ModalProps } from './types.js'
 
 /**
  * Wrapper around the App Bridge `ui-modal` element. Mirrors `Modal` in
@@ -20,15 +20,9 @@ import { useOverlaySync } from './useOverlaySync.js'
  *
  * @see https://shopify.dev/docs/api/app-bridge-library/react-components/modal
  */
-export const Modal = /*@__PURE__*/ defineComponent({
-  name: 'ui-modal',
-  inheritAttrs: false,
-  props: {
-    open: { type: Boolean, default: false },
-  },
-  emits: ['show', 'hide', 'update:open'],
-  setup(props, { attrs, slots, emit }) {
-    const elRef = shallowRef<UIModalElement | null>(null)
+export const Modal = /*#__PURE__*/ defineOverlay<ModalProps, UIModalElement>({
+  tag: 'ui-modal',
+  setup({ elRef, slots }) {
     const target = shallowRef<HTMLElement | null>(null)
 
     const resolveTarget = (): void => {
@@ -36,7 +30,7 @@ export const Modal = /*@__PURE__*/ defineComponent({
       if (content && content !== target.value) target.value = content
     }
 
-    useOverlaySync('ui-modal', elRef, props, emit, {
+    return {
       // Place the content before the first show(), which copies it into the modal.
       beforeFirstSync: async () => {
         resolveTarget()
@@ -44,19 +38,18 @@ export const Modal = /*@__PURE__*/ defineComponent({
       },
       // Re-read in case App Bridge replaced `content` (UNVERIFIED whether it does).
       onShow: resolveTarget,
-    })
-
-    return () => {
-      const { titleBar, saveBar, content } = splitModalChildren(
-        slots.default?.() ?? [],
-        (type) => type === TitleBar,
-        (type) => type === SaveBar,
-      )
-      return h('ui-modal', { ...attrs, ref: elRef }, [
-        titleBar,
-        saveBar,
-        h('div', null, target.value ? [h(Teleport, { to: target.value }, content)] : []),
-      ])
+      children: () => {
+        const { titleBar, saveBar, content } = splitModalChildren(
+          slots.default?.() ?? [],
+          (type) => type === TitleBar,
+          (type) => type === SaveBar,
+        )
+        return [
+          titleBar,
+          saveBar,
+          h('div', null, target.value ? [h(Teleport, { to: target.value }, content)] : []),
+        ]
+      },
     }
   },
-}) as unknown as OverlayComponent<ModalProps, UIModalElement>
+})

@@ -394,7 +394,7 @@ jobs:
           else
             echo "react_changed=true" >> "$GITHUB_OUTPUT"
             # Without a types bump there is no diff and so no PR; surface it on the run.
-            echo "::warning title=@shopify/app-bridge-react ${REACT_LATEST}::The App Bridge wrappers mirror @shopify/app-bridge-react ${REACT_MIRRORED}. Diff build/esm/components/*.js between the two versions, port any behavior change, then update MIRRORED_APP_BRIDGE_REACT and the snapshot (src/lib/__tests__/app-bridge-drift.spec.ts)."
+            echo "::warning title=@shopify/app-bridge-react ${REACT_LATEST}::The App Bridge wrappers mirror @shopify/app-bridge-react ${REACT_MIRRORED}. Diff build/esm/components/*.js between the two versions, port any behavior change, then update appBridgeReact in src/lib/app-bridge/abt-snapshot.json; src/lib/__tests__/app-bridge-drift.spec.ts then lists every file that still names the old version."
           fi
 
       - name: Install latest @shopify/app-bridge-types
@@ -473,7 +473,7 @@ jobs:
           {
             if [ "${{ steps.versions.outputs.react_changed }}" = "true" ]; then
               echo "> [!WARNING]"
-              echo "> **\`@shopify/app-bridge-react\` is at \`${{ steps.versions.outputs.react_latest }}\`**; the wrappers mirror \`${{ steps.versions.outputs.react_mirrored }}\`. Diff \`build/esm/components/*.js\` between the two versions and port any behavior change, then update \`MIRRORED_APP_BRIDGE_REACT\` and the snapshot."
+              echo "> **\`@shopify/app-bridge-react\` is at \`${{ steps.versions.outputs.react_latest }}\`**; the wrappers mirror \`${{ steps.versions.outputs.react_mirrored }}\`. Diff \`build/esm/components/*.js\` between the two versions and port any behavior change, then update \`appBridgeReact\` in \`src/lib/app-bridge/abt-snapshot.json\`; the App Bridge drift spec (\`src/lib/__tests__/app-bridge-drift.spec.ts\`) then lists every file that still names the old version."
               echo ""
             fi
             echo "Automated bump of \`@shopify/app-bridge-types\` from \`${{ steps.versions.outputs.current }}\` to \`${{ steps.versions.outputs.latest }}\` (\`@shopify/app-bridge-react\` latest: \`${{ steps.versions.outputs.react_latest }}\`)."

@@ -149,6 +149,22 @@ describe('Modal', () => {
     expect(el.content.querySelector('p.body')?.textContent).toBe('Count 2')
   })
 
+  it('moves the content when the element has a new content node at show', async () => {
+    const wrapper = mount(Modal, { slots: { default: () => h('p', { class: 'body' }, 'Body') } })
+    const el = wrapper.element as unknown as ModalStub
+    await flushPromises()
+    const first = el.content
+    expect(first.querySelector('p.body')).not.toBeNull()
+
+    const second = document.createElement('div')
+    el.content = second
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(el.show).toHaveBeenCalledTimes(1)
+    expect(second.querySelector('p.body')?.textContent).toBe('Body')
+    expect(first.querySelector('p.body')).toBeNull()
+  })
+
   it('places the content before the first show()', async () => {
     let textAtShow: string | null | undefined
     const wrapper = mount(Modal, {
@@ -302,6 +318,22 @@ describe('SaveBar', () => {
 
     await wrapper.setProps({ discardConfirmation: false })
     expect(el.discardConfirmation).toBe(false)
+  })
+
+  it('applies open before discardConfirmation when both change (open declared before extra props)', async () => {
+    const wrapper = mount(SaveBar, { props: { open: false, discardConfirmation: false } })
+    const el = wrapper.element as unknown as SaveBarStub
+    await flushPromises()
+    el.log.length = 0
+
+    await wrapper.setProps({ open: true, discardConfirmation: true })
+    await wrapper.setProps({ discardConfirmation: false, open: false })
+    expect(el.log).toEqual([
+      'show()',
+      'discardConfirmation=true',
+      'hide()',
+      'discardConfirmation=false',
+    ])
   })
 
   it('treats a bare attribute (empty string) as true', async () => {

@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { AppWindow, Modal, SaveBar } from '../app-bridge'
+import { MISSING_TAG_WARNING_DELAY as WARNING_DELAY } from '../app-bridge/useOverlaySync'
 import {
   defineModalStub,
   defineSaveBarStub,
@@ -14,8 +15,6 @@ import {
 // `ui-modal` and `ui-save-bar` are defined mid-test, `s-app-window` never is.
 //
 // Wrappers are attached to the document so that `customElements.define` upgrades them.
-
-const WARNING_DELAY = 3000
 
 let warn: MockInstance<typeof console.warn>
 
