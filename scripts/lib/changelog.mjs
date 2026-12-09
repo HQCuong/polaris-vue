@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fail, repoRoot } from './cli.mjs'
 
 /** Keep a Changelog's subsection order. */
-export const KINDS = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security']
+const KINDS = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security']
 
 /** Absolute path of the repo's CHANGELOG.md. */
 export const changelogPath = path.join(repoRoot, 'CHANGELOG.md')
@@ -52,7 +52,7 @@ export function releaseNotes(text, version) {
  * @param {string} kind one of `KINDS`
  * @param {string} entry
  */
-export function withEntry(text, kind, entry) {
+function withEntry(text, kind, entry) {
   if (!KINDS.includes(kind)) fail(`kind must be one of ${KINDS.join(', ')}`)
   if (!entry) fail('usage: add <kind> <entry>')
   const lines = text.split('\n')

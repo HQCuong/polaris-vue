@@ -1,5 +1,5 @@
 {
-  "appBridgeTypes": "0.7.4",
+  "appBridgeTypes": "0.7.5",
   "appBridgeReact": "4.3.0",
   "interfaces": {
     "AppBridgeElements": "f34d704bd437bdb51b73102c6a235f153a47ce42e55fe1c59c7c2316e8f53c49",
