@@ -36,7 +36,8 @@ function generate(): void {
 
 ## 示例 {#examples}
 
-这些示例依据 Shopify 的文档编写，尚未在真实的后台中测试。
+这些示例于 2026-12-09 在真实的 Shopify 后台中运行过，应用的后端（`/api/...`）使用了模拟数据。
+示例下方的说明会指出在那里无法检查的内容。
 每个示例都在 `onMounted()` 或事件处理函数中调用 `useAppBridge()`，因此也适用于
 服务端渲染。
 
@@ -102,6 +103,8 @@ async function chooseProducts(): Promise<void> {
   `filter.archived` 设为 `false` 会隐藏草稿和已归档的产品（`ResourcePickerOptions`）。
 - `action: 'select'` 设置标题中的动词：向列表追加内容时用 “add”，为某个目的而选择
   或替换所选内容时用 “select”。
+
+在后台中未检查：选择产品，因为测试店铺里没有产品。
 
 ### 选择你应用自己的记录 {#example-picker}
 
@@ -275,6 +278,8 @@ export function showLoadingDuringNavigation(router: Router): void {
   （[Loading API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/loading-api)）。
 - `afterEach` 在被取消的导航时也会运行，`onError` 则覆盖加载失败的页面。
 
+在后台中未检查：加载指示器本身是否显示。
+
 ### 向你的后端发送请求 {#example-authenticated-fetch}
 
 用于带着商家的会话，从你自己的服务器加载数据。
@@ -327,6 +332,8 @@ onBeforeUnmount(() => {
   （[ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)）。
 - 只把 ID 令牌发送给你自己的后端，并在那里验证它们（同一页面）。另请参阅
   [与后端通信](/zh/guide/shopify-embedded-app#_4-talk-to-your-backend)。
+
+在后台中检查过：请求带有令牌（`Authorization: Bearer ...`）。未检查：WebSocket 部分。
 
 ### 来自 config 的店铺和语言区域 {#example-config}
 
@@ -490,6 +497,8 @@ async function requestScope(): Promise<void> {
   （[Scopes API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/scopes-api)）。
 - 你请求的范围必须在应用配置中声明为可选。必需的范围无法撤销（`Scopes`）。
 
+在后台中未检查：授予权限范围，因为测试应用没有把它声明为可选。
+
 ### 在后台中创建或编辑资源 {#example-intents}
 
 用于让商家在后台自己的界面中创建或编辑 Shopify 资源，而无需在你的应用中构建该表单。
@@ -540,6 +549,8 @@ async function editProduct(): Promise<void> {
 - 编辑产品时，Shopify 建议先检查 `hasOnlyDefaultVariant`，当产品有多个变体时使用
   `shopify/ProductVariant`（同一页面）。
 
+在后台中检查过：创建折扣的界面已打开。未检查：完成创建，以及编辑产品。
+
 ### 成功之后请求评价 {#example-review-request}
 
 在顺利完成的工作流结束时使用，例如发送了第一次营销活动之后。
@@ -563,6 +574,8 @@ export async function askForReview(): Promise<void> {
   （[Reviews API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/reviews-api)）。
 - 该 modal 在 60 天内最多显示一次，365 天内最多显示三次，并且在移动端、安装后 24 小时内
   或商家已评价该应用之后都不会显示。`code` 给出原因，例如 `'cooldown-period'`（同一页面）。
+
+在后台中检查过：`askForReview()` 已 resolve。未检查：评价对话框本身。
 
 ### 处理支持按钮 {#example-support-handler}
 
@@ -596,6 +609,8 @@ onBeforeUnmount(() => {
   （[Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api)）。
 - 应用需要一个 Support link 扩展，指向你应用中的某个页面。“没有这个扩展，支持回调会被忽略”
   （同一页面）。
+
+在后台中未检查：测试应用没有 Support link extension。
 
 ### 适配 Shopify Mobile {#example-environment}
 
@@ -635,6 +650,8 @@ onMounted(() => {
 - App Bridge 会把 `--shopify-safe-area-inset-bottom` 设为覆盖在你应用底部的宿主界面的高度。
   固定定位的元素不会被自动移动，因此要像 Shopify 的示例那样，把该变量加到它们的 `bottom` 偏移中
   （同一页面）。
+
+在后台中检查过：仅在桌面端。
 
 ### 扫描条形码 {#example-scanner}
 
@@ -695,6 +712,8 @@ async function scan(): Promise<void> {
 - 只在移动端和 POS 上显示按钮是这个示例的选择：Scanner API 使用设备相机，
   而 Shopify 是针对 POS 来描述它的。
 
+在后台中未检查：扫描需要摄像头、Shopify Mobile 或 Shopify POS。
+
 ### 向 Sidekick 询问你的数据 {#example-sidekick}
 
 用于让商家请 Sidekick 解释你的应用所显示的内容，例如一份报告。
@@ -751,6 +770,8 @@ async function ask(): Promise<void> {
 - 面板打开或关闭时，App Bridge 会在 `window` 上派发 `shopify:sidekick:visibilitychange`，
   但在 Shopify 移动应用中不会（同一页面）。
 
+在后台中未检查：启动 Sidekick。
+
 ### 检查主题应用嵌入是否已开启 {#example-app-extensions}
 
 用于设置页面，在你的主题应用嵌入尚未启用时告知商家。
@@ -791,6 +812,8 @@ onMounted(async () => {
   （[App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)）。
 - 激活数据只来自店铺已发布的主题（同一页面）。
 
+在没有主题应用扩展的情况下于后台中检查，所以只看到了“尚未开启”的情形。
+
 ### 把 Web Vitals 发送到你的监控服务 {#example-web-vitals}
 
 用于在你自己的监控服务中跟踪应用的真实性能。
@@ -821,6 +844,8 @@ onBeforeUnmount(() => {
   `name`、`value` 和 `id`；`null` 会取消注册。Shopify 的示例还会用
   `navigator.sendBeacon` 发送它们
   （[Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)）。
+
+在后台中未检查：5 秒内没有收到 Web Vitals 报告。
 
 ## API {#reference}
 

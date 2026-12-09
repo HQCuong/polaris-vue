@@ -109,7 +109,11 @@ các type `polaris-vue-elements/elements` nếu bạn dùng chúng:
 ```
 
 Nó định type cho `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` và
-`s-app-nav`. Các attribute `variant`, `tone` và `loading` của `<button>` và `<a>` có sẵn trong
+`s-app-nav`, và cho phép một `<s-link>` thô nhận `rel="home"`, điều Shopify nêu cho các link
+bên trong `<s-app-nav>`. `SLink` không nhận `rel`: nó không phải là prop của Polaris. Trong một
+file import `SLink`, vue-tsc kiểm tra `<s-link>` thô như `SLink`, nên `rel="home"` ở đó vẫn là lỗi type:
+hãy đặt app nav trong một component không import `SLink`.
+Các attribute `variant`, `tone` và `loading` của `<button>` và `<a>` có sẵn trong
 chính `polaris-vue-elements/app-bridge`, nên phần tử con của `SaveBar` và `TitleBar` qua kiểm
 tra type mà không cần các type này.
 `s-page` được định type bởi `polaris-vue-elements/elements`.

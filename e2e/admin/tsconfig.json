@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
     "jsx": "preserve",
     "types": ["node"],
     "paths": {
@@ -16,5 +17,5 @@
       "polaris-vue-elements": ["../../src/lib/index.ts"]
     }
   },
-  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "*.config.ts"]
+  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "*.config.ts", "mock-api.ts"]
 }

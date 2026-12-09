@@ -36,7 +36,7 @@ function generate(): void {
 
 ## Examples {#examples}
 
-ये examples Shopify के documentation के अनुसार हैं और अभी live admin में test नहीं किए गए हैं।
+ये examples 2026-12-09 को live Shopify admin में चलाए गए थे, app का backend (`/api/...`) mock किया गया था। example के नीचे के note में लिखा है कि वहाँ क्या जाँचा नहीं जा सका।
 इनमें से हर एक `useAppBridge()` को `onMounted()` या किसी event handler के अंदर call करता है, इसलिए यह server-side rendering के साथ भी काम करता है।
 
 ### Resource picker से products चुनें {#example-resource-picker}
@@ -97,6 +97,8 @@ async function chooseProducts(): Promise<void> {
 - Merchant के cancel करने पर picker "rather than an empty array" (खाली array के बजाय) `undefined` लौटाता है, इसलिए उसे स्पष्ट रूप से जाँचें ([Resource Picker API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/resource-picker-api))।
 - `selectionIds` edit workflows के लिए products को, और हर product के variants को, पहले से चुन देता है। `multiple: 5` चयन की सीमा तय करता है; `type: 'product'` के साथ merchant फिर भी एक product के कई variants चुन सकता है। `false` पर सेट `filter.draft` और `filter.archived` draft और archived products को छिपाते हैं (`ResourcePickerOptions`)।
 - `action: 'select'` title में क्रिया तय करता है: सूची में जोड़ने के लिए "add", किसी उद्देश्य से चुनने या चयन बदलने के लिए "select"।
+
+Admin में जाँचा नहीं गया: products चुनना, क्योंकि test store में कोई product नहीं था।
 
 ### अपने app के records चुनें {#example-picker}
 
@@ -258,6 +260,8 @@ export function showLoadingDuringNavigation(router: Router): void {
 - `showLoadingDuringNavigation(router)` को एक बार call करें, जहाँ आप router बनाते हैं। Shopify Loading API के उपयोगों में "page transitions or route changes" (page transitions या route changes) गिनाता है ([Loading API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/loading-api))।
 - `afterEach` रद्द हुए navigations पर भी चलता है, और `onError` उस page को कवर करता है जो लोड नहीं हो पाता।
 
+Admin में जाँचा नहीं गया: loading indicator खुद दिखा या नहीं।
+
 ### आपके backend को requests {#example-authenticated-fetch}
 
 इसे अपने server से merchant के session के साथ data लोड करने के लिए इस्तेमाल करें।
@@ -306,6 +310,8 @@ onBeforeUnmount(() => {
 
 - App Bridge का fetch interceptor "automatically includes the ID token in the `Authorization` header for requests to your app's domain" (आपके app के domain की requests के लिए `Authorization` header में ID token अपने आप शामिल करता है)। `shopify.idToken()` को ख़ुद वहीं call करें जहाँ interceptor लागू नहीं होता, जैसे WebSocket, जो Shopify का अपना example है ([ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api))।
 - ID tokens केवल अपने backend को भेजें, और वहीं उन्हें verify करें (उसी page से)। यह भी देखें [अपने backend से बात करें](/hi/guide/shopify-embedded-app#_4-talk-to-your-backend)।
+
+Admin में जाँचा गया: request के साथ token गया (`Authorization: Bearer ...`)। जाँचा नहीं गया: WebSocket वाला हिस्सा।
 
 ### Config से shop और locale {#example-config}
 
@@ -462,6 +468,8 @@ async function requestScope(): Promise<void> {
 - `query()` `granted`, `required` और `optional` scopes लौटाता है। `request()` एक permission grant modal खोलता है और `result` (`'granted-all'` या `'declined-all'`) और अपडेट किए गए `detail` के साथ resolve होता है ([Scopes API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/scopes-api))।
 - आप जो scopes माँगते हैं उन्हें आपके app configuration में optional के रूप में declare किया जाना चाहिए। Required scopes वापस नहीं लिए जा सकते (`Scopes`)।
 
+Admin में जाँचा नहीं गया: scope देना, क्योंकि test app ने उसे optional के रूप में declare नहीं किया है।
+
 ### Admin में resource बनाएँ या edit करें {#example-intents}
 
 इसे merchant को Shopify resource को admin की अपनी screens में बनाने या edit करने देने के लिए इस्तेमाल करें, बिना अपने app में वह form बनाए।
@@ -507,6 +515,8 @@ async function editProduct(): Promise<void> {
 - `invoke()` `action:type` और `value` (edit करने वाला GID) और `data` जैसे options लेता है। Discount को `data.type` चाहिए। यह एक activity में resolve होता है जिसका `complete` promise response देता है: `code` `'ok'` होता है जब merchant ने काम पूरा किया, `'closed'` जब उसने workflow बंद कर दिया, और विफलता पर `message` के साथ `'error'` ([Intents API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/intents-api))।
 - Product edit करने के लिए, Shopify पहले `hasOnlyDefaultVariant` जाँचने और product में variants होने पर `shopify/ProductVariant` इस्तेमाल करने का सुझाव देता है (उसी page से)।
 
+Admin में जाँचा गया: create-discount screen खुली। जाँचा नहीं गया: उसे पूरा करना, और product edit करना।
+
 ### Success के बाद review माँगें {#example-review-request}
 
 इसे ऐसे workflow के अंत में इस्तेमाल करें जो अच्छा रहा, जैसे पहला campaign भेजा जाना।
@@ -527,6 +537,8 @@ export async function askForReview(): Promise<void> {
 
 - Shopify: "It's better to request a review at the end of a successful workflow than when a merchant first opens your app" (review माँगना तब बेहतर है जब successful workflow ख़त्म हो, बजाय इसके कि merchant पहली बार आपका app खोले)। इसे "Review us" button से call न करें: rate limits modal को रोक सकती हैं, और button टूटा हुआ लगेगा ([Reviews API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/reviews-api))।
 - Modal 60 दिनों में अधिकतम एक बार और 365 दिनों में तीन बार दिखता है, और कभी mobile पर, install के 24 घंटे के भीतर, या merchant के app को review करने के बाद नहीं दिखता। `code` कारण बताता है, जैसे `'cooldown-period'` (उसी page से)।
+
+Admin में जाँचा गया: `askForReview()` resolve हुआ। जाँचा नहीं गया: review dialog खुद।
 
 ### Support button को handle करें {#example-support-handler}
 
@@ -558,6 +570,8 @@ onBeforeUnmount(() => {
 
 - Handler को एक बार register करें, जैसे `App.vue` में। `null` उसे unregister करता है ([Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api))।
 - App को एक Support link extension चाहिए जो आपके app के किसी page की ओर इशारा करे। "Without this extension, the support callback is ignored" (इस extension के बिना support callback को अनदेखा किया जाता है) (उसी page से)।
+
+Admin में जाँचा नहीं गया: test app में Support link extension नहीं है।
 
 ### Shopify Mobile के अनुसार ढलें {#example-environment}
 
@@ -594,6 +608,8 @@ onMounted(() => {
 
 - `shopify.environment` में `mobile`, `embedded`, `pos` और `intent` हैं, सब synchronous booleans ([Environment API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/environment-api))।
 - App Bridge `--shopify-safe-area-inset-bottom` को आपके app के निचले हिस्से पर host UI की ऊँचाई पर सेट करता है। Fixed elements आपके लिए नहीं हिलाए जाते, इसलिए उनके `bottom` offset में यह variable जोड़ें, जैसा Shopify का example करता है (उसी page से)।
+
+Admin में सिर्फ़ desktop पर जाँचा गया।
 
 ### Barcode scan करें {#example-scanner}
 
@@ -649,6 +665,8 @@ async function scan(): Promise<void> {
 - `shopify:admin/api/graphql.json` को Direct API access चाहिए; देखें [अपने backend से बात करें](/hi/guide/shopify-embedded-app#_4-talk-to-your-backend)।
 - Button को केवल mobile और POS पर दिखाना इस example का अपना चुनाव है: Scanner API device के camera का इस्तेमाल करती है, और Shopify उसे POS के लिए बताता है।
 
+Admin में जाँचा नहीं गया: scan करने के लिए camera, Shopify Mobile या Shopify POS चाहिए।
+
 ### अपने data के बारे में Sidekick से पूछें {#example-sidekick}
 
 इसे merchant को Sidekick से यह समझाने के लिए कहने देने के लिए इस्तेमाल करें कि आपका app क्या दिखाता है, जैसे कोई report।
@@ -703,6 +721,8 @@ async function ask(): Promise<void> {
 - दूसरे errors Shopify के prompt भेजने के बाद आ सकते हैं, इसलिए "don't retry those errors automatically" (उन errors को अपने आप दोबारा try न करें) (उसी page से)।
 - जब panel खुलता या बंद होता है, तब App Bridge `window` पर `shopify:sidekick:visibilitychange` dispatch करता है, लेकिन Shopify mobile app में नहीं (उसी page से)।
 
+Admin में जाँचा नहीं गया: Sidekick खोलना।
+
 ### जाँचें कि theme app embed चालू है {#example-app-extensions}
 
 इसे setup page पर इस्तेमाल करें, ताकि merchant को बताया जा सके कि आपका theme app embed अभी active नहीं है।
@@ -741,6 +761,8 @@ onMounted(async () => {
 - `app.extensions()` app के extensions की सूची देता है। Theme app extension के लिए, हर activation एक block या embed है जिसमें `handle` और `'active'`, `'available'` या `'unavailable'` में से एक `status` होता है ([App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api))।
 - Activation data केवल store की published theme से आता है (उसी page से)।
 
+Admin में theme app extension के बिना जाँचा गया, इसलिए सिर्फ़ "not active" वाला मामला दिखा।
+
 ### Web Vitals को अपनी monitoring में भेजें {#example-web-vitals}
 
 इसे अपने app की real-world performance को अपनी monitoring service में track करने के लिए इस्तेमाल करें।
@@ -768,6 +790,8 @@ onBeforeUnmount(() => {
 ```
 
 - `onReport` एक callback register करता है जो LCP, CLS और INP जैसे `metrics` पाता है, हर एक में `name`, `value` और `id` होते हैं; `null` उसे unregister करता है। Shopify का example उन्हें `navigator.sendBeacon` से भी भेजता है ([Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api))।
+
+Admin में जाँचा नहीं गया: 5 सेकंड के भीतर कोई Web Vitals report नहीं आया।
 
 ## API {#reference}
 

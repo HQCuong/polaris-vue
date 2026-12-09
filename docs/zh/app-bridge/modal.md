@@ -90,7 +90,7 @@ async function toggle(): Promise<void> {
 
 ## 示例 {#examples}
 
-这些示例依据 Shopify 的文档编写，尚未在真实的后台中测试。
+这些示例于 2026-12-09 在真实的 Shopify 后台中运行过，应用的后端（`/api/...`）使用了模拟数据。
 
 ### 确认破坏性操作 {#example-confirm-delete}
 

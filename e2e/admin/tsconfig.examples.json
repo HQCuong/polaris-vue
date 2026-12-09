@@ -1,0 +1,17 @@
+{
+  // The docs examples again, under strictTemplates (unknown props, events and tags are
+  // errors). Raw <s-*> tags are typed by the two `elements` entries, as an app opts in to
+  // them; `dataAttributes` lets vue-tsc accept data-* attributes such as data-save-bar.
+  "extends": "./tsconfig.json",
+  "include": [
+    "env.d.ts",
+    "src/examples/**/*.ts",
+    "src/examples/**/*.vue",
+    "../../src/lib/generated/elements.ts",
+    "../../src/lib/app-bridge/elements.ts"
+  ],
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}

@@ -91,8 +91,12 @@ test.describe('Modal', () => {
     const { app, page } = admin
     await app.getByTestId('open-modal').click()
     await admin.frameWith(BODY)
-    await page.keyboard.press('Escape')
-    await expect(app.getByTestId('modal-open')).toHaveText('false')
+    // The key press can land before the admin has moved focus into the modal (it failed
+    // that way in full-suite runs on 2026-12-09), so press again until the modal closes.
+    await expect(async () => {
+      await page.keyboard.press('Escape')
+      await expect(app.getByTestId('modal-open')).toHaveText('false', { timeout: 2_000 })
+    }).toPass({ timeout: 20_000 })
     await expect(app.getByTestId('modal-hide-count')).toHaveText('1')
   })
 

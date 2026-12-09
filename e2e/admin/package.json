@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite build && vite preview",
-    "type-check": "vue-tsc --noEmit -p tsconfig.json",
+    "examples": "node scripts/extract-examples.mjs",
+    "examples:check": "node scripts/extract-examples.mjs --check",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json && npm run type-check:strict-examples",
+    "type-check:strict-examples": "vue-tsc --noEmit -p tsconfig.examples.json",
     "e2e:login": "playwright test --project=setup",
     "e2e": "playwright test --project=admin",
     "e2e:report": "playwright show-report"

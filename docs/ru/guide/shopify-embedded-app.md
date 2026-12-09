@@ -276,6 +276,22 @@ Shopify описаны ссылки, `open('/settings', '_self')` и History API
 Об элементе `ui-save-bar`, привязанном к `v-model:open`, читайте в
 [`SaveBar`](/ru/app-bridge/save-bar).
 
+При `strictTemplates` в vue-tsc атрибут `data-save-bar` на `<form>` — ошибка типов
+(TS2353, "'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"), как и любой атрибут `data-*`
+на нативном элементе. Инструменты Vue принимают их, если указать шаблон в
+`dataAttributes`, который «задаёт список шаблонов атрибутов, которые считаются атрибутами `data-*`, и для них
+проверка типов пропускается»
+([Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)):
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## Дальнейшие шаги {#next-steps}
 
 - Просмотрите [все компоненты](/ru/components/) и прочитайте [Особенности и подводные камни](/ru/guide/quirks).

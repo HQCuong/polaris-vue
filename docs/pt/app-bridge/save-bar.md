@@ -43,7 +43,8 @@ Para um formulário, o atributo `data-save-bar` do
 
 ## Exemplos {#examples}
 
-Estes exemplos seguem a documentação da Shopify e ainda não foram testados em um admin real.
+Estes exemplos foram executados em um admin real da Shopify em 2026-12-09, com o backend do app
+(`/api/...`) simulado. Uma nota abaixo de um exemplo diz o que não pôde ser verificado lá.
 
 ### Página de configurações com uma barra de salvamento {#example-settings-form}
 
@@ -282,15 +283,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -326,16 +330,28 @@ async function deleteProduct(): Promise<void> {
   rota, a barra de endereço do admin mantém a página anterior, e um recarregamento a abre. O
   `push()` do Vue Router conta como uma mudança de rota
   ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Os dois casos da Shopify: se o lojista deve decidir, espere
-  `shopify.saveBar.leaveConfirmation()`; se a navegação encerra a edição, espere
-  `shopify.saveBar.hide(id)` primeiro. O guard acima também oculta a barra depois que o lojista
-  confirma, para que a barra tenha sumido antes de a rota mudar.
-- `leaveConfirmation()` "resolve quando o lojista confirma ou quando nenhuma barra de salvamento está
-  visível". A Shopify não diz o que acontece quando o lojista escolhe ficar; o guard
-  continua então esperando, e uma navegação posterior o substitui.
+- Os dois casos da Shopify: se a navegação encerra a edição, espere
+  `shopify.saveBar.hide(id)` primeiro, como `deleteProduct` faz; se o lojista deve decidir,
+  use `shopify.saveBar.leaveConfirmation()`. Shopify: "A promessa é resolvida quando nenhuma
+  barra de salvamento está visível ou quando o lojista confirma que sai sem salvar as
+  edições. Confirmar executa o seu handler de **Discard** e oculta a barra de salvamento.
+  Se o lojista cancelar, ou quando o admin da Shopify sacudir uma barra de salvamento
+  visível na web, a promessa fica pendente e não é rejeitada nem resolvida com `false`. O
+  código depois de `await` não é executado"
+  ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- O guard chama `leaveConfirmation()`, mas não espera o resultado. Com uma barra de
+  salvamento visível na web, o admin sacode a barra e a promessa fica pendente, então um
+  guard que esperasse também deixaria a navegação parada. Em vez disso, o guard cancela a
+  navegação (`return false`), e o lojista salva ou descarta antes de navegar de novo. Os
+  handlers de `catch` servem apenas para erros inesperados.
+- Visto no admin na web: nenhum diálogo apareceu, e a navegação foi cancelada. Depois de
+  Discard, navegar de novo funcionou.
 - `SaveBar` oculta a barra quando é desmontado, mas isso acontece depois da mudança de rota. Shopify:
   "Não conte com a remoção do elemento `<ui-save-bar>` ou do formulário da página para ocultar a
   barra de salvamento."
+
+Não verificado no admin: o lojista confirmar que quer sair, já que nenhum diálogo apareceu na
+web; o Shopify Mobile não foi testado.
 
 ### Um formulário com data-save-bar {#example-data-save-bar}
 
@@ -502,6 +518,8 @@ function onReset(): void {
   ([How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - O seletor de recursos retorna `undefined` quando o lojista cancela, então `picked?.[0]` é
   `undefined` e nada muda.
+
+Não verificado no admin: escolher um produto, porque a loja de teste não tinha produtos.
 
 ### Barra de salvamento em um AppWindow {#example-save-bar-in-app-window}
 

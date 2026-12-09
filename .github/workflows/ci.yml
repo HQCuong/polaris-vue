@@ -22,6 +22,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/admin/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -54,6 +57,16 @@ jobs:
       # strictTemplates. The tests above check the sources, not the package.
       - name: Packed package type-checks in a consumer
         run: npm run check:packed
+
+      # The App Bridge docs examples, as e2e/admin/src/examples copies them (the unit tests
+      # check that the copies match the docs), must type-check in the admin E2E harness,
+      # also under strictTemplates. Only the harness's packages are installed, without
+      # install scripts or browsers; the admin E2E itself needs a store and runs locally.
+      - name: Install the admin E2E harness packages
+        run: npm ci --prefix e2e/admin --ignore-scripts --no-audit --no-fund
+
+      - name: Type-check the docs examples
+        run: npm run type-check --prefix e2e/admin
 
       # Same freshness check release.yml runs, so a PR can't pass here and then fail the release.
       - name: Verify generated code is up to date

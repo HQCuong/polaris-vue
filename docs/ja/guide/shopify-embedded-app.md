@@ -270,6 +270,22 @@ await shopify.modal.hide('reset-modal')
 `v-model:open` にバインドした `ui-save-bar` 要素については、
 [`SaveBar`](/ja/app-bridge/save-bar) を参照してください。
 
+vue-tsc の `strictTemplates` では、`<form>` の `data-save-bar` は型エラー（TS2353、
+"'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"）になり、ネイティブ要素の
+`data-*` 属性もすべて同様です。Vue のツールは、そのパターンを `dataAttributes` に列挙すれば受け付けます。
+`dataAttributes` は "specifies a list of attribute patterns to be treated as `data-*`
+attributes, skipping type-checking for them"（`data-*` 属性として扱う属性パターンの一覧を指定し、それらの型チェックをスキップする）とされています
+（[Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)）：
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## 次のステップ {#next-steps}
 
 - [すべてのコンポーネント](/ja/components/)を見て、[既知の注意点](/ja/guide/quirks)を読んでください。

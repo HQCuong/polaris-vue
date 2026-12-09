@@ -35,11 +35,17 @@ import { NavMenu } from 'polaris-vue-elements/app-bridge'
 `Link` 放进 `NavMenu`
 （[Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)）。
 在后台中，`RouterLink` 项通过 Vue Router 导航而不会重新加载应用，而普通的 `<a>` 项会重新加载应用
-（2026-11-30 通过本项目的[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)观察到）。`<s-app-nav>` 项同样是通过重新加载应用来打开其路由，而不是经由 Vue Router，尽管 Shopify 的 app nav 参考文档称链接导航时“不会整页重新加载”（2026-12-01 观察到）。
+（2026-11-30 通过本项目的[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)观察到）。
+对于 `<s-app-nav>` 项，Shopify 的
+[app nav 参考文档](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)
+写道：“如果应用的客户端路由处理了这次点击，导航就不会整页重新加载。否则，Shopify 后台会在该路由处
+重新加载你的应用。”
+在使用 Vue Router（`createWebHistory`）的应用中，`<s-app-nav>` 项会在其路由处重新加载应用
+（2026-12-01 和 2026-12-09 观察到）。
 
 ## 示例 {#examples}
 
-这些示例依据 Shopify 的文档编写，尚未在真实的后台中测试。
+这些示例于 2026-12-09 在真实的 Shopify 后台中运行过，应用的后端（`/api/...`）使用了模拟数据。
 
 ### 基于 Vue Router 路由的应用导航 {#example-app-nav-routes}
 
@@ -220,6 +226,6 @@ async function createTemplate(): Promise<void> {
 
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
-| `href` | `string` (必填) | 导航项的路径，是应用内的相对路径，例如 `/products` 或 `/settings`。点击后应用会导航到该路由而不重新加载整个页面；它应与应用路由中的某个路由匹配。 |
+| `href` | `string` (必填) | 导航项的路径，是应用内的相对路径，例如 `/products` 或 `/settings`。点击后应用会导航到该路由：如果应用的客户端路由处理了这次点击，就不会整页重新加载，否则后台会在该路由处重新加载应用（[app nav 参考文档](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)）。它应与应用路由中的某个路由匹配。 |
 | `rel` | `"home"` | 将该链接标记为应用的默认着陆页。该链接会在导航菜单中隐藏，并且只应有一个链接带有 `rel="home"`。 |
 | `children` | `string` | 导航项显示的标签。类型建议使用简短的标签（一到两个词），用名词说明目的地，例如 "Products" 或 "Settings"。 |

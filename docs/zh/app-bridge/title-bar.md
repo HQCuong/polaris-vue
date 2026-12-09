@@ -16,7 +16,7 @@ modal 的页眉和页脚。它的子元素是 `<button>` 和 `<a>` 元素；`ui-
 
 ## 示例 {#examples}
 
-这些示例依据 Shopify 的文档编写，尚未在真实的后台中测试。
+这些示例于 2026-12-09 在真实的 Shopify 后台中运行过，应用的后端（`/api/...`）使用了模拟数据。
 
 ### modal 中的标题和操作 {#example-title-bar-in-modal}
 

@@ -107,7 +107,10 @@ vue({
 }
 ```
 
-これは `ui-modal`、`ui-save-bar`、`ui-title-bar`、`ui-nav-menu`、`s-app-window`、`s-app-nav` に型を付けます。
+これは `ui-modal`、`ui-save-bar`、`ui-title-bar`、`ui-nav-menu`、`s-app-window`、`s-app-nav` に型を付け、さらに生の `<s-link>` が `rel="home"` を受け取れるようにします。これは Shopify が `<s-app-nav>` 内のリンクについて
+記載している属性です。`SLink` は `rel` を受け取りません。Polaris の prop ではないためです。
+`SLink` を import しているファイルでは、vue-tsc は生の `<s-link>` を `SLink` として検査するため、そこでは `rel="home"` は
+依然として型エラーになります。アプリナビゲーションは `SLink` を import しないコンポーネントに置いてください。
 `<button>` と `<a>` の `variant`、`tone`、`loading` 属性は `polaris-vue-elements/app-bridge` 自体に含まれるため、
 `SaveBar` と `TitleBar` の子要素はこの型がなくても型チェックを通ります。
 `s-page` には `polaris-vue-elements/elements` が型を付けます。

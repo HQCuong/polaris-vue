@@ -91,7 +91,8 @@ page describe it for the Polaris `s-modal` element. For `ui-modal`, call the ele
 
 ## Examples {#examples}
 
-These examples follow Shopify's documentation and have not yet been tested in a live admin.
+These examples were run in a live Shopify admin on 2026-12-09, with the app's backend
+(`/api/...`) mocked.
 
 ### Confirm a destructive action {#example-confirm-delete}
 

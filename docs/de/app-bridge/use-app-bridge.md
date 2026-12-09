@@ -36,7 +36,8 @@ Das globale `shopify` direkt zu verwenden, wie es die Anleitung zu eingebetteten
 
 ## Beispiele {#examples}
 
-Diese Beispiele folgen der Dokumentation von Shopify und wurden noch nicht in einem Live-Adminbereich getestet.
+Diese Beispiele wurden am 2026-12-09 in einem Live-Shopify-Adminbereich ausgeführt, wobei das Backend der App
+(`/api/...`) simuliert wurde. Ein Hinweis unter einem Beispiel nennt, was dort nicht geprüft werden konnte.
 Jedes ruft `useAppBridge()` innerhalb von `onMounted()` oder eines Event-Handlers auf und funktioniert daher auch
 mit Server-Side-Rendering.
 
@@ -105,6 +106,8 @@ async function chooseProducts(): Promise<void> {
   Entwürfe und archivierte Produkte aus (`ResourcePickerOptions`).
 - `action: 'select'` legt das Verb im Titel fest: "add" (hinzufügen) zum Anhängen an eine Liste, "select" (auswählen) zum
   Auswählen für einen Zweck oder zum Ersetzen einer Auswahl.
+
+Nicht im Adminbereich geprüft: die Auswahl von Produkten, da der Teststore keine hatte.
 
 ### Eigene Datensätze Ihrer App wählen {#example-picker}
 
@@ -280,6 +283,8 @@ export function showLoadingDuringNavigation(router: Router): void {
 - `afterEach` läuft auch bei abgebrochenen Navigationen, und `onError` deckt eine Seite ab, die nicht
   geladen werden kann.
 
+Im Adminbereich nicht geprüft: ob die Ladeanzeige selbst erschien.
+
 ### Anfragen an Ihr Backend {#example-authenticated-fetch}
 
 Verwenden Sie dies, um Daten von Ihrem eigenen Server mit der Sitzung des Händlers zu laden.
@@ -332,6 +337,8 @@ onBeforeUnmount(() => {
   ([ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)).
 - Senden Sie ID-Tokens nur an Ihr eigenes Backend und verifizieren Sie sie dort (gleiche Seite). Siehe auch
   [Mit dem Backend kommunizieren](/de/guide/shopify-embedded-app#_4-talk-to-your-backend).
+
+Im Adminbereich geprüft: Die Anfrage trug das Token (`Authorization: Bearer ...`). Nicht geprüft: der WebSocket-Teil.
 
 ### Shop und Sprache aus der Konfiguration {#example-config}
 
@@ -500,6 +507,8 @@ async function requestScope(): Promise<void> {
 - Die angeforderten Scopes müssen in Ihrer App-Konfiguration als optional deklariert sein. Erforderliche
   Scopes können nicht widerrufen werden (`Scopes`).
 
+Nicht im Adminbereich geprüft: das Erteilen des Zugriffsbereichs, da die Test-App ihn nicht als optional deklariert.
+
 ### Eine Ressource im Adminbereich erstellen oder bearbeiten {#example-intents}
 
 Verwenden Sie dies, damit der Händler eine Shopify-Ressource in den eigenen Oberflächen des Adminbereichs erstellen oder bearbeiten kann,
@@ -551,6 +560,8 @@ async function editProduct(): Promise<void> {
 - Zum Bearbeiten eines Produkts empfiehlt Shopify, zuerst `hasOnlyDefaultVariant` zu prüfen und
   `shopify/ProductVariant` zu verwenden, wenn das Produkt Varianten hat (gleiche Seite).
 
+Im Adminbereich geprüft: Der Bildschirm zum Erstellen eines Rabatts wurde geöffnet. Nicht geprüft: sein Abschluss und das Bearbeiten eines Produkts.
+
 ### Nach einem Erfolg um eine Bewertung bitten {#example-review-request}
 
 Verwenden Sie dies am Ende eines Ablaufs, der gut verlaufen ist, etwa nach der ersten versendeten Kampagne.
@@ -576,6 +587,8 @@ export async function askForReview(): Promise<void> {
 - Das Modal erscheint höchstens einmal in 60 Tagen und dreimal in 365 Tagen, und nie auf Mobilgeräten,
   innerhalb von 24 Stunden nach der Installation oder nachdem der Händler die App bewertet hat. `code` nennt den
   Grund, etwa `'cooldown-period'` (gleiche Seite).
+
+Im Adminbereich geprüft: `askForReview()` wurde aufgelöst. Nicht geprüft: der Bewertungsdialog selbst.
 
 ### Den Support-Button behandeln {#example-support-handler}
 
@@ -610,6 +623,8 @@ onBeforeUnmount(() => {
   ([Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api)).
 - Die App braucht eine Support-Link-Extension, die auf eine Seite in Ihrer App zeigt. "Ohne diese
   Extension wird der Support-Callback ignoriert" (gleiche Seite).
+
+Nicht im Adminbereich geprüft: Die Test-App hat keine Support-Link-Erweiterung.
 
 ### An Shopify Mobile anpassen {#example-environment}
 
@@ -651,6 +666,8 @@ onMounted(() => {
 - App Bridge setzt `--shopify-safe-area-inset-bottom` auf die Höhe der Host-Oberfläche über dem
   unteren Rand Ihrer App. Fixierte Elemente werden nicht für Sie verschoben, fügen Sie die Variable daher ihrem
   Abstand `bottom` hinzu, wie es Shopifys Beispiel tut (gleiche Seite).
+
+Im Adminbereich nur auf dem Desktop geprüft.
 
 ### Einen Barcode scannen {#example-scanner}
 
@@ -712,6 +729,8 @@ async function scan(): Promise<void> {
 - Den Button nur auf Mobilgeräten und in POS anzuzeigen, ist eine Entscheidung dieses Beispiels: Die Scanner API nutzt
   die Gerätekamera, und Shopify beschreibt sie für POS.
 
+Nicht im Adminbereich geprüft: Das Scannen braucht eine Kamera, Shopify Mobile oder Shopify POS.
+
 ### Sidekick zu Ihren Daten fragen {#example-sidekick}
 
 Verwenden Sie dies, damit der Händler Sidekick bitten kann, zu erklären, was Ihre App anzeigt, etwa einen Bericht.
@@ -770,6 +789,8 @@ async function ask(): Promise<void> {
 - App Bridge löst `shopify:sidekick:visibilitychange` auf `window` aus, wenn das Panel geöffnet
   oder geschlossen wird, aber nicht in der Shopify-Mobile-App (gleiche Seite).
 
+Nicht im Adminbereich geprüft: das Starten von Sidekick.
+
 ### Prüfen, ob ein Theme-App-Embed aktiv ist {#example-app-extensions}
 
 Verwenden Sie dies auf einer Einrichtungsseite, um dem Händler zu sagen, wenn Ihr Theme-App-Embed noch nicht aktiv ist.
@@ -811,6 +832,8 @@ onMounted(async () => {
   ([App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)).
 - Die Aktivierungsdaten stammen nur aus dem veröffentlichten Theme des Shops (gleiche Seite).
 
+Im Adminbereich ohne Theme-App-Erweiterung geprüft, daher wurde nur der Fall „nicht aktiv“ gesehen.
+
 ### Web Vitals an Ihr Monitoring senden {#example-web-vitals}
 
 Verwenden Sie dies, um die reale Performance Ihrer App in Ihrem eigenen Monitoring-Dienst zu verfolgen.
@@ -841,6 +864,8 @@ onBeforeUnmount(() => {
   mit `name`, `value` und `id`; `null` hebt die Registrierung auf. Shopifys Beispiel sendet sie außerdem
   mit `navigator.sendBeacon`
   ([Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)).
+
+Nicht im Adminbereich geprüft: Innerhalb von 5 Sekunden kam kein Web-Vitals-Bericht an.
 
 ## API {#reference}
 

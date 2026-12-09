@@ -35,11 +35,19 @@ Vue Router を使う場合は `RouterLink` の子を使います。Shopify の R
 `Link` を入れています
 （[Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)）。
 管理画面では、`RouterLink` の項目はアプリを再読み込みせずに Vue Router で遷移しますが、通常の `<a>` の項目はアプリを
-再読み込みします（2026-11-30 に、このプロジェクトの[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)で確認）。`<s-app-nav>` の項目も、Vue Router を経由せずアプリを再読み込みしてそのルートを開きます（2026-12-01 に確認）が、Shopify の app nav リファレンスには、リンクは「ページ全体を再読み込みせずに」遷移すると書かれています。
+再読み込みします（2026-11-30 に、このプロジェクトの[admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)で確認）。
+`<s-app-nav>` の項目については、Shopify の
+[app nav リファレンス](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)に
+次のようにあります："If your app's client-side router handles the click, then the navigation happens
+without a full page reload. Otherwise, the Shopify admin reloads your app at the route."
+（アプリのクライアントサイドルーターがクリックを処理すれば、ページ全体を再読み込みせずに遷移します。そうでない場合は、Shopify 管理画面がそのルートでアプリを再読み込みします。）
+Vue Router（`createWebHistory`）を使うアプリでは、`<s-app-nav>` の項目はそのルートでアプリを再読み込みしました
+（2026-12-01 と 2026-12-09 に確認）。
 
 ## 例 {#examples}
 
-これらの例は Shopify のドキュメントに基づいており、実際の管理画面ではまだテストされていません。
+これらの例は 2026-12-09 に実際の Shopify 管理画面で実行しました。アプリのバックエンド
+(`/api/...`) はモックです。
 
 ### Vue Router のルートからアプリナビゲーションを作る {#example-app-nav-routes}
 
@@ -220,6 +228,6 @@ async function createTemplate(): Promise<void> {
 
 | 属性 | 型 | 説明 |
 | --- | --- | --- |
-| `href` | `string` (必須) | ナビゲーション項目のパスで、`/products` や `/settings` のようなアプリ内の相対パスです。クリックするとページ全体を再読み込みせずにアプリがこのルートに移動します。アプリのルーティングにあるルートと一致させる必要があります。 |
+| `href` | `string` (必須) | ナビゲーション項目のパスで、`/products` や `/settings` のようなアプリ内の相対パスです。クリックするとアプリがこのルートに移動します。アプリのクライアントサイドルーターがクリックを処理すればページ全体を再読み込みせず、そうでなければ管理画面がそのルートでアプリを再読み込みします（[app nav リファレンス](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)）。アプリのルーティングにあるルートと一致させる必要があります。 |
 | `rel` | `"home"` | リンクをアプリのデフォルトのランディングページとして指定します。そのリンクはナビゲーションメニューに表示されず、`rel="home"` を持つリンクは 1 つだけにします。 |
 | `children` | `string` | 項目に表示されるラベル。型は、"Products" や "Settings" のように行き先を示す短いラベル（1〜2 語）を勧めています。 |

@@ -35,11 +35,18 @@ Vue Router를 쓸 때는 `RouterLink` 자식을 사용하세요. Shopify의 Reac
 `Link`를 넣습니다
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
 관리자에서 `RouterLink` 항목은 앱을 다시 로드하지 않고 Vue Router로 이동하지만, 일반 `<a>` 항목은 앱을
-다시 로드합니다(2026-11-30에 이 프로젝트의 [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)로 확인). `<s-app-nav>` 항목도 Vue Router를 거치지 않고 앱을 다시 로드하여 경로를 열며(2026-12-01에 확인), Shopify의 app nav 레퍼런스에는 링크가 “전체 페이지를 다시 로드하지 않고” 이동한다고 되어 있는데도 그렇습니다.
+다시 로드합니다(2026-11-30에 이 프로젝트의 [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin)로 확인).
+`<s-app-nav>` 항목에 대해 Shopify의
+[app nav 레퍼런스](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)는
+다음과 같이 말합니다: "앱의 클라이언트 측 라우터가 클릭을 처리하면 전체 페이지를 다시 로드하지 않고
+이동합니다. 그렇지 않으면 Shopify 관리자가 해당 경로에서 앱을 다시 로드합니다."
+Vue Router(`createWebHistory`)를 쓰는 앱에서 `<s-app-nav>` 항목은 해당 경로에서 앱을 다시
+로드했습니다(2026-12-01과 2026-12-09에 확인).
 
 ## 예제 {#examples}
 
-이 예제들은 Shopify 문서를 따랐으며, 실제 관리자에서는 아직 테스트하지 않았습니다.
+이 예제들은 2026-12-09에 실제 Shopify 관리자에서 실행해 보았으며, 앱의 백엔드(`/api/...`)는
+모의(mock) 처리했습니다.
 
 ### Vue Router 라우트로 만드는 앱 내비게이션 {#example-app-nav-routes}
 
@@ -221,6 +228,6 @@ async function createTemplate(): Promise<void> {
 
 | 속성 | 타입 | 설명 |
 | --- | --- | --- |
-| `href` | `string` (필수) | 내비게이션 항목의 경로로, `/products`나 `/settings`처럼 앱 안의 상대 경로입니다. 클릭하면 전체 페이지를 다시 로드하지 않고 앱이 이 라우트로 이동하며, 앱의 라우팅에 있는 라우트와 일치해야 합니다. |
+| `href` | `string` (필수) | 내비게이션 항목의 경로로, `/products`나 `/settings`처럼 앱 안의 상대 경로입니다. 클릭하면 앱이 이 라우트로 이동합니다. 앱의 클라이언트 측 라우터가 클릭을 처리하면 전체 페이지를 다시 로드하지 않고, 그렇지 않으면 관리자가 이 경로에서 앱을 다시 로드합니다([app nav 레퍼런스](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)). 앱의 라우팅에 있는 라우트와 일치해야 합니다. |
 | `rel` | `"home"` | 링크를 앱의 기본 랜딩 페이지로 지정합니다. 그 링크는 내비게이션 메뉴에서 숨겨지며, `rel="home"`은 링크 하나에만 있어야 합니다. |
 | `children` | `string` | 항목에 표시되는 라벨입니다. 타입은 "Products"나 "Settings"처럼 목적지를 가리키는 짧은 라벨(한두 단어)을 권장합니다. |

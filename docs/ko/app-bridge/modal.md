@@ -91,7 +91,8 @@ async function toggle(): Promise<void> {
 
 ## 예제 {#examples}
 
-이 예제들은 Shopify 문서를 따랐으며, 실제 관리자에서는 아직 테스트하지 않았습니다.
+이 예제들은 2026-12-09에 실제 Shopify 관리자에서 실행해 보았으며, 앱의 백엔드(`/api/...`)는
+모의(mock) 처리했습니다.
 
 ### 되돌릴 수 없는 작업 확인하기 {#example-confirm-delete}
 

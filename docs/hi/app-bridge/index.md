@@ -110,7 +110,8 @@ vue({
 ```
 
 यह `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` और
-`s-app-nav` को type करता है। `<button>` और `<a>` के `variant`, `tone` और `loading` attributes
+`s-app-nav` को type करता है, और raw `<s-link>` को `rel="home"` लेने देता है, जिसे Shopify `<s-app-nav>` के अंदर के links के लिए documented करता है। `SLink` `rel` नहीं लेता: यह Polaris prop नहीं है। जिस file में `SLink` import होता है, वहाँ vue-tsc raw `<s-link>` को `SLink` की तरह check करता है, इसलिए वहाँ `rel="home"` अब भी type error है: app nav को ऐसे component में रखें जो `SLink` import नहीं करता।
+`<button>` और `<a>` के `variant`, `tone` और `loading` attributes
 `polaris-vue-elements/app-bridge` के साथ ही आते हैं, इसलिए `SaveBar` और `TitleBar` के children
 इन types के बिना भी type-check होते हैं।
 `s-page` को `polaris-vue-elements/elements` type करता है।

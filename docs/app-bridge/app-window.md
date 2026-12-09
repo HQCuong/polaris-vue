@@ -34,7 +34,8 @@ button in its header, and `v-model:open` then becomes `false` (seen with this pr
 
 ## Examples {#examples}
 
-These examples follow Shopify's documentation and have not yet been tested in a live admin.
+These examples were run in a live Shopify admin on 2026-12-09, with the app's backend
+(`/api/...`) mocked.
 
 ### A full-screen editor {#example-window-editor}
 

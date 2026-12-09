@@ -34,7 +34,8 @@ Fermer de son en-tête, et `v-model:open` passe alors à `false` (vu avec la
 
 ## Exemples {#examples}
 
-Ces exemples suivent la documentation de Shopify et n'ont pas encore été testés dans une interface d'administration réelle.
+Ces exemples ont été exécutés dans une interface d'administration Shopify réelle le 2026-12-09, avec le backend de l'application
+(`/api/...`) simulé.
 
 ### Un éditeur plein écran {#example-window-editor}
 

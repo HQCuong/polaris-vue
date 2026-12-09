@@ -43,7 +43,8 @@ Für ein Formular braucht das Attribut `data-save-bar` aus der
 
 ## Beispiele {#examples}
 
-Diese Beispiele folgen der Dokumentation von Shopify und wurden noch nicht in einem Live-Adminbereich getestet.
+Diese Beispiele wurden am 2026-12-09 in einem Live-Shopify-Adminbereich ausgeführt, wobei das Backend der App
+(`/api/...`) simuliert wurde. Ein Hinweis unter einem Beispiel nennt, was dort nicht geprüft werden konnte.
 
 ### Einstellungsseite mit Speicherleiste {#example-settings-form}
 
@@ -282,15 +283,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -326,16 +330,27 @@ async function deleteProduct(): Promise<void> {
   Route, behält die Adressleiste des Adminbereichs die vorherige Seite, und ein Neuladen öffnet sie. Das
   `push()` von Vue Router zählt als Routenwechsel
   ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Shopifys zwei Fälle: Soll der Händler entscheiden, warten Sie auf
-  `shopify.saveBar.leaveConfirmation()`; beendet die Navigation die Bearbeitung, warten Sie zuerst auf
-  `shopify.saveBar.hide(id)`. Der Guard oben blendet die Leiste außerdem aus, nachdem der Händler
-  bestätigt hat, damit die Leiste verschwunden ist, bevor die Route wechselt.
-- `leaveConfirmation()` "wird aufgelöst, wenn der Händler bestätigt oder wenn keine Speicherleiste
-  sichtbar ist". Shopify sagt nicht, was passiert, wenn der Händler sich fürs Bleiben entscheidet; der Guard
-  wartet dann weiter, und eine spätere Navigation ersetzt ihn.
+- Shopifys zwei Fälle: Beendet die Navigation die Bearbeitung, warten Sie zuerst auf
+  `shopify.saveBar.hide(id)`, wie es `deleteProduct` tut; soll der Händler entscheiden, verwenden Sie
+  `shopify.saveBar.leaveConfirmation()`. Shopify: "Das Promise wird aufgelöst, wenn keine Speicherleiste
+  sichtbar ist oder wenn der Händler bestätigt, dass er ohne Speichern der Änderungen geht. Die Bestätigung
+  führt Ihren **Discard**-Handler aus und blendet die Speicherleiste aus. Wenn der Händler abbricht oder
+  wenn der Shopify-Adminbereich im Web eine sichtbare Speicherleiste wackeln lässt, bleibt das Promise
+  ausstehend und wird weder abgelehnt noch mit `false` aufgelöst. Code nach `await` wird nicht ausgeführt"
+  ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- Der Guard ruft `leaveConfirmation()` auf, wartet aber nicht darauf. Bei einer sichtbaren
+  Speicherleiste im Web lässt der Adminbereich die Leiste wackeln, und das Promise bleibt ausstehend; ein
+  Guard, der darauf wartete, würde die Navigation also ebenfalls warten lassen. Stattdessen bricht der
+  Guard die Navigation ab (`return false`), und der Händler speichert oder verwirft, bevor er erneut
+  navigiert. Die `catch`-Handler sind nur für unerwartete Fehler.
+- Im Adminbereich im Web gesehen: Es erschien kein Dialog, und die Navigation wurde abgebrochen. Nach dem
+  Verwerfen funktionierte die erneute Navigation.
 - `SaveBar` blendet die Leiste beim Unmount aus, aber das geschieht nach dem Routenwechsel. Shopify:
   "Verlassen Sie sich nicht darauf, das Element `<ui-save-bar>` oder das Formular von der Seite zu entfernen, um die
   Speicherleiste auszublenden."
+
+Nicht im Adminbereich geprüft: dass der Händler das Verlassen bestätigt, da im Web kein Dialog erschien;
+Shopify Mobile wurde nicht ausprobiert.
 
 ### Ein Formular mit data-save-bar {#example-data-save-bar}
 
@@ -502,6 +517,8 @@ function onReset(): void {
   ([How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - Der Resource Picker gibt `undefined` zurück, wenn der Händler abbricht, daher ist `picked?.[0]`
   `undefined`, und es ändert sich nichts.
+
+Nicht im Adminbereich geprüft: die Auswahl eines Produkts, da der Teststore keine Produkte hatte.
 
 ### Speicherleiste in einem AppWindow {#example-save-bar-in-app-window}
 

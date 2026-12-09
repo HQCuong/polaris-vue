@@ -36,7 +36,8 @@ Utiliser directement l'objet global `shopify`, comme le fait le guide de l'app i
 
 ## Exemples {#examples}
 
-Ces exemples suivent la documentation de Shopify et n'ont pas encore été testés dans une interface d'administration réelle.
+Ces exemples ont été exécutés dans une interface d'administration Shopify réelle le 2026-12-09, avec le backend de l'application
+(`/api/...`) simulé. Une note sous un exemple indique ce qui n'a pas pu y être vérifié.
 Chacun appelle `useAppBridge()` dans `onMounted()` ou dans un gestionnaire d'événement, donc il fonctionne aussi
 avec le rendu côté serveur.
 
@@ -105,6 +106,8 @@ async function chooseProducts(): Promise<void> {
   les produits en brouillon et archivés (`ResourcePickerOptions`).
 - `action: 'select'` définit le verbe dans le titre : "add" pour ajouter à une liste, "select" pour
   choisir dans un but précis ou remplacer une sélection.
+
+Non vérifié dans l'admin : le choix de produits, car la boutique de test n'en avait aucun.
 
 ### Choisir les enregistrements propres à votre app {#example-picker}
 
@@ -280,6 +283,8 @@ export function showLoadingDuringNavigation(router: Router): void {
 - `afterEach` s'exécute aussi pour les navigations annulées, et `onError` couvre une page qui ne
   se charge pas.
 
+Non vérifié dans l'admin : si l'indicateur de chargement lui-même s'est affiché.
+
 ### Requêtes vers votre backend {#example-authenticated-fetch}
 
 Utilisez ceci pour charger des données depuis votre propre serveur, avec la session du marchand.
@@ -333,6 +338,8 @@ onBeforeUnmount(() => {
   ([ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)).
 - N'envoyez les jetons d'ID qu'à votre propre backend, et vérifiez-les là (même page). Voir aussi
   [Communiquer avec votre backend](/fr/guide/shopify-embedded-app#_4-talk-to-your-backend).
+
+Vérifié dans l'admin : la requête portait le jeton (`Authorization: Bearer ...`). Non vérifié : la partie WebSocket.
 
 ### Boutique et langue depuis la config {#example-config}
 
@@ -501,6 +508,8 @@ async function requestScope(): Promise<void> {
 - Les scopes que vous demandez doivent être déclarés comme optionnels dans la configuration de votre app. Les scopes
   requis ne peuvent pas être révoqués (`Scopes`).
 
+Non vérifié dans l'admin : l'octroi du scope, car l'app de test ne le déclare pas comme optionnel.
+
 ### Créer ou modifier une ressource dans l'admin {#example-intents}
 
 Utilisez ceci pour laisser le marchand créer ou modifier une ressource Shopify dans les écrans propres de l'admin,
@@ -552,6 +561,8 @@ async function editProduct(): Promise<void> {
 - Pour modifier un produit, Shopify suggère de vérifier d'abord `hasOnlyDefaultVariant` et d'utiliser
   `shopify/ProductVariant` lorsque le produit a des variantes (même page).
 
+Vérifié dans l'admin : l'écran de création d'une remise s'est ouvert. Non vérifié : sa finalisation, et la modification d'un produit.
+
 ### Demander un avis après une réussite {#example-review-request}
 
 Utilisez ceci à la fin d'un workflow qui s'est bien passé, comme la première campagne envoyée.
@@ -577,6 +588,8 @@ export async function askForReview(): Promise<void> {
 - Le modal s'affiche au plus une fois en 60 jours et trois fois en 365 jours, et jamais sur mobile,
   dans les 24 heures suivant l'installation, ni après que le marchand a évalué l'app. `code` donne la
   raison, comme `'cooldown-period'` (même page).
+
+Vérifié dans l'admin : `askForReview()` s'est résolue. Non vérifié : la boîte de dialogue d'avis elle-même.
 
 ### Gérer le bouton d'assistance {#example-support-handler}
 
@@ -611,6 +624,8 @@ onBeforeUnmount(() => {
   ([Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api)).
 - L'app a besoin d'une extension de lien d'assistance qui pointe vers une page de votre app. "Without this
   extension, the support callback is ignored" (même page).
+
+Non vérifié dans l'admin : l'app de test n'a pas d'extension de lien d'assistance.
 
 ### S'adapter à Shopify Mobile {#example-environment}
 
@@ -652,6 +667,8 @@ onMounted(() => {
 - App Bridge définit `--shopify-safe-area-inset-bottom` à la hauteur de l'interface de l'hôte au-dessus du
   bas de votre app. Les éléments fixes ne sont pas déplacés pour vous, donc ajoutez la variable à leur décalage
   `bottom`, comme le fait l'exemple de Shopify (même page).
+
+Vérifié dans l'admin sur ordinateur uniquement.
 
 ### Scanner un code-barres {#example-scanner}
 
@@ -713,6 +730,8 @@ async function scan(): Promise<void> {
 - N'afficher le bouton que sur mobile et POS est un choix de cet exemple : la Scanner API utilise
   la caméra de l'appareil, et Shopify la décrit pour POS.
 
+Non vérifié dans l'admin : le scan nécessite un appareil photo, Shopify Mobile ou Shopify POS.
+
 ### Demander à Sidekick à propos de vos données {#example-sidekick}
 
 Utilisez ceci pour laisser le marchand demander à Sidekick d'expliquer ce que montre votre app, comme un rapport.
@@ -771,6 +790,8 @@ async function ask(): Promise<void> {
 - App Bridge déclenche `shopify:sidekick:visibilitychange` sur `window` lorsque le panneau s'ouvre
   ou se ferme, mais pas dans l'app Shopify mobile (même page).
 
+Non vérifié dans l'admin : le lancement de Sidekick.
+
 ### Vérifier qu'un embed d'app de thème est activé {#example-app-extensions}
 
 Utilisez ceci sur une page de configuration, pour indiquer au marchand quand votre embed d'app de thème n'est pas encore actif.
@@ -812,6 +833,8 @@ onMounted(async () => {
   ([App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)).
 - Les données d'activation proviennent uniquement du thème publié de la boutique (même page).
 
+Vérifié dans l'admin sans extension d'app de thème : seul le cas « non activé » a donc été observé.
+
 ### Envoyer les Web Vitals à votre monitoring {#example-web-vitals}
 
 Utilisez ceci pour suivre les performances réelles de votre app dans votre propre service de monitoring.
@@ -842,6 +865,8 @@ onBeforeUnmount(() => {
   avec `name`, `value` et `id` ; `null` le désenregistre. L'exemple de Shopify les envoie aussi
   avec `navigator.sendBeacon`
   ([Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)).
+
+Non vérifié dans l'admin : aucun rapport Web Vitals n'est arrivé en 5 secondes.
 
 ## API {#reference}
 

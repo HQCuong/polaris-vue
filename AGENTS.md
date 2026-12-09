@@ -86,7 +86,7 @@ npm install -D @shopify/app-bridge-types
 | `polaris-vue-elements` | Every `S*` wrapper, plus types such as `ModalProps` (for `SModal`), the element types (`TextFieldElement`, `ModalElement`, …) and `ElementEvent` |
 | `polaris-vue-elements/app-bridge` | Optional. `Modal`, `SaveBar`, `TitleBar`, `AppWindow`, `NavMenu`, `useAppBridge()`, every type from `@shopify/app-bridge-types`, and `ModalProps` (also as `AppBridgeModalProps`), `SaveBarProps`, `AppWindowProps`, `TitleBarProps`, `NavMenuProps` |
 | `polaris-vue-elements/elements` | Types only: types raw `<s-*>` tags in templates (opt in through `tsconfig.json` `types`) |
-| `polaris-vue-elements/app-bridge/elements` | Types only: types raw `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window`, `s-app-nav` |
+| `polaris-vue-elements/app-bridge/elements` | Types only: types raw `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window`, `s-app-nav`, and `rel="home"` on a raw `<s-link>` inside `<s-app-nav>` |
 | `polaris-vue-elements/tokens.css` | Polaris CSS variables (`--p-color-*`, `--p-space-*`, …) for your own CSS |
 | `polaris-vue-elements/tokens.json` | The same variables as JSON |
 

@@ -110,7 +110,10 @@ vue({
 ```
 
 它为 `ui-modal`、`ui-save-bar`、`ui-title-bar`、`ui-nav-menu`、`s-app-window` 和
-`s-app-nav` 提供类型。`<button>` 和 `<a>` 的 `variant`、`tone` 和 `loading` attribute 由
+`s-app-nav` 提供类型，并让原生的 `<s-link>` 可以使用 `rel="home"`，Shopify 为 `<s-app-nav>` 内的链接记录了这个值。`SLink` 不接受 `rel`：它不是 Polaris 的 prop。在导入了 `SLink` 的
+文件中，vue-tsc 会把原生的 `<s-link>` 按 `SLink` 检查，所以 `rel="home"` 在那里仍是类型错误：
+请把应用导航放在不导入 `SLink` 的组件中。
+`<button>` 和 `<a>` 的 `variant`、`tone` 和 `loading` attribute 由
 `polaris-vue-elements/app-bridge` 本身提供，因此 `SaveBar` 和 `TitleBar` 的子元素无需这些类型也能通过类型检查。
 `s-page` 的类型由 `polaris-vue-elements/elements` 提供。
 

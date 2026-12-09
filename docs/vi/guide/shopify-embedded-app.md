@@ -274,6 +274,22 @@ các phương thức `shopify.saveBar` theo kiểu lập trình trên cùng mộ
 Với element `ui-save-bar` gắn với `v-model:open`, xem
 [`SaveBar`](/vi/app-bridge/save-bar).
 
+Với `strictTemplates` của vue-tsc, `data-save-bar` trên một `<form>` là lỗi type (TS2353,
+"'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"), và mọi attribute
+`data-*` trên một phần tử native cũng vậy. Công cụ của Vue chấp nhận chúng khi bạn liệt kê pattern đó trong
+`dataAttributes`, thứ "specifies a list of attribute patterns to be treated as `data-*`
+attributes, skipping type-checking for them" (chỉ định danh sách các pattern attribute được coi là attribute `data-*`, bỏ qua việc kiểm tra type cho chúng)
+([Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)):
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## Bước tiếp theo {#next-steps}
 
 - Xem [tất cả component](/vi/components/) và đọc [Các điểm bất thường & lưu ý](/vi/guide/quirks).

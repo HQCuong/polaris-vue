@@ -43,7 +43,8 @@ Pour un formulaire, l'attribut `data-save-bar` du
 
 ## Exemples {#examples}
 
-Ces exemples suivent la documentation de Shopify et n'ont pas encore été testés dans une interface d'administration réelle.
+Ces exemples ont été exécutés dans une interface d'administration Shopify réelle le 2026-12-09, avec le backend de l'application
+(`/api/...`) simulé. Une note sous un exemple indique ce qui n'a pas pu y être vérifié.
 
 ### Page de paramètres avec une barre d'enregistrement {#example-settings-form}
 
@@ -282,15 +283,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -326,16 +330,27 @@ async function deleteProduct(): Promise<void> {
   route, la barre d'adresse de l'admin garde la page précédente, et un rechargement l'ouvre. Le
   `push()` de Vue Router compte comme un changement de route
   ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Les deux cas de Shopify : si le marchand doit décider, attendez
-  `shopify.saveBar.leaveConfirmation()` ; si la navigation met fin à l'édition, attendez d'abord
-  `shopify.saveBar.hide(id)`. La garde ci-dessus masque aussi la barre une fois que le marchand
-  a confirmé, afin que la barre ait disparu avant le changement de route.
-- `leaveConfirmation()` "resolves when the merchant confirms or when no save bar is
-  visible". Shopify ne dit pas ce qui se passe lorsque le marchand choisit de rester ; la garde
-  continue alors d'attendre, et une navigation ultérieure la remplace.
+- Les deux cas de Shopify : si la navigation met fin à l'édition, attendez d'abord
+  `shopify.saveBar.hide(id)`, comme le fait `deleteProduct` ; si le marchand doit décider,
+  utilisez `shopify.saveBar.leaveConfirmation()`. Shopify : "The promise resolves when no save
+  bar is visible or when the merchant confirms leaving without saving edits. Confirming
+  runs your **Discard** handler and hides the save bar. If the merchant cancels, or when
+  the Shopify admin shakes a visible save bar on the web, then the promise stays pending
+  and doesn't reject or resolve with `false`. Code after `await` doesn't run"
+  ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- La garde appelle `leaveConfirmation()` mais ne l'attend pas. Avec une barre d'enregistrement
+  visible sur le web, l'admin fait trembler la barre et la promesse reste en attente ; une garde qui
+  attendrait laisserait donc elle aussi la navigation en attente. La garde annule la navigation à la
+  place (`return false`), et le marchand enregistre ou annule avant de naviguer de nouveau. Les
+  gestionnaires `catch` ne servent qu'aux erreurs inattendues.
+- Constaté dans l'admin sur le web : aucune boîte de dialogue n'est apparue, et la navigation a été
+  annulée. Après Annuler, naviguer de nouveau a fonctionné.
 - `SaveBar` masque la barre lorsqu'il est démonté, mais c'est après le changement de route. Shopify :
   "Don't rely on removing the `<ui-save-bar>` element or the form from the page to hide the
   save bar."
+
+Non vérifié dans l'admin : le marchand qui confirme vouloir quitter, car aucune boîte de dialogue n'est
+apparue sur le web ; Shopify Mobile n'a pas été essayé.
 
 ### Un formulaire avec data-save-bar {#example-data-save-bar}
 
@@ -502,6 +517,8 @@ function onReset(): void {
   ([How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - Le sélecteur de ressources renvoie `undefined` lorsque le marchand annule, donc `picked?.[0]` vaut
   `undefined` et rien ne change.
+
+Non vérifié dans l'admin : le choix d'un produit, car la boutique de test n'avait aucun produit.
 
 ### Barre d'enregistrement dans une AppWindow {#example-save-bar-in-app-window}
 

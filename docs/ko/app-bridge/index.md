@@ -110,7 +110,10 @@ vue({
 ```
 
 이 타입은 `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window`,
-`s-app-nav`에 타입을 지정합니다. `<button>`, `<a>`의 `variant`, `tone`, `loading` 속성은
+`s-app-nav`에 타입을 지정하고, 원시 `<s-link>`에 `rel="home"`을 쓸 수 있게 합니다. Shopify가 `<s-app-nav>` 안의 링크에 대해 문서화한 값입니다. `SLink`는 `rel`을 받지 않습니다. Polaris prop이 아니기 때문입니다. `SLink`를 import하는
+파일에서는 vue-tsc가 원시 `<s-link>`를 `SLink`로 검사하므로 그곳에서는 `rel="home"`이 여전히 타입
+오류입니다. 앱 내비게이션은 `SLink`를 import하지 않는 컴포넌트에 두세요.
+`<button>`, `<a>`의 `variant`, `tone`, `loading` 속성은
 `polaris-vue-elements/app-bridge`에 포함되어 있으므로 `SaveBar`와 `TitleBar`의 자식은 이 타입
 없이도 타입 검사를 통과합니다.
 `s-page`는 `polaris-vue-elements/elements`가 타입을 지정합니다.

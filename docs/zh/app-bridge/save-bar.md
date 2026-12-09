@@ -43,7 +43,8 @@ clicked"）会设为元素的 `discardConfirmation` property。
 
 ## 示例 {#examples}
 
-这些示例依据 Shopify 的文档编写，尚未在真实的后台中测试。
+这些示例于 2026-12-09 在真实的 Shopify 后台中运行过，应用的后端（`/api/...`）使用了模拟数据。
+示例下方的说明会指出在那里无法检查的内容。
 
 ### 带保存栏的设置页面 {#example-settings-form}
 
@@ -281,15 +282,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -324,14 +328,20 @@ async function deleteProduct(): Promise<void> {
 - 保存栏显示期间，后台中的链接不会打开。如果你的应用更改了自己的路由，后台的地址栏
   仍会保留上一个页面，重新加载时会打开它。Vue Router 的 `push()` 算作路由更改
   （[Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)）。
-- Shopify 的两种情形：如果应由商家决定，就等待
-  `shopify.saveBar.leaveConfirmation()`；如果导航会结束这次编辑，就先等待
-  `shopify.saveBar.hide(id)`。上面的守卫也会在商家确认后隐藏保存栏，
-  使保存栏在路由更改之前就已消失。
-- `leaveConfirmation()` “在商家确认时，或在没有可见保存栏时 resolve”。
-  Shopify 没有说明商家选择留下时会发生什么；此时守卫会继续等待，之后的导航会取代它。
+- Shopify 的两种情形：如果导航会结束这次编辑，就像 `deleteProduct` 那样先等待
+  `shopify.saveBar.hide(id)`；如果应由商家决定，就使用 `shopify.saveBar.leaveConfirmation()`。
+  Shopify：“当没有可见的保存栏，或商家确认不保存编辑就离开时，promise 会 resolve。确认会运行你的
+  **Discard** 处理函数并隐藏保存栏。如果商家取消，或者 Shopify 后台在网页端让可见的保存栏抖动，
+  promise 会一直保持 pending，既不 reject，也不会以 `false` resolve。`await` 之后的代码不会运行”
+  （[Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)）。
+- 守卫会调用 `leaveConfirmation()`，但不等待它。在网页端，保存栏可见时后台会让保存栏抖动，
+  promise 一直保持 pending，所以等待它的守卫也会让导航一直等下去。因此守卫改为取消导航
+  （`return false`），由商家先保存或放弃，再重新导航。`catch` 处理函数只用于意外错误。
+- 在网页端的后台中看到的：没有出现对话框，导航被取消了。点击 Discard 之后，再次导航是可以成功的。
 - `SaveBar` 在卸载时会隐藏保存栏，但那是在路由更改之后。Shopify：
   “不要依赖从页面中移除 `<ui-save-bar>` 元素或表单来隐藏保存栏。”
+
+在后台中未检查：商家确认离开的情形，因为在网页端没有出现对话框；也没有在 Shopify Mobile 中尝试。
 
 ### 带 data-save-bar 的表单 {#example-data-save-bar}
 
@@ -492,6 +502,8 @@ function onReset(): void {
   （[How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)）。
 - 商家取消时，resource picker 返回 `undefined`，因此 `picked?.[0]` 为
   `undefined`，不会有任何更改。
+
+在后台中未检查：选择产品，因为测试店铺里没有产品。
 
 ### AppWindow 中的保存栏 {#example-save-bar-in-app-window}
 

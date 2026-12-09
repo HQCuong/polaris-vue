@@ -32,7 +32,7 @@ Admin में Escape app window को बंद नहीं करता; me
 
 ## Examples {#examples}
 
-ये examples Shopify के documentation के अनुसार हैं और अभी live admin में test नहीं किए गए हैं।
+ये examples 2026-12-09 को live Shopify admin में चलाए गए थे, app का backend (`/api/...`) mock किया गया था।
 
 ### Full-screen editor {#example-window-editor}
 

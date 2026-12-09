@@ -8,6 +8,7 @@ import { AppWindow, Modal, NavMenu, SaveBar, TitleBar } from '../app-bridge'
 
 const rawTag: AppBridgeElementTagName = 'ui-modal'
 const open = ref(false)
+const homePath = '/app'
 const modal = ref<InstanceType<typeof Modal> | null>(null)
 function onShow(event: Event): void {
   void event
@@ -46,6 +47,10 @@ function onShow(event: Event): void {
   <s-app-window />
   <s-app-nav>
     <a href="/" rel="home">Home</a>
+    <!-- rel="home" on a raw s-link, as Shopify documents for s-app-nav -->
+    <s-link :href="homePath" rel="home">Home</s-link>
+    <!-- @vue-expect-error rel is only "home" -->
+    <s-link href="/x" rel="nofollow">X</s-link>
   </s-app-nav>
   <ui-nav-menu />
 </template>

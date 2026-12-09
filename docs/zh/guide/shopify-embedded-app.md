@@ -274,6 +274,21 @@ await shopify.modal.hide('reset-modal')
 如需绑定到 `v-model:open` 的 `ui-save-bar` 元素，请参阅
 [`SaveBar`](/zh/app-bridge/save-bar)。
 
+在 vue-tsc 的 `strictTemplates` 下，`<form>` 上的 `data-save-bar` 会产生类型错误（TS2353，
+"'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"），原生元素上的任何
+`data-*` attribute 也一样。在 `dataAttributes` 中列出该模式后，Vue 的工具就会接受它们。该选项
+“指定一组应被视为 `data-*` attribute 的 attribute 模式，并跳过对它们的类型检查”
+（[Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)）：
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## 下一步 {#next-steps}
 
 - 浏览[所有组件](/zh/components/)，并阅读[已知问题](/zh/guide/quirks)。

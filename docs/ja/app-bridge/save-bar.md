@@ -43,7 +43,8 @@ clicked"）は、要素の `discardConfirmation` プロパティとして設定�
 
 ## 例 {#examples}
 
-これらの例は Shopify のドキュメントに基づいており、実際の管理画面ではまだテストされていません。
+これらの例は 2026-12-09 に実際の Shopify 管理画面で実行しました。アプリのバックエンド
+(`/api/...`) はモックです。例の下の注記に、そこで確認できなかったことを書いています。
 
 ### 保存バー付きの設定ページ {#example-settings-form}
 
@@ -284,15 +285,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -328,16 +332,27 @@ async function deleteProduct(): Promise<void> {
   管理画面のアドレスバーは前のページのままになり、再読み込みするとそのページが開きます。Vue Router の
   `push()` もルートの変更として扱われます
   （[Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)）。
-- Shopify が挙げる 2 つのケース：マーチャントに判断させるなら、`shopify.saveBar.leaveConfirmation()` を待ちます。
-  ナビゲーションによって編集が終わるなら、先に `shopify.saveBar.hide(id)` を待ちます。上のガードは、マーチャントが
-  確認した後にもバーを非表示にするので、ルートが変わる前にバーが消えます。
-- `leaveConfirmation()` は "resolves when the merchant confirms or when no save bar is
-  visible"（マーチャントが確認したとき、または保存バーが表示されていないときに resolve される）とされています。
-  マーチャントが留まることを選んだ場合に何が起きるかは、Shopify に記載がありません。その場合ガードは待ち続け、
-  後のナビゲーションがそれに置き換わります。
+- Shopify が挙げる 2 つのケース：ナビゲーションによって編集が終わるなら、`deleteProduct` のように先に
+  `shopify.saveBar.hide(id)` を待ちます。マーチャントに判断させるなら、`shopify.saveBar.leaveConfirmation()` を使います。
+  Shopify：「The promise resolves when no save
+  bar is visible or when the merchant confirms leaving without saving edits. Confirming
+  runs your **Discard** handler and hides the save bar. If the merchant cancels, or when
+  the Shopify admin shakes a visible save bar on the web, then the promise stays pending
+  and doesn't reject or resolve with `false`. Code after `await` doesn't run」
+  （プロミスは、保存バーが表示されていないとき、またはマーチャントが保存せずに離れることを確認したときに resolve されます。確認すると **Discard** ハンドラーが実行され、保存バーが非表示になります。マーチャントがキャンセルした場合や、Web 版の Shopify 管理画面が表示中の保存バーを揺らした場合、プロミスは pending のままで、reject も `false` での resolve もされません。`await` の後のコードは実行されません）
+  （[Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)）。
+- ガードは `leaveConfirmation()` を呼びますが、待ちはしません。Web 版で保存バーが表示されていると、管理画面は
+  バーを揺らし、プロミスは pending のままなので、待つガードはナビゲーションも待たせ続けてしまいます。
+  そのためガードはナビゲーションをキャンセルし（`return false`）、マーチャントは保存または破棄してから
+  もう一度ナビゲーションします。`catch` ハンドラーは想定外のエラー用です。
+- Web 版の管理画面で確認：ダイアログは表示されず、ナビゲーションはキャンセルされました。Discard の後は、
+  もう一度ナビゲーションできました。
 - `SaveBar` はアンマウント時にバーを非表示にしますが、それはルートが変わった後です。Shopify：
   "Don't rely on removing the `<ui-save-bar>` element or the form from the page to hide the
   save bar."（`<ui-save-bar>` 要素やフォームをページから削除することで保存バーを非表示にしようとしないでください。）
+
+管理画面では未確認：マーチャントが離れることを確認する操作（Web 版ではダイアログが表示されなかったため）。
+Shopify Mobile は試していません。
 
 ### data-save-bar を使ったフォーム {#example-data-save-bar}
 
@@ -500,6 +515,8 @@ function onReset(): void {
   （[How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)）。
 - リソースピッカーは、マーチャントがキャンセルすると `undefined` を返すので、`picked?.[0]` は
   `undefined` になり、何も変更されません。
+
+管理画面では未確認：商品の選択（テストストアに商品がなかったため）。
 
 ### AppWindow 内の保存バー {#example-save-bar-in-app-window}
 

@@ -212,6 +212,36 @@ What to expect:
   traces or screenshots are turned on anyway (`--trace on`, UI mode, an editor
   integration), the suite refuses to attach.
 
+## Docs examples
+
+The `tests/examples-*.spec.ts` specs run the code of the "## Examples" sections of
+`docs/app-bridge/*.md` (one spec per page), as the docs show it.
+
+- **Extractor.** `npm run examples` (`scripts/extract-examples.mjs`) copies every `vue` and
+  `ts` code block under "## Examples" into `src/examples/<page>/<anchor>/`. Don't edit
+  those files: change the docs, then run it again. `src/examples/manifest.json` lists the
+  files it writes.
+- **Staleness check.** `npm run examples:check`, and the root test
+  `scripts/__tests__/admin-e2e-examples.spec.mjs` (part of `npm test`), fail when the copies
+  differ from the docs.
+- **Type checks.** `npm run type-check` checks the harness, then the examples again under
+  `strictTemplates` (`tsconfig.examples.json`, also `npm run type-check:strict-examples`).
+- **Mock API.** The examples call `fetch('/api/...')`. The harness has no backend, so the
+  Vite server answers those from memory (`mock-api.ts`), with `/api/__e2e/*` endpoints for
+  the suite to reset the data, make a request fail, and read the request log. A passing
+  test shows what the example does in the admin around its request, nothing about a real
+  backend.
+- **Hand-written files.** `src/examples-host/hosts.ts` puts each example on screen: its
+  route and props, or, for an example that is a whole app, `?e2e-example=<id>`. These are
+  stand-ins, not docs code: `src/examples-host/StubPage.vue` (routes an example links to or
+  loads but the docs don't show), `ModalByIdHost.vue` and `ReviewRequestHost.vue` (the
+  surroundings the docs describe), and the files in `src/examples/` that `manifest.json`
+  doesn't list (the pages of `nav-menu/example-app-nav-routes`, and
+  `nav-menu/example-nav-menu-routes/router.ts`).
+- **Run.** As in [Daily run](#daily-run), for example
+  `npx playwright test --project=admin examples-save-bar`. The home page of the app lists
+  the example pages.
+
 ## What each spec checks
 
 The names of tests that cover the "not yet verified" notes in `docs/app-bridge/` start
@@ -259,7 +289,9 @@ adjust the locator, not the library:
   checks that an element is still inside its own frame.
 - NavMenu links follow the link the app rendered: a `RouterLink` navigates with Vue Router,
   a plain `<a>` reloads the app. The test app uses `RouterLink`, like the router `Link` in
-  Shopify's React Router app template. An `<s-app-nav>` item reloads the app (2026-12-01).
+  Shopify's React Router app template. An `<s-app-nav>` item reloads the app at its route (2026-12-01, 2026-12-09). Shopify's
+  app nav reference says the admin does that when the app's client-side router doesn't
+  handle the click.
 - The admin passes a query string on the admin URL to the app iframe. The app iframe can't
   use `sessionStorage`.
 - Between tests, "no overlay" means no visible `dialog`, no visible "Save" or "Discard"
@@ -288,7 +320,7 @@ actually observed.
 | SaveBar: v-model:open, Save / Discard @click | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
 | SaveBar: discardConfirmation | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
 | TitleBar (page): title, buttons, reactive title | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 |  |
-| s-app-nav: sidebar links, route via reload, back | 2026-12-01 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | The admin reloads the app on an item click, though Shopify's reference says it doesn't |
+| s-app-nav: sidebar links, route via reload, back | 2026-12-01 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | The admin reloads the app at the item's route; Shopify's reference: "Otherwise, the Shopify admin reloads your app at the route" |
 | NavMenu: sidebar links, Vue Router without reload, back | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Needs `RouterLink` children; a plain `<a>` reloads the app |
 | AppWindow: open / close, @show / @hide | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Admin close: the window's Close button (Escape doesn't close it) |
 | useAppBridge: config, toast, loading | 2026-11-30 | CDN channel on that date; Chrome 158.0.8127.88; 1.65.1 | Loading bar not asserted |

@@ -33,7 +33,8 @@ và `v-model:open` khi đó trở thành `false` (thấy qua [admin E2E suite](h
 
 ## Ví dụ {#examples}
 
-Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.
+Các ví dụ này đã được chạy trong một trang Shopify admin thật vào ngày 2026-12-09, với backend của app
+(`/api/...`) được mock.
 
 ### Một editor toàn màn hình {#example-window-editor}
 

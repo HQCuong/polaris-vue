@@ -193,13 +193,34 @@ export type WrapperComponent<
  * `polaris-vue-elements/elements` augmentation of Vue's `GlobalComponents`. Same props
  * and event listeners as the wrapper, but no `modelValue`: `v-model` on a raw custom
  * element doesn't go through the wrapper's property/event mapping, so only the wrapper
- * components support it.
+ * components support it. `T` is the tag name, which picks the tag's `RawTagAttributes`.
  */
-export type PolarisElementTag<P, E = UnknownRecord, El extends HTMLElement = HTMLElement> = {
+export type PolarisElementTag<
+  P,
+  E = UnknownRecord,
+  El extends HTMLElement = HTMLElement,
+  T extends string = string,
+> = {
   new (): {
     $props: Partial<P> &
       EventListenerProps<E, El> &
-      FallthroughProps<Partial<P> & EventListenerProps<E, El>, El>
+      TagAttributes<T> &
+      FallthroughProps<Partial<P> & EventListenerProps<E, El> & TagAttributes<T>, El>
     $el: El
   }
 }
+
+/**
+ * Attributes that another Shopify surface documents on a raw `<s-*>` tag, keyed by tag
+ * name. They are not Polaris props: the element has no such property, so they are left
+ * out of the wrapper's props and of the element type, and only a raw tag accepts them.
+ * Empty here; an opt-in types entry adds to it: the App Bridge one adds `rel="home"` to
+ * `s-link`, for the home link of the app nav.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface RawTagAttributes {}
+
+/** The extra attributes of tag `T` in `RawTagAttributes`, or none. */
+type TagAttributes<T extends string> = [T] extends [keyof RawTagAttributes]
+  ? RawTagAttributes[T]
+  : unknown

@@ -274,6 +274,22 @@ os métodos programáticos de `shopify.saveBar` no mesmo formulário. Veja
 Para um elemento `ui-save-bar` vinculado a `v-model:open`, veja
 [`SaveBar`](/pt/app-bridge/save-bar).
 
+Com `strictTemplates` do vue-tsc, `data-save-bar` em um `<form>` é um erro de tipos
+(TS2353, "'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"), assim como qualquer atributo
+`data-*` em um elemento nativo. As ferramentas do Vue os aceitam se você listar o padrão em
+`dataAttributes`, que "especifica uma lista de padrões de atributos tratados como
+atributos `data-*`, sem verificar os tipos deles"
+([Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)):
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## Próximos passos {#next-steps}
 
 - Navegue por [todos os componentes](/pt/components/) e leia [Peculiaridades e armadilhas](/pt/guide/quirks).

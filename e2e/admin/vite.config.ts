@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type HmrOptions } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { mockApi } from './mock-api.ts'
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
 const fromRepo = (path: string): string => fileURLToPath(new URL(`../../${path}`, import.meta.url))
@@ -31,6 +32,8 @@ export default defineConfig({
         },
       },
     }),
+    // The docs examples call `fetch('/api/...')`; the harness has no backend (mock-api.ts).
+    mockApi(),
   ],
   resolve: {
     // Test the repository's source, not a published build.

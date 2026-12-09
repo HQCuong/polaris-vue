@@ -43,7 +43,8 @@ clicked")은 요소의 `discardConfirmation` 속성으로 설정됩니다.
 
 ## 예제 {#examples}
 
-이 예제들은 Shopify 문서를 따랐으며, 실제 관리자에서는 아직 테스트하지 않았습니다.
+이 예제들은 2026-12-09에 실제 Shopify 관리자에서 실행해 보았으며, 앱의 백엔드(`/api/...`)는
+모의(mock) 처리했습니다. 예제 아래의 참고 사항은 그곳에서 확인하지 못한 내용을 알려 줍니다.
 
 ### 저장 바가 있는 설정 페이지 {#example-settings-form}
 
@@ -283,15 +284,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -327,14 +331,25 @@ async function deleteProduct(): Promise<void> {
   주소 표시줄에는 이전 페이지가 그대로 남고, 새로고침하면 그 페이지가 열립니다. Vue Router의
   `push()`도 라우트 변경으로 간주됩니다
   ([저장 바가 표시되는 동안의 탐색](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Shopify가 설명하는 두 경우: 판매자가 결정해야 하면 `shopify.saveBar.leaveConfirmation()`을
-  기다리고, 탐색으로 편집이 끝나면 먼저 `shopify.saveBar.hide(id)`를 기다립니다. 위의 가드는
-  판매자가 확인한 뒤에도 바를 숨겨서, 라우트가 바뀌기 전에 바가 사라지도록 합니다.
-- `leaveConfirmation()`은 "판매자가 확인하거나 표시 중인 저장 바가 없을 때 resolve됩니다". 판매자가
-  머무르기를 선택하면 어떻게 되는지는 Shopify가 밝히지 않습니다. 가드는 계속 기다리며, 이후의
-  탐색이 이를 대체합니다.
+- Shopify가 설명하는 두 경우: 탐색으로 편집이 끝나면 `deleteProduct`처럼 먼저
+  `shopify.saveBar.hide(id)`를 기다리고, 판매자가 결정해야 하면
+  `shopify.saveBar.leaveConfirmation()`을 사용합니다. Shopify: "promise는 표시 중인 저장 바가
+  없거나 판매자가 편집 내용을 저장하지 않고 나가기를 확인하면 resolve됩니다. 확인하면 **Discard**
+  핸들러가 실행되고 저장 바가 숨겨집니다. 판매자가 취소하거나 웹에서 Shopify 관리자가 표시 중인
+  저장 바를 흔들면, promise는 pending 상태로 남고 reject되지도 `false`로 resolve되지도 않습니다.
+  `await` 이후의 코드는 실행되지 않습니다"
+  ([저장 바가 표시되는 동안의 탐색](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- 가드는 `leaveConfirmation()`을 호출하지만 기다리지는 않습니다. 웹에서 저장 바가 표시 중이면
+  관리자가 바를 흔들고 promise는 pending 상태로 남으므로, 기다리는 가드는 탐색도 계속 대기시킬
+  것입니다. 그래서 가드는 대신 탐색을 취소(`return false`)하고, 판매자가 저장하거나 취소한 뒤에
+  다시 탐색합니다. `catch` 핸들러는 예기치 않은 오류용일 뿐입니다.
+- 웹의 관리자에서 확인한 것: 대화 상자는 나타나지 않았고 탐색은 취소되었습니다. Discard 뒤에는
+  다시 탐색하면 이동되었습니다.
 - `SaveBar`는 언마운트될 때 바를 숨기지만, 이는 라우트가 바뀐 뒤입니다. Shopify: "`<ui-save-bar>`
   요소나 폼을 페이지에서 제거하는 방식으로 저장 바를 숨기는 데 의존하지 마세요."
+
+관리자에서 확인하지 못한 것: 판매자가 나가기를 확인하는 경우. 웹에서는 대화 상자가 나타나지 않았기
+때문입니다. Shopify Mobile에서는 시도하지 않았습니다.
 
 ### data-save-bar가 있는 폼 {#example-data-save-bar}
 
@@ -497,6 +512,8 @@ function onReset(): void {
   ([저장 바가 변경을 추적하는 방식](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - 판매자가 취소하면 리소스 선택기는 `undefined`를 반환하므로 `picked?.[0]`은 `undefined`이고
   아무것도 바뀌지 않습니다.
+
+관리자에서 확인하지 못한 것: 상품 선택. 테스트 스토어에 상품이 없었기 때문입니다.
 
 ### AppWindow 안의 저장 바 {#example-save-bar-in-app-window}
 

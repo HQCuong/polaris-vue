@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { NavMenu } from 'polaris-vue-elements/app-bridge'
+import DiagnosticsFooter from './DiagnosticsFooter.vue'
 import { diagnostics } from './diagnostics'
 import { APP_NAV_PARAM, scenarios } from './scenarios'
 
@@ -32,11 +33,5 @@ onMounted(() => {
     <RouterView />
   </main>
 
-  <footer class="e2e-diagnostics">
-    <span>route <code data-testid="route-path">{{ route.path }}</code></span>
-    <span>load <code data-testid="load-id">{{ diagnostics.loadId }}</code></span>
-    <span>mounts <code data-testid="app-mounts">{{ diagnostics.mounts }}</code></span>
-    <span>shopify global <code data-testid="bridge-present">{{ diagnostics.bridge }}</code></span>
-    <pre data-testid="app-errors">{{ diagnostics.errors.join('\n') }}</pre>
-  </footer>
+  <DiagnosticsFooter />
 </template>

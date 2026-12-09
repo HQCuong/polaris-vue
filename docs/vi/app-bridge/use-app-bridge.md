@@ -36,7 +36,8 @@ Dùng trực tiếp đối tượng toàn cục `shopify`, như hướng dẫn e
 
 ## Ví dụ {#examples}
 
-Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.
+Các ví dụ này đã được chạy trong một trang Shopify admin thật vào ngày 2026-12-09, với backend của app
+(`/api/...`) được mock. Ghi chú dưới một ví dụ cho biết điều gì chưa kiểm tra được ở đó.
 Mỗi ví dụ gọi `useAppBridge()` bên trong `onMounted()` hoặc một event handler, nên nó cũng hoạt động
 với server-side rendering.
 
@@ -103,6 +104,8 @@ async function chooseProducts(): Promise<void> {
   sản phẩm nháp và sản phẩm đã lưu trữ (`ResourcePickerOptions`).
 - `action: 'select'` đặt động từ trong tiêu đề: "add" để thêm vào một danh sách, "select" để
   chọn cho một mục đích hoặc thay thế một vùng chọn.
+
+Chưa kiểm tra trong admin: chọn sản phẩm, vì store thử nghiệm không có sản phẩm nào.
 
 ### Chọn các bản ghi riêng của app bạn {#example-picker}
 
@@ -271,6 +274,8 @@ export function showLoadingDuringNavigation(router: Router): void {
 - `afterEach` cũng chạy với các điều hướng bị hủy, và `onError` xử lý trang không
   tải được.
 
+Chưa kiểm tra trong admin: bản thân chỉ báo tải có hiện hay không.
+
 ### Request đến backend của bạn {#example-authenticated-fetch}
 
 Dùng cách này để tải dữ liệu từ server của chính bạn, kèm session của người bán.
@@ -323,6 +328,9 @@ onBeforeUnmount(() => {
   ([ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)).
 - Chỉ gửi ID token đến backend của chính bạn, và xác minh chúng ở đó (cùng trang). Xem thêm
   [Giao tiếp với backend](/vi/guide/shopify-embedded-app#_4-talk-to-your-backend).
+
+Đã kiểm tra trong admin: request có mang token (`Authorization: Bearer ...`). Chưa kiểm tra:
+phần WebSocket.
 
 ### Shop và locale từ config {#example-config}
 
@@ -485,6 +493,8 @@ async function requestScope(): Promise<void> {
 - Các scope bạn yêu cầu phải được khai báo là optional trong cấu hình app của bạn. Các scope
   bắt buộc không thể bị thu hồi (`Scopes`).
 
+Chưa kiểm tra trong admin: cấp scope, vì app thử nghiệm không khai báo scope đó là optional.
+
 ### Tạo hoặc sửa một resource trong admin {#example-intents}
 
 Dùng cách này để cho người bán tạo hoặc sửa một resource của Shopify trong các màn hình của chính admin,
@@ -534,6 +544,9 @@ async function editProduct(): Promise<void> {
 - Để sửa một sản phẩm, Shopify gợi ý kiểm tra `hasOnlyDefaultVariant` trước và dùng
   `shopify/ProductVariant` khi sản phẩm có các variant (cùng trang).
 
+Đã kiểm tra trong admin: màn hình tạo giảm giá đã mở. Chưa kiểm tra: hoàn tất việc tạo, và
+chỉnh sửa một sản phẩm.
+
 ### Xin đánh giá sau một thành công {#example-review-request}
 
 Dùng cách này ở cuối một workflow diễn ra tốt đẹp, ví dụ chiến dịch đầu tiên đã được gửi.
@@ -558,6 +571,8 @@ export async function askForReview(): Promise<void> {
 - Modal hiện tối đa một lần trong 60 ngày và ba lần trong 365 ngày, và không bao giờ hiện trên mobile,
   trong vòng 24 giờ sau khi cài đặt, hoặc sau khi người bán đã đánh giá app. `code` cho biết
   lý do, ví dụ `'cooldown-period'` (cùng trang).
+
+Đã kiểm tra trong admin: `askForReview()` đã resolve. Chưa kiểm tra: bản thân hộp thoại đánh giá.
 
 ### Xử lý nút hỗ trợ {#example-support-handler}
 
@@ -590,6 +605,8 @@ onBeforeUnmount(() => {
   ([Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api)).
 - App cần một Support link extension trỏ đến một trang trong app của bạn. "Without this
   extension, the support callback is ignored" (Không có extension này, callback hỗ trợ bị bỏ qua) (cùng trang).
+
+Chưa kiểm tra trong admin: app thử nghiệm không có extension Support link.
 
 ### Thích ứng với Shopify Mobile {#example-environment}
 
@@ -629,6 +646,8 @@ onMounted(() => {
 - App Bridge đặt `--shopify-safe-area-inset-bottom` bằng chiều cao của UI host phủ lên
   phần dưới của app bạn. Các element fixed không được tự di chuyển, nên hãy thêm biến đó vào offset
   `bottom` của chúng, như ví dụ của Shopify (cùng trang).
+
+Đã kiểm tra trong admin chỉ trên desktop.
 
 ### Quét mã vạch {#example-scanner}
 
@@ -688,6 +707,8 @@ async function scan(): Promise<void> {
 - Chỉ hiện nút trên mobile và POS là lựa chọn của ví dụ này: Scanner API dùng
   camera của thiết bị, và Shopify mô tả nó cho POS.
 
+Chưa kiểm tra trong admin: quét cần camera, Shopify Mobile hoặc Shopify POS.
+
 ### Hỏi Sidekick về dữ liệu của bạn {#example-sidekick}
 
 Dùng cách này để cho người bán nhờ Sidekick giải thích những gì app của bạn hiển thị, ví dụ một báo cáo.
@@ -744,6 +765,8 @@ async function ask(): Promise<void> {
 - App Bridge phát `shopify:sidekick:visibilitychange` trên `window` khi panel mở
   hoặc đóng, nhưng không phát trong app Shopify mobile (cùng trang).
 
+Chưa kiểm tra trong admin: mở Sidekick.
+
 ### Kiểm tra theme app embed đã bật chưa {#example-app-extensions}
 
 Dùng cách này trên một trang thiết lập, để báo cho người bán khi theme app embed của bạn chưa active.
@@ -783,6 +806,8 @@ onMounted(async () => {
   ([App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)).
 - Dữ liệu activation chỉ đến từ theme đã xuất bản của cửa hàng (cùng trang).
 
+Đã kiểm tra trong admin khi không có theme app extension, nên chỉ thấy trường hợp "chưa kích hoạt".
+
 ### Gửi Web Vitals đến hệ thống giám sát của bạn {#example-web-vitals}
 
 Dùng cách này để theo dõi hiệu năng thực tế của app trong dịch vụ giám sát của riêng bạn.
@@ -811,6 +836,8 @@ onBeforeUnmount(() => {
   có `name`, `value` và `id`; `null` hủy đăng ký. Ví dụ của Shopify cũng gửi chúng
   bằng `navigator.sendBeacon`
   ([Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)).
+
+Chưa kiểm tra trong admin: không có báo cáo Web Vitals nào đến trong 5 giây.
 
 ## API {#reference}
 

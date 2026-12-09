@@ -36,7 +36,9 @@ function generate(): void {
 
 ## 예제 {#examples}
 
-이 예제들은 Shopify 문서를 따랐으며, 실제 관리자에서는 아직 테스트하지 않았습니다.
+이 예제들은 2026-12-09에 실제 Shopify 관리자에서 실행해 보았으며, 앱의 백엔드(`/api/...`)는
+모의(mock) 처리했습니다.
+예제 아래의 참고 사항은 그곳에서 확인하지 못한 내용을 알려 줍니다.
 각 예제는 `useAppBridge()`를 `onMounted()` 또는 이벤트 핸들러 안에서 호출하므로 서버 사이드 렌더링에서도
 동작합니다.
 
@@ -103,6 +105,8 @@ async function chooseProducts(): Promise<void> {
   (`ResourcePickerOptions`).
 - `action: 'select'`는 제목의 동사를 정합니다. 목록에 추가할 때는 "add", 목적에 맞게 고르거나 선택을
   교체할 때는 "select"입니다.
+
+관리자에서 확인하지 못한 것: 상품 선택. 테스트 스토어에 상품이 없었기 때문입니다.
 
 ### 앱 자체 레코드 선택하기 {#example-picker}
 
@@ -276,6 +280,8 @@ export function showLoadingDuringNavigation(router: Router): void {
   ([Loading API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/loading-api)).
 - `afterEach`는 취소된 탐색에서도 실행되며, `onError`는 로드에 실패한 페이지를 처리합니다.
 
+관리자에서 확인하지 못한 것: 로딩 표시기가 실제로 나타났는지 여부.
+
 ### 백엔드로 보내는 요청 {#example-authenticated-fetch}
 
 판매자의 세션과 함께 자체 서버에서 데이터를 불러올 때 사용합니다.
@@ -328,6 +334,9 @@ onBeforeUnmount(() => {
   ([ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)).
 - ID 토큰은 자체 백엔드로만 보내고 그곳에서 검증하세요(같은 페이지).
   [백엔드와 통신하기](/ko/guide/shopify-embedded-app#_4-talk-to-your-backend)도 참고하세요.
+
+관리자에서 확인한 것: 요청에 토큰(`Authorization: Bearer ...`)이 실려 있었습니다. 확인하지
+못한 것: WebSocket 부분.
 
 ### config에서 가져오는 스토어와 로케일 {#example-config}
 
@@ -491,6 +500,9 @@ async function requestScope(): Promise<void> {
 - 요청하는 범위는 앱 구성에서 선택적으로 선언되어 있어야 합니다. 필수 범위는 취소할 수
   없습니다(`Scopes`).
 
+관리자에서 확인하지 못한 것: 범위 부여. 테스트 앱이 해당 범위를 선택 사항으로 선언하지 않았기
+때문입니다.
+
 ### 관리자에서 리소스 생성 또는 편집하기 {#example-intents}
 
 앱에서 폼을 만들지 않고, 판매자가 관리자 자체 화면에서 Shopify 리소스를 생성하거나 편집하게 할 때
@@ -542,6 +554,9 @@ async function editProduct(): Promise<void> {
 - 상품을 편집하려면 Shopify는 먼저 `hasOnlyDefaultVariant`를 확인하고, 상품에 variant가 있으면
   `shopify/ProductVariant`를 사용하라고 안내합니다(같은 페이지).
 
+관리자에서 확인한 것: 할인 생성 화면이 열렸습니다. 확인하지 못한 것: 화면을 끝까지 진행하는 것과
+상품 편집.
+
 ### 성공 후 리뷰 요청하기 {#example-review-request}
 
 첫 캠페인을 보낸 것처럼, 잘 끝난 워크플로의 마지막에 사용합니다.
@@ -566,6 +581,8 @@ export async function askForReview(): Promise<void> {
   ([Reviews API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/reviews-api)).
 - 모달은 60일에 한 번, 365일에 세 번까지만 표시되며, 모바일에서, 설치 후 24시간 이내에, 판매자가 이미
   앱을 리뷰한 뒤에는 표시되지 않습니다. `code`는 `'cooldown-period'` 같은 이유를 알려 줍니다(같은 페이지).
+
+관리자에서 확인한 것: `askForReview()`가 resolve되었습니다. 확인하지 못한 것: 리뷰 대화 상자 자체.
 
 ### 지원 버튼 처리하기 {#example-support-handler}
 
@@ -599,6 +616,8 @@ onBeforeUnmount(() => {
   ([Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api)).
 - 앱에는 앱 내 페이지를 가리키는 Support link extension이 필요합니다. "이 extension이 없으면 지원
   콜백은 무시됩니다"(같은 페이지).
+
+관리자에서 확인하지 못한 것: 테스트 앱에 Support link extension이 없습니다.
 
 ### Shopify Mobile에 맞추기 {#example-environment}
 
@@ -639,6 +658,8 @@ onMounted(() => {
 - App Bridge는 `--shopify-safe-area-inset-bottom`을 앱 하단을 덮는 호스트 UI의 높이로 설정합니다.
   고정 요소는 자동으로 이동하지 않으므로, Shopify의 예제처럼 변수를 `bottom` 오프셋에
   더하세요(같은 페이지).
+
+관리자에서 확인한 것: 데스크톱에서만 확인했습니다.
 
 ### 바코드 스캔하기 {#example-scanner}
 
@@ -699,6 +720,8 @@ async function scan(): Promise<void> {
 - 버튼을 모바일과 POS에서만 표시하는 것은 이 예제의 선택입니다. Scanner API는 기기 카메라를 사용하며,
   Shopify는 이를 POS용으로 설명합니다.
 
+관리자에서 확인하지 못한 것: 스캔에는 카메라, Shopify Mobile 또는 Shopify POS가 필요합니다.
+
 ### 내 데이터에 대해 Sidekick에게 묻기 {#example-sidekick}
 
 보고서처럼 앱이 보여 주는 내용을 판매자가 Sidekick에게 설명해 달라고 요청하게 할 때 사용합니다.
@@ -757,6 +780,8 @@ async function ask(): Promise<void> {
 - App Bridge는 패널이 열리거나 닫힐 때 `window`에 `shopify:sidekick:visibilitychange`를
   디스패치하지만, Shopify 모바일 앱에서는 그렇지 않습니다(같은 페이지).
 
+관리자에서 확인하지 못한 것: Sidekick 실행.
+
 ### 테마 앱 임베드가 켜져 있는지 확인하기 {#example-app-extensions}
 
 설정 페이지에서 테마 앱 임베드가 아직 활성화되지 않았음을 판매자에게 알릴 때 사용합니다.
@@ -797,6 +822,8 @@ onMounted(async () => {
   ([App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)).
 - 활성화 데이터는 스토어의 게시된 테마에서만 가져옵니다(같은 페이지).
 
+테마 앱 확장 없이 관리자에서 확인했으므로 "활성화되지 않음" 경우만 볼 수 있었습니다.
+
 ### Web Vitals를 모니터링으로 보내기 {#example-web-vitals}
 
 앱의 실제 성능을 자체 모니터링 서비스에서 추적할 때 사용합니다.
@@ -827,6 +854,8 @@ onBeforeUnmount(() => {
   `id`가 있습니다. `null`은 등록을 해제합니다. Shopify의 예제는 이를 `navigator.sendBeacon`으로도
   전송합니다
   ([Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)).
+
+관리자에서 확인하지 못한 것: 5초 안에 Web Vitals 보고서가 도착하지 않았습니다.
 
 ## API {#reference}
 

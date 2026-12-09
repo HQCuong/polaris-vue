@@ -272,6 +272,22 @@ save bar를 표시합니다. Save를 누르면 `submit`이, Discard를 누르면
 `v-model:open`에 바인딩하는 `ui-save-bar` 요소는
 [`SaveBar`](/ko/app-bridge/save-bar)를 참고하세요.
 
+vue-tsc의 `strictTemplates`를 켜면 `<form>`의 `data-save-bar`는 타입 오류(TS2353,
+"'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'")가 되며, 네이티브
+요소의 모든 `data-*` 속성도 마찬가지입니다. `dataAttributes`에 패턴을 나열하면 Vue 도구가 이를
+받아들입니다. 이 옵션은 "`data-*` 속성으로 취급할 속성 패턴의 목록을 지정하며, 해당 속성의 타입
+검사를 건너뜁니다"
+([Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)):
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## 다음 단계 {#next-steps}
 
 - [모든 컴포넌트](/ko/components/)를 살펴보고 [알려진 특이 사항](/ko/guide/quirks)을 읽어 보세요.

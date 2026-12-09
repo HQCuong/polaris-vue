@@ -108,7 +108,11 @@ ao lado dos tipos de `polaris-vue-elements/elements`, se você os usa:
 ```
 
 Ele tipa `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` e
-`s-app-nav`. Os atributos `variant`, `tone` e `loading` de `<button>` e `<a>` vêm com o próprio
+`s-app-nav`, e permite que um `<s-link>` bruto aceite `rel="home"`, que a Shopify documenta para os
+links dentro de `<s-app-nav>`. `SLink` não aceita `rel`: não é uma prop do Polaris. Em um
+arquivo que importa `SLink`, o vue-tsc verifica um `<s-link>` bruto como `SLink`, então `rel="home"` continua
+sendo um erro de tipos ali: coloque o app nav em um componente que não importe `SLink`.
+Os atributos `variant`, `tone` e `loading` de `<button>` e `<a>` vêm com o próprio
 `polaris-vue-elements/app-bridge`, então os filhos de `SaveBar` e `TitleBar` passam na
 checagem de tipos sem esses tipos.
 `s-page` é tipado por `polaris-vue-elements/elements`.

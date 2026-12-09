@@ -273,6 +273,21 @@ programmatic `shopify.saveBar` methods के साथ न मिलाएँ�
 `v-model:open` से bind किए गए `ui-save-bar` element के लिए देखें
 [`SaveBar`](/hi/app-bridge/save-bar)।
 
+vue-tsc के `strictTemplates` के साथ, `<form>` पर `data-save-bar` एक type error है
+(TS2353, "'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"), और native element पर कोई भी `data-*`
+attribute भी। Vue का tooling इन्हें तब स्वीकार करता है जब आप pattern को `dataAttributes` में लिखें, जो "specifies a list of attribute patterns to be treated as `data-*`
+attributes, skipping type-checking for them" (उन attribute patterns की सूची देता है जिन्हें `data-*` attributes की तरह माना जाए, और उनकी type-checking छोड़ दी जाए)
+([Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)):
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## अगले कदम {#next-steps}
 
 - [सभी components](/hi/components/) देखें और [ज्ञात quirks](/hi/guide/quirks) पढ़ें।

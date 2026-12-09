@@ -43,7 +43,7 @@ attribute किसी component के बिना काम करता ह�
 
 ## Examples {#examples}
 
-ये examples Shopify के documentation के अनुसार हैं और अभी live admin में test नहीं किए गए हैं।
+ये examples 2026-12-09 को live Shopify admin में चलाए गए थे, app का backend (`/api/...`) mock किया गया था। example के नीचे के note में लिखा है कि वहाँ क्या जाँचा नहीं जा सका।
 
 ### Save bar वाला settings page {#example-settings-form}
 
@@ -273,15 +273,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -314,9 +317,12 @@ async function deleteProduct(): Promise<void> {
 ```
 
 - Save bar दिखने के दौरान admin के links नहीं खुलते। अगर आपका app अपना route बदलता है, तो admin का address bar पिछला page ही दिखाता रहता है, और reload करने पर वही खुलता है। Vue Router का `push()` route बदलना माना जाता है ([Save bar दिखने के दौरान navigation](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows))।
-- Shopify के दो मामले: अगर merchant को तय करना है, तो `shopify.saveBar.leaveConfirmation()` का इंतज़ार करें; अगर navigation से edit ख़त्म होता है, तो पहले `shopify.saveBar.hide(id)` का इंतज़ार करें। ऊपर का guard merchant के confirm करने के बाद bar को भी छिपाता है, ताकि route बदलने से पहले bar हट चुका हो।
-- `leaveConfirmation()` "resolves when the merchant confirms or when no save bar is visible" (तब resolve होता है जब merchant confirm करे या कोई save bar दिख न रहा हो)। जब merchant रुकना चुनता है तब क्या होता है, यह Shopify नहीं बताता; guard तब इंतज़ार करता रहता है, और बाद का navigation उसकी जगह ले लेता है।
+- Shopify के दो मामले: अगर navigation से edit ख़त्म होता है, तो पहले `shopify.saveBar.hide(id)` का इंतज़ार करें, जैसा `deleteProduct` करता है; अगर merchant को तय करना है, तो `shopify.saveBar.leaveConfirmation()` इस्तेमाल करें। Shopify: "The promise resolves when no save bar is visible or when the merchant confirms leaving without saving edits. Confirming runs your **Discard** handler and hides the save bar. If the merchant cancels, or when the Shopify admin shakes a visible save bar on the web, then the promise stays pending and doesn't reject or resolve with `false`. Code after `await` doesn't run" (promise तब resolve होता है जब कोई save bar दिख न रहा हो या merchant बिना save किए edits छोड़ने की पुष्टि करे। पुष्टि करने पर आपका **Discard** handler चलता है और save bar छिप जाता है। अगर merchant cancel करता है, या web पर Shopify admin दिखते हुए save bar को हिलाता है, तो promise pending ही रहता है, reject नहीं होता और `false` के साथ resolve भी नहीं होता। `await` के बाद का code नहीं चलता) ([Save bar दिखने के दौरान navigation](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows))।
+- Guard `leaveConfirmation()` को call करता है, पर उसका इंतज़ार नहीं करता। Web पर save bar दिखते समय admin bar को हिलाता है और promise pending रहता है, इसलिए इंतज़ार करने वाला guard भी navigation को रोके रखता। इसलिए guard navigation रद्द कर देता है (`return false`), और merchant save या discard करके दोबारा navigate करता है। `catch` handlers सिर्फ़ अनपेक्षित errors के लिए हैं।
+- Web पर admin में देखा गया: कोई dialog नहीं दिखा, और navigation रद्द हो गया। Discard के बाद दोबारा navigate करना काम किया।
 - `SaveBar` unmount होने पर bar को छिपाता है, लेकिन वह route बदलने के बाद होता है। Shopify: "Don't rely on removing the `<ui-save-bar>` element or the form from the page to hide the save bar." (save bar छिपाने के लिए `<ui-save-bar>` element या form को page से हटाने पर निर्भर न रहें।)
+
+Admin में जाँचा नहीं गया: merchant का छोड़ने की पुष्टि करना, क्योंकि web पर कोई dialog नहीं दिखा; Shopify Mobile आज़माया नहीं गया।
 
 ### data-save-bar वाला form {#example-data-save-bar}
 
@@ -463,6 +469,8 @@ function onReset(): void {
 - यह Vue में Shopify का "Controlled inputs" example है: एक hidden input state रखता है, और bubble होने वाला `input` event App Bridge से form को दोबारा जँचवाता है ([Save Bar API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api))।
 - जब आपका code ऐसी values सेट करता है जो पहले से saved हैं (जैसे "Reset to defaults" जो तुरंत save करता है), तो Shopify कहता है कि इसके बजाय form का `requestSubmit()` call करें: `submit` event उन्हें saved values बना देता है ([Save bar changes को कैसे track करता है](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes))।
 - Merchant के cancel करने पर resource picker `undefined` लौटाता है, इसलिए `picked?.[0]` `undefined` होता है और कुछ नहीं बदलता।
+
+Admin में जाँचा नहीं गया: product चुनना, क्योंकि test store में कोई product नहीं था।
 
 ### AppWindow में save bar {#example-save-bar-in-app-window}
 

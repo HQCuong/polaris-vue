@@ -43,7 +43,8 @@ For a form, the `data-save-bar` attribute in the
 
 ## Examples {#examples}
 
-These examples follow Shopify's documentation and have not yet been tested in a live admin.
+These examples were run in a live Shopify admin on 2026-12-09, with the app's backend
+(`/api/...`) mocked. A note under an example says what could not be checked there.
 
 ### Settings page with a save bar {#example-settings-form}
 
@@ -282,15 +283,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -326,16 +330,27 @@ async function deleteProduct(): Promise<void> {
   route, the admin's address bar keeps the previous page, and a reload opens it. Vue
   Router's `push()` counts as a route change
   ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Shopify's two cases: if the merchant should decide, wait for
-  `shopify.saveBar.leaveConfirmation()`; if the navigation ends the edit, wait for
-  `shopify.saveBar.hide(id)` first. The guard above also hides the bar after the merchant
-  confirms, so that the bar is gone before the route changes.
-- `leaveConfirmation()` "resolves when the merchant confirms or when no save bar is
-  visible". Shopify does not say what happens when the merchant chooses to stay; the guard
-  then keeps waiting, and a later navigation replaces it.
+- Shopify's two cases: if the navigation ends the edit, wait for
+  `shopify.saveBar.hide(id)` first, as `deleteProduct` does; if the merchant should decide,
+  use `shopify.saveBar.leaveConfirmation()`. Shopify: "The promise resolves when no save
+  bar is visible or when the merchant confirms leaving without saving edits. Confirming
+  runs your **Discard** handler and hides the save bar. If the merchant cancels, or when
+  the Shopify admin shakes a visible save bar on the web, then the promise stays pending
+  and doesn't reject or resolve with `false`. Code after `await` doesn't run"
+  ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- The guard calls `leaveConfirmation()` but doesn't wait for it. With a visible save bar on
+  the web, the admin shakes the bar and the promise stays pending, so a guard that waited
+  would keep the navigation waiting too. The guard cancels the navigation instead
+  (`return false`), and the merchant saves or discards before navigating again. The
+  `catch` handlers are for unexpected errors only.
+- Seen in the admin on the web: no dialog appeared, and the navigation was cancelled. After
+  Discard, navigating again worked.
 - `SaveBar` hides the bar when it unmounts, but that is after the route change. Shopify:
   "Don't rely on removing the `<ui-save-bar>` element or the form from the page to hide the
   save bar."
+
+Not checked in the admin: the merchant confirming to leave, since no dialog appeared on the
+web; Shopify Mobile was not tried.
 
 ### A form with data-save-bar {#example-data-save-bar}
 
@@ -502,6 +517,8 @@ function onReset(): void {
   ([How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - The resource picker returns `undefined` when the merchant cancels, so `picked?.[0]` is
   `undefined` and nothing changes.
+
+Not checked in the admin: choosing a product, because the test store had no products.
 
 ### Save bar in an AppWindow {#example-save-bar-in-app-window}
 

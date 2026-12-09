@@ -24,9 +24,10 @@ test.describe('s-app-nav', () => {
     await expect(admin.page.getByRole('link', { name: 'E2E Modal', exact: true })).toBeVisible()
   })
 
-  // Shopify's app nav reference says a link "navigates the app to this route without a full
-  // page reload". With Vue Router (createWebHistory) the admin reloads the app instead (seen
-  // 2026-12-01). These tests pin that, so a change in the admin shows up here.
+  // Shopify's app nav reference: "If your app's client-side router handles the click, then
+  // the navigation happens without a full page reload. Otherwise, the Shopify admin reloads
+  // your app at the route." With Vue Router (createWebHistory) the admin reloads the app at
+  // the route (seen 2026-12-01 and 2026-12-09). These tests pin that, so a change shows up.
   test('an s-app-nav link opens its route; the admin reloads the app to do so', async ({
     admin,
   }) => {

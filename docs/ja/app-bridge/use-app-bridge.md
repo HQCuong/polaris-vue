@@ -36,7 +36,8 @@ function generate(): void {
 
 ## 例 {#examples}
 
-これらの例は Shopify のドキュメントに基づいており、実際の管理画面ではまだテストされていません。
+これらの例は 2026-12-09 に実際の Shopify 管理画面で実行しました。アプリのバックエンド
+(`/api/...`) はモックです。例の下の注記に、そこで確認できなかったことを書いています。
 どの例も `useAppBridge()` を `onMounted()` またはイベントハンドラーの中で呼び出すので、
 サーバーサイドレンダリングでも動作します。
 
@@ -104,6 +105,8 @@ async function chooseProducts(): Promise<void> {
   非表示になります（`ResourcePickerOptions`）。
 - `action: 'select'` はタイトルの動詞を決めます。"add" はリストへの追加、"select" は目的のための選択や
   選択内容の置き換えに使います。
+
+管理画面では未確認：商品の選択（テストストアに商品がなかったため）。
 
 ### アプリ独自のレコードを選ぶ {#example-picker}
 
@@ -280,6 +283,8 @@ export function showLoadingDuringNavigation(router: Router): void {
 - `afterEach` はキャンセルされたナビゲーションでも実行され、`onError` はページの読み込みに失敗した場合を
   カバーします。
 
+管理画面では未確認：読み込みインジケーター自体が表示されたかどうか。
+
 ### バックエンドへのリクエスト {#example-authenticated-fetch}
 
 マーチャントのセッションを使って、自分のサーバーからデータを読み込むために使います。
@@ -333,6 +338,9 @@ onBeforeUnmount(() => {
   （[ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)）。
 - ID トークンは自分のバックエンドにだけ送り、そこで検証してください（同じページ）。
   [バックエンドと通信する](/ja/guide/shopify-embedded-app#_4-talk-to-your-backend)も参照してください。
+
+管理画面で確認：リクエストにトークン（`Authorization: Bearer ...`）が付いていました。未確認：
+WebSocket の部分。
 
 ### config からショップとロケールを取得する {#example-config}
 
@@ -498,6 +506,8 @@ async function requestScope(): Promise<void> {
 - 要求するスコープは、アプリの設定でオプションとして宣言されている必要があります。必須スコープは
   取り消せません（`Scopes`）。
 
+管理画面では未確認：スコープの付与（テストアプリがそれを optional として宣言していないため）。
+
 ### 管理画面でリソースを作成または編集する {#example-intents}
 
 アプリ内にフォームを作らずに、管理画面自身の画面で Shopify のリソースをマーチャントが作成または編集できるように
@@ -549,6 +559,9 @@ async function editProduct(): Promise<void> {
 - 商品を編集する場合、Shopify は最初に `hasOnlyDefaultVariant` を確認し、商品にバリエーションがあるときは
   `shopify/ProductVariant` を使うよう提案しています（同じページ）。
 
+管理画面で確認：割引の作成画面が開きました。未確認：作成を最後まで行うこと、および
+商品の編集。
+
 ### 成功の後にレビューを依頼する {#example-review-request}
 
 最初のキャンペーンを送信したときなど、ワークフローがうまくいった最後に使います。
@@ -575,6 +588,8 @@ export async function askForReview(): Promise<void> {
 - このモーダルは、60 日間に最大 1 回、365 日間に最大 3 回しか表示されず、モバイル、インストールから 24 時間以内、
   マーチャントがすでにアプリをレビューした後には表示されません。`code` が `'cooldown-period'` などの理由を
   示します（同じページ）。
+
+管理画面で確認：`askForReview()` は resolve されました。未確認：レビューのダイアログ自体。
 
 ### サポートボタンを処理する {#example-support-handler}
 
@@ -609,6 +624,8 @@ onBeforeUnmount(() => {
 - アプリには、アプリ内のページを指す Support link extension が必要です。"Without this
   extension, the support callback is ignored"（この extension がないと、サポートのコールバックは無視されます）
   （同じページ）。
+
+管理画面では未確認：テストアプリには Support link 拡張機能がありません。
 
 ### Shopify Mobile に対応する {#example-environment}
 
@@ -649,6 +666,8 @@ onMounted(() => {
 - App Bridge は `--shopify-safe-area-inset-bottom` を、アプリの下部にかぶさるホスト UI の高さに設定します。
   固定配置の要素は自動では移動されないので、Shopify の例のように、この変数を `bottom` のオフセットに
   加えてください（同じページ）。
+
+管理画面で確認したのはデスクトップのみです。
 
 ### バーコードをスキャンする {#example-scanner}
 
@@ -710,6 +729,8 @@ async function scan(): Promise<void> {
 - ボタンをモバイルと POS でのみ表示するのは、この例の判断です。Scanner API はデバイスのカメラを使い、
   Shopify は POS 向けとして説明しています。
 
+管理画面では未確認：スキャンにはカメラ、Shopify Mobile、または Shopify POS が必要です。
+
 ### データについて Sidekick に尋ねる {#example-sidekick}
 
 レポートなど、アプリが表示している内容を Sidekick に説明してもらえるようにするために使います。
@@ -768,6 +789,8 @@ async function ask(): Promise<void> {
 - App Bridge は、パネルが開閉したときに `window` で `shopify:sidekick:visibilitychange` を dispatch しますが、
   Shopify モバイルアプリでは dispatch されません（同じページ）。
 
+管理画面では未確認：Sidekick の起動。
+
 ### テーマアプリ埋め込みが有効か確認する {#example-app-extensions}
 
 設定ページで、テーマアプリ埋め込みがまだ有効でないことをマーチャントに知らせるために使います。
@@ -808,6 +831,8 @@ onMounted(async () => {
   （[App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)）。
 - activation のデータは、ストアの公開済みテーマのものだけです（同じページ）。
 
+管理画面で確認したのはテーマアプリ拡張機能がない状態のみで、「有効ではない」場合だけを確認できました。
+
 ### Web Vitals を監視サービスに送る {#example-web-vitals}
 
 アプリの実環境でのパフォーマンスを、自分の監視サービスで追跡するために使います。
@@ -837,6 +862,8 @@ onBeforeUnmount(() => {
 - `onReport` は、LCP、CLS、INP などの `metrics`（それぞれ `name`、`value`、`id` を持つ）を受け取るコールバックを
   登録します。`null` で登録を解除します。Shopify の例でも、`navigator.sendBeacon` で送信しています
   （[Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)）。
+
+管理画面では未確認：5 秒以内に Web Vitals のレポートが届きませんでした。
 
 ## API {#reference}
 

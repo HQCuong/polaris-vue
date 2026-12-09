@@ -33,11 +33,11 @@ import { NavMenu } from 'polaris-vue-elements/app-bridge'
 
 Vue Router के साथ `RouterLink` children इस्तेमाल करें, जैसे Shopify का React Router app template router का `Link` `NavMenu` में रखता है
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router))।
-Admin में `RouterLink` item app को reload किए बिना Vue Router से navigate करता है, जबकि सादा `<a>` item उसे reload कर देता है (इस project के [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) से 2026-11-30 को देखा गया)। `<s-app-nav>` item भी अपना route app को reload करके खोलता है, Vue Router के through नहीं, जबकि Shopify का app nav reference कहता है कि link “पूरे page को reload किए बिना” navigate करता है (2026-12-01 को देखा गया)।
+Admin में `RouterLink` item app को reload किए बिना Vue Router से navigate करता है, जबकि सादा `<a>` item उसे reload कर देता है (इस project के [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) से 2026-11-30 को देखा गया)। `<s-app-nav>` item के बारे में Shopify का [app nav reference](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav) कहता है: "If your app's client-side router handles the click, then the navigation happens without a full page reload. Otherwise, the Shopify admin reloads your app at the route." (अगर आपके app का client-side router click को संभालता है, तो navigation पूरे page को reload किए बिना होता है। नहीं तो Shopify admin आपके app को उस route पर reload करता है।) Vue Router (`createWebHistory`) वाले app में `<s-app-nav>` item ने app को अपने route पर reload किया (2026-12-01 और 2026-12-09 को देखा गया)।
 
 ## Examples {#examples}
 
-ये examples Shopify के documentation के अनुसार हैं और अभी live admin में test नहीं किए गए हैं।
+ये examples 2026-12-09 को live Shopify admin में चलाए गए थे, app का backend (`/api/...`) mock किया गया था।
 
 ### आपके Vue Router routes से app nav {#example-app-nav-routes}
 
@@ -206,6 +206,6 @@ Types इन links के attributes का वर्णन करते है�
 
 | Attribute | Type | विवरण |
 | --- | --- | --- |
-| `href` | `string` (ज़रूरी) | Navigation item का path, आपके app के भीतर relative, जैसे `/products` या `/settings`। Click करने पर app पूरा page reload किए बिना इस route पर जाता है; यह आपके app की routing के किसी route से मेल खाना चाहिए। |
+| `href` | `string` (ज़रूरी) | Navigation item का path, आपके app के भीतर relative, जैसे `/products` या `/settings`। Click करने पर app इस route पर जाता है: अगर आपके app का client-side router click को संभालता है तो पूरा page reload किए बिना, नहीं तो admin app को उस route पर reload करता है ([app nav reference](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav))। यह आपके app की routing के किसी route से मेल खाना चाहिए। |
 | `rel` | `"home"` | Link को app का default landing page बनाता है। वह link navigation menu में छिपा रहता है, और सिर्फ़ एक link में `rel="home"` होना चाहिए। |
 | `children` | `string` | Item का दिखने वाला label। Types छोटे labels (एक या दो शब्द) की सलाह देते हैं जो destination का नाम बताएँ, जैसे "Products" या "Settings"। |

@@ -4,8 +4,14 @@
 // `<ui-modal>`, `<ui-save-bar>`, `<ui-title-bar>`, `<ui-nav-menu>`, `<s-app-window>` and
 // `<s-app-nav>` in Vue templates. `s-page` is not declared here: it is already typed by
 // `polaris-vue-elements/elements`.
+//
+// It also lets a raw `<s-link>` take `rel="home"`, which Shopify documents for the links
+// inside `<s-app-nav>` (`SAppNavLinkAttributes`). `rel` is not a Polaris prop of `s-link`,
+// so `SLink` and `LinkElement` don't get it; `<s-link>` itself is typed by
+// `polaris-vue-elements/elements`.
 import type {
   SAppNavAttributes,
+  SAppNavLinkAttributes,
   SAppWindowAttributes,
   UIModalAttributes,
   UINavMenuAttributes,
@@ -24,6 +30,12 @@ export type AppBridgeElementTagName =
   | 'ui-title-bar'
   | 'ui-nav-menu'
   | 's-app-nav'
+
+declare module '../runtime/types.js' {
+  interface RawTagAttributes {
+    's-link': Pick<SAppNavLinkAttributes, 'rel'>
+  }
+}
 
 declare module 'vue' {
   interface GlobalComponents {

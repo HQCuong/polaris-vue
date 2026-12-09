@@ -16,7 +16,8 @@ que es [`SPage`](/es/components/s-page).
 
 ## Ejemplos {#examples}
 
-Estos ejemplos siguen la documentación de Shopify y todavía no se han probado en un admin real.
+Estos ejemplos se ejecutaron en un admin real de Shopify el 2026-12-09, con el backend de la app
+(`/api/...`) simulado.
 
 ### Título y acciones en un modal {#example-title-bar-in-modal}
 

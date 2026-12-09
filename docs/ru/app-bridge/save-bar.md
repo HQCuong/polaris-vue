@@ -43,7 +43,7 @@ function discard(): void {
 
 ## Примеры {#examples}
 
-Эти примеры следуют документации Shopify и ещё не проверены в реальной админке Shopify.
+Эти примеры запускались в реальной админке Shopify 2026-12-09; бэкенд приложения (`/api/...`) был подменён моком. Примечание под примером говорит, что там нельзя было проверить.
 
 ### Страница настроек с панелью сохранения {#example-settings-form}
 
@@ -282,15 +282,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -326,16 +329,23 @@ async function deleteProduct(): Promise<void> {
   маршрут, адресная строка админки сохраняет предыдущую страницу, и при перезагрузке откроется она. `push()`
   из Vue Router считается сменой маршрута
   ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Два случая по Shopify: если решение за продавцом, дождитесь
-  `shopify.saveBar.leaveConfirmation()`; если переход завершает редактирование, сначала дождитесь
-  `shopify.saveBar.hide(id)`. Приведённый выше guard также скрывает панель после того, как продавец
-  подтвердил уход, чтобы панели уже не было к моменту смены маршрута.
-- `leaveConfirmation()` «разрешается, когда продавец подтверждает или когда ни одна панель
-  сохранения не видна». Shopify не уточняет, что происходит, если продавец решает остаться; guard
-  в этом случае продолжает ждать, и следующая навигация его заменяет.
+- Два случая по Shopify: если переход завершает редактирование, сначала дождитесь
+  `shopify.saveBar.hide(id)`, как это делает `deleteProduct`; если решение за продавцом,
+  используйте `shopify.saveBar.leaveConfirmation()`. Shopify: «Promise разрешается, когда ни одна панель сохранения не видна или когда продавец подтверждает уход без сохранения правок. Подтверждение запускает ваш обработчик **Discard** и скрывает панель сохранения. Если продавец отменяет действие или если админка Shopify на вебе встряхивает видимую панель сохранения, promise остаётся в состоянии ожидания: он не отклоняется и не разрешается значением `false`. Код после `await` не выполняется»
+  ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- Guard вызывает `leaveConfirmation()`, но не ждёт его. Пока на вебе показана панель сохранения,
+  админка встряхивает панель, а promise остаётся в ожидании, поэтому guard, который бы ждал,
+  тоже держал бы навигацию в ожидании. Вместо этого guard отменяет навигацию
+  (`return false`), а продавец сохраняет или отменяет правки и переходит заново. Обработчики
+  `catch` нужны только для неожиданных ошибок.
+- Замечено в админке на вебе: диалог не появился, а навигация была отменена. После Discard
+  повторный переход сработал.
 - `SaveBar` скрывает панель при размонтировании, но это происходит уже после смены маршрута. Shopify:
   «Не полагайтесь на удаление элемента `<ui-save-bar>` или формы со страницы, чтобы скрыть
   панель сохранения.»
+
+Не проверено в админке: подтверждение ухода продавцом, потому что на вебе диалог не появился;
+Shopify Mobile не пробовали.
 
 ### Форма с data-save-bar {#example-data-save-bar}
 
@@ -502,6 +512,8 @@ function onReset(): void {
   ([How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - Resource picker возвращает `undefined`, когда продавец отменяет выбор, поэтому `picked?.[0]` равно
   `undefined`, и ничего не меняется.
+
+Не проверено в админке: выбор товара, потому что в тестовом магазине не было товаров.
 
 ### Панель сохранения в AppWindow {#example-save-bar-in-app-window}
 

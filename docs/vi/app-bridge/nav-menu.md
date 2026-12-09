@@ -35,11 +35,18 @@ Với Vue Router, hãy dùng các con là `RouterLink`, vì app template React R
 trong `NavMenu`
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
 Trong trang admin, một mục `RouterLink` điều hướng bằng Vue Router mà không tải lại app, còn một mục `<a>`
-thuần thì tải lại app (thấy qua [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) của dự án này vào 2026-11-30). Một mục `<s-app-nav>` cũng mở route của nó bằng cách tải lại app, không qua Vue Router, mặc dù tài liệu tham chiếu app nav của Shopify nói một liên kết điều hướng “mà không tải lại toàn bộ trang” (thấy vào 2026-12-01).
+thuần thì tải lại app (thấy qua [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) của dự án này vào 2026-11-30).
+Với một mục `<s-app-nav>`, [tài liệu tham chiếu app nav](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav) của Shopify
+nói: "If your app's client-side router handles the click, then the navigation happens
+without a full page reload. Otherwise, the Shopify admin reloads your app at the route."
+(Nếu router phía client của app xử lý lượt nhấn, việc điều hướng diễn ra mà không tải lại toàn bộ trang. Nếu không, admin Shopify tải lại app tại route đó.)
+Trong một app dùng Vue Router (`createWebHistory`), một mục `<s-app-nav>` đã tải lại app tại
+route của nó (thấy vào 2026-12-01 và 2026-12-09).
 
 ## Ví dụ {#examples}
 
-Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.
+Các ví dụ này đã được chạy trong một trang Shopify admin thật vào ngày 2026-12-09, với backend của app
+(`/api/...`) được mock.
 
 ### Điều hướng app từ các route Vue Router của bạn {#example-app-nav-routes}
 
@@ -215,6 +222,6 @@ Type mô tả các attribute của những link này:
 
 | Attribute | Kiểu | Mô tả |
 | --- | --- | --- |
-| `href` | `string` (bắt buộc) | Đường dẫn của mục điều hướng, tương đối trong app, như `/products` hoặc `/settings`. Khi nhấn, app điều hướng tới route này mà không tải lại toàn trang; nó nên khớp với một route trong phần routing của app. |
+| `href` | `string` (bắt buộc) | Đường dẫn của mục điều hướng, tương đối trong app, như `/products` hoặc `/settings`. Khi nhấn, app điều hướng tới route này: không tải lại toàn trang nếu router phía client của app xử lý lượt nhấn, nếu không thì admin tải lại app tại route đó ([tài liệu tham chiếu app nav](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)). Nó nên khớp với một route trong phần routing của app. |
 | `rel` | `"home"` | Đánh dấu link là trang đích mặc định của app. Link đó bị ẩn khỏi menu điều hướng, và chỉ nên có một link có `rel="home"`. |
 | `children` | `string` | Nhãn hiển thị của mục. Type khuyên dùng nhãn ngắn (một hoặc hai từ) gọi tên nơi đến, như "Products" hoặc "Settings". |

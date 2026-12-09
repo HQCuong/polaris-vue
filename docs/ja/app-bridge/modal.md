@@ -90,7 +90,8 @@ async function toggle(): Promise<void> {
 
 ## 例 {#examples}
 
-これらの例は Shopify のドキュメントに基づいており、実際の管理画面ではまだテストされていません。
+これらの例は 2026-12-09 に実際の Shopify 管理画面で実行しました。アプリのバックエンド
+(`/api/...`) はモックです。
 
 ### 元に戻せない操作を確認する {#example-confirm-delete}
 

@@ -80,6 +80,10 @@ const modal = useTemplateRef<InstanceType<typeof SModal>>('modal')
   <SModal ref="modal" id="demo" heading="Demo" />
   <!-- @vue-expect-error maxLength is a number: fails if templates are not type-checked -->
   <STextField label="L" :maxLength="'3'" />
+  <!-- app-bridge/elements adds App Bridge's rel="home" to the raw s-link -->
+  <s-app-nav>
+    <s-link href="/app" rel="home">Home</s-link>
+  </s-app-nav>
 </template>
 `,
 

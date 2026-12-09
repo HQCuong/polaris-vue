@@ -43,7 +43,8 @@ Với một form, attribute `data-save-bar` trong
 
 ## Ví dụ {#examples}
 
-Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.
+Các ví dụ này đã được chạy trong một trang Shopify admin thật vào ngày 2026-12-09, với backend của app
+(`/api/...`) được mock. Ghi chú dưới một ví dụ cho biết điều gì chưa kiểm tra được ở đó.
 
 ### Trang cài đặt có save bar {#example-settings-form}
 
@@ -277,15 +278,18 @@ async function save(): Promise<void> {
   if (res.ok) saved.value = { title: title.value }
 }
 
-// The merchant decides: wait for the confirmation, then hide the bar before the
-// route changes.
-onBeforeRouteLeave(async () => {
+// While the bar shows, stop the navigation: the merchant saves or discards, then
+// navigates again. leaveConfirmation() is called but not awaited (see below).
+onBeforeRouteLeave(() => {
   if (!dirty.value) return true
-  const shopify = useAppBridge()
-  await shopify.saveBar.leaveConfirmation()
-  title.value = saved.value.title
-  await shopify.saveBar.hide(SAVE_BAR_ID)
-  return true
+  try {
+    useAppBridge()
+      .saveBar.leaveConfirmation()
+      .catch((error: unknown) => console.error(error))
+  } catch (error) {
+    console.error(error)
+  }
+  return false
 })
 
 // The navigation ends the edit: hide the bar first, then navigate.
@@ -320,17 +324,28 @@ async function deleteProduct(): Promise<void> {
   route của chính nó, thanh địa chỉ của admin giữ trang trước đó, và tải lại sẽ mở trang đó. `push()` của Vue
   Router được tính là một lần đổi route
   ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
-- Hai trường hợp của Shopify: nếu người bán nên là người quyết định, hãy đợi
-  `shopify.saveBar.leaveConfirmation()`; nếu việc điều hướng kết thúc phiên chỉnh sửa, hãy đợi
-  `shopify.saveBar.hide(id)` trước. Guard ở trên cũng ẩn thanh sau khi người bán
-  xác nhận, để thanh biến mất trước khi route đổi.
-- `leaveConfirmation()` "resolves when the merchant confirms or when no save bar is
-  visible" (resolve khi người bán xác nhận hoặc khi không có save bar nào đang hiện). Shopify không nói điều gì xảy ra khi người bán chọn ở lại; guard
-  khi đó tiếp tục đợi, và một lần điều hướng sau đó sẽ thay thế nó.
+- Hai trường hợp của Shopify: nếu việc điều hướng kết thúc phiên chỉnh sửa, hãy đợi
+  `shopify.saveBar.hide(id)` trước, như `deleteProduct` làm; nếu người bán nên là người quyết định,
+  hãy dùng `shopify.saveBar.leaveConfirmation()`. Shopify: "The promise resolves when no save
+  bar is visible or when the merchant confirms leaving without saving edits. Confirming
+  runs your **Discard** handler and hides the save bar. If the merchant cancels, or when
+  the Shopify admin shakes a visible save bar on the web, then the promise stays pending
+  and doesn't reject or resolve with `false`. Code after `await` doesn't run"
+  (Promise resolve khi không có save bar nào đang hiện hoặc khi người bán xác nhận rời đi mà không lưu. Xác nhận sẽ chạy handler **Discard** của bạn và ẩn save bar. Nếu người bán hủy, hoặc khi admin Shopify làm save bar đang hiện rung lên trên web, promise vẫn ở trạng thái pending, không reject và cũng không resolve với `false`. Code sau `await` không chạy)
+  ([Navigation while the save bar shows](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/save-bar-api#navigation-while-the-save-bar-shows)).
+- Guard gọi `leaveConfirmation()` nhưng không đợi nó. Với save bar đang hiện trên web, admin làm
+  thanh rung lên và promise vẫn pending, nên một guard có đợi cũng sẽ khiến việc điều hướng cứ phải
+  chờ. Guard hủy việc điều hướng (`return false`), và người bán lưu hoặc hủy thay đổi rồi mới điều
+  hướng lại. Các handler `catch` chỉ dành cho lỗi bất ngờ.
+- Thấy trong admin trên web: không có hộp thoại nào hiện ra, và việc điều hướng bị hủy. Sau Discard,
+  điều hướng lại hoạt động bình thường.
 - `SaveBar` ẩn thanh khi unmount, nhưng việc đó diễn ra sau khi route đổi. Shopify:
   "Don't rely on removing the `<ui-save-bar>` element or the form from the page to hide the
   save bar." (Đừng dựa vào việc gỡ element `<ui-save-bar>` hoặc form khỏi trang để ẩn
   save bar.)
+
+Chưa kiểm tra trong admin: người bán xác nhận rời đi, vì trên web không có hộp thoại nào hiện ra;
+chưa thử Shopify Mobile.
 
 ### Một form có data-save-bar {#example-data-save-bar}
 
@@ -494,6 +509,8 @@ function onReset(): void {
   ([How the save bar tracks changes](https://shopify.dev/docs/api/app-home/app-bridge-web-components/save-bar#how-the-save-bar-tracks-changes)).
 - Resource picker trả về `undefined` khi người bán hủy, nên `picked?.[0]` là
   `undefined` và không có gì thay đổi.
+
+Chưa kiểm tra trong admin: chọn một sản phẩm, vì store thử nghiệm không có sản phẩm nào.
 
 ### Save bar trong một AppWindow {#example-save-bar-in-app-window}
 

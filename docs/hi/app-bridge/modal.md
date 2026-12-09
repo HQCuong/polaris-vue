@@ -88,7 +88,7 @@ page उसे Polaris के `s-modal` element के लिए बताते
 
 ## Examples {#examples}
 
-ये examples Shopify के documentation के अनुसार हैं और अभी live admin में test नहीं किए गए हैं।
+ये examples 2026-12-09 को live Shopify admin में चलाए गए थे, app का backend (`/api/...`) mock किया गया था।
 
 ### किसी destructive action की पुष्टि {#example-confirm-delete}
 

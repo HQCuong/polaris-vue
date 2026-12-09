@@ -280,6 +280,22 @@ sobald das Formular ungespeicherte Änderungen hat; `submit` wird bei „Speiche
 Für ein Element `ui-save-bar`, das an `v-model:open` gebunden ist, siehe
 [`SaveBar`](/de/app-bridge/save-bar).
 
+Mit `strictTemplates` von vue-tsc ist `data-save-bar` an einem `<form>` ein Typfehler
+(TS2353, "'data-save-bar' does not exist in type 'FormHTMLAttributes & ReservedProps'"), ebenso jedes `data-*`-Attribut
+an einem nativen Element. Die Werkzeuge von Vue akzeptieren sie, wenn Sie das Muster in
+`dataAttributes` auflisten, das "eine Liste von Attributmustern festlegt, die wie `data-*`-Attribute
+behandelt werden und deren Typprüfung übersprungen wird"
+([Vue compiler options](https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options#dataattributes)):
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## Nächste Schritte {#next-steps}
 
 - [Alle Komponenten](/de/components/) durchsuchen und [Bekannte Eigenheiten](/de/guide/quirks) lesen.

@@ -36,13 +36,17 @@ the router's `Link` in `NavMenu`
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
 In the admin, a `RouterLink` item navigates with Vue Router without reloading the app,
 while a plain `<a>` item reloads it (seen with this project's [admin E2E suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) on 2026-11-30).
-An `<s-app-nav>` item opens its route by reloading the app too, not through Vue Router,
-although Shopify's app nav reference says a link navigates "without a full page reload"
-(seen on 2026-12-01).
+For an `<s-app-nav>` item, Shopify's
+[app nav reference](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)
+says: "If your app's client-side router handles the click, then the navigation happens
+without a full page reload. Otherwise, the Shopify admin reloads your app at the route."
+In an app with Vue Router (`createWebHistory`), an `<s-app-nav>` item reloaded the app at
+its route (seen on 2026-12-01 and 2026-12-09).
 
 ## Examples {#examples}
 
-These examples follow Shopify's documentation and have not yet been tested in a live admin.
+These examples were run in a live Shopify admin on 2026-12-09, with the app's backend
+(`/api/...`) mocked.
 
 ### App nav from your Vue Router routes {#example-app-nav-routes}
 
@@ -226,6 +230,6 @@ The types describe the attributes of these links:
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `href` | `string` (required) | The path of the navigation item, relative to your app, such as `/products` or `/settings`. Clicking it navigates the app to this route without a full page reload; it should match a route in your app's routing. |
+| `href` | `string` (required) | The path of the navigation item, relative to your app, such as `/products` or `/settings`. Clicking it navigates the app to this route: without a full page reload if your app's client-side router handles the click, otherwise the admin reloads the app at the route ([app nav reference](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)). It should match a route in your app's routing. |
 | `rel` | `"home"` | Marks the link as the app's default landing page. That link is hidden from the navigation menu, and only one link should have `rel="home"`. |
 | `children` | `string` | The visible label of the item. The types advise short labels (one or two words) that name the destination, such as "Products" or "Settings". |

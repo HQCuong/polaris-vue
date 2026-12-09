@@ -16,7 +16,8 @@ chính là [`SPage`](/vi/components/s-page).
 
 ## Ví dụ {#examples}
 
-Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.
+Các ví dụ này đã được chạy trong một trang Shopify admin thật vào ngày 2026-12-09, với backend của app
+(`/api/...`) được mock.
 
 ### Tiêu đề và hành động trong modal {#example-title-bar-in-modal}
 

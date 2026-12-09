@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type Router } from 'vue-router'
+import { exampleRoutes } from './examples-host/hosts'
 
 declare global {
   interface Window {
@@ -37,5 +38,7 @@ export const router = createRouter({
     },
     { path: '/app-bridge', component: () => import('./pages/AppBridgePage.vue') },
     { path: '/css', component: () => import('./pages/CssPage.vue') },
+    // The docs examples (src/examples/, generated from docs/app-bridge/*.md).
+    ...exampleRoutes,
   ],
 })

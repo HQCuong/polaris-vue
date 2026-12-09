@@ -105,7 +105,8 @@ vue({
 ```
 
 Он типизирует `ui-modal`, `ui-save-bar`, `ui-title-bar`, `ui-nav-menu`, `s-app-window` и
-`s-app-nav`. Атрибуты `variant`, `tone` и `loading` у `<button>` и `<a>` поставляются вместе с
+`s-app-nav`, а также позволяет «сырому» `<s-link>` принимать `rel="home"`, который Shopify документирует для ссылок внутри `<s-app-nav>`. `SLink` не принимает `rel`: это не проп Polaris. В файле, который импортирует `SLink`, vue-tsc проверяет «сырой» `<s-link>` как `SLink`, поэтому `rel="home"` там по-прежнему ошибка типов: вынесите навигацию приложения в компонент, который не импортирует `SLink`.
+Атрибуты `variant`, `tone` и `loading` у `<button>` и `<a>` поставляются вместе с
 самим `polaris-vue-elements/app-bridge`, поэтому дочерние элементы `SaveBar` и `TitleBar`
 проходят проверку типов и без этих типов.
 `s-page` типизируется пакетом `polaris-vue-elements/elements`.

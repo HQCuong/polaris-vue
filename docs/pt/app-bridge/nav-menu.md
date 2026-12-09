@@ -35,11 +35,18 @@ Com o Vue Router, use filhos `RouterLink`, assim como o template de app React Ro
 do roteador no `NavMenu`
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
 No admin, um item `RouterLink` navega com o Vue Router sem recarregar o app, enquanto um item `<a>`
-simples o recarrega (visto com a [suíte E2E do admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) deste projeto em 2026-11-30). Um item `<s-app-nav>` também abre sua rota recarregando o app, não pelo Vue Router, embora a referência de app nav da Shopify diga que um link navega “sem recarregar a página inteira” (visto em 2026-12-01).
+simples o recarrega (visto com a [suíte E2E do admin](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) deste projeto em 2026-11-30).
+Para um item `<s-app-nav>`, a
+[referência de app nav](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)
+da Shopify diz: “Se o roteador do lado do cliente do seu app tratar o clique, a navegação
+acontece sem recarregar a página inteira. Caso contrário, o admin da Shopify recarrega o seu app na rota”.
+Em um app com Vue Router (`createWebHistory`), um item `<s-app-nav>` recarregou o app na
+sua rota (visto em 2026-12-01 e 2026-12-09).
 
 ## Exemplos {#examples}
 
-Estes exemplos seguem a documentação da Shopify e ainda não foram testados em um admin real.
+Estes exemplos foram executados em um admin real da Shopify em 2026-12-09, com o backend do app
+(`/api/...`) simulado.
 
 ### Navegação do app a partir das suas rotas do Vue Router {#example-app-nav-routes}
 
@@ -223,6 +230,6 @@ Os tipos descrevem os atributos desses links:
 
 | Atributo | Tipo | Descrição |
 | --- | --- | --- |
-| `href` | `string` (obrigatório) | O caminho do item de navegação, relativo ao seu app, como `/products` ou `/settings`. Ao clicar, o app navega para essa rota sem recarregar a página inteira; deve corresponder a uma rota no roteamento do seu app. |
+| `href` | `string` (obrigatório) | O caminho do item de navegação, relativo ao seu app, como `/products` ou `/settings`. Ao clicar, o app navega para essa rota: sem recarregar a página inteira se o roteador do lado do cliente do seu app tratar o clique; caso contrário, o admin recarrega o app na rota ([referência de app nav](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)). Deve corresponder a uma rota no roteamento do seu app. |
 | `rel` | `"home"` | Marca o link como a página inicial padrão do app. Esse link fica oculto no menu de navegação, e apenas um link deve ter `rel="home"`. |
 | `children` | `string` | O rótulo visível do item. Os tipos recomendam rótulos curtos (uma ou duas palavras) que nomeiem o destino, como "Products" ou "Settings". |

@@ -34,7 +34,8 @@ in seiner Kopfzeile, und `v-model:open` wird dann `false` (gesehen mit der
 
 ## Beispiele {#examples}
 
-Diese Beispiele folgen der Dokumentation von Shopify und wurden noch nicht in einem Live-Adminbereich getestet.
+Diese Beispiele wurden am 2026-12-09 in einem Live-Shopify-Adminbereich ausgeführt, wobei das Backend der App
+(`/api/...`) simuliert wurde.
 
 ### Ein Vollbild-Editor {#example-window-editor}
 

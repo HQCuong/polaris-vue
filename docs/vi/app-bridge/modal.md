@@ -91,7 +91,8 @@ của Shopify mô tả nó cho element `s-modal` của Polaris. Với `ui-modal`
 
 ## Ví dụ {#examples}
 
-Các ví dụ này dựa theo tài liệu của Shopify và chưa được thử trong một trang admin thật.
+Các ví dụ này đã được chạy trong một trang Shopify admin thật vào ngày 2026-12-09, với backend của app
+(`/api/...`) được mock.
 
 ### Xác nhận một hành động không thể hoàn tác {#example-confirm-delete}
 

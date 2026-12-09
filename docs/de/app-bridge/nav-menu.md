@@ -35,11 +35,18 @@ Verwenden Sie mit Vue Router `RouterLink`-Kinder, so wie Shopifys React-Router-A
 in `NavMenu` setzt
 ([Shopify App package for React Router](https://shopify.dev/docs/api/shopify-app-react-router)).
 Im Adminbereich navigiert ein `RouterLink`-Eintrag mit Vue Router, ohne die App neu zu laden, während ein
-einfacher `<a>`-Eintrag sie neu lädt (gesehen mit der [Admin-E2E-Suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) dieses Projekts am 2026-11-30). Ein `<s-app-nav>`-Eintrag öffnet seine Route ebenfalls durch ein Neuladen der App, nicht über Vue Router, obwohl die App-Nav-Referenz von Shopify sagt, ein Link navigiere „ohne vollständiges Neuladen der Seite“ (gesehen am 2026-12-01).
+einfacher `<a>`-Eintrag sie neu lädt (gesehen mit der [Admin-E2E-Suite](https://github.com/HQCuong/polaris-vue/tree/main/e2e/admin) dieses Projekts am 2026-11-30).
+Zu einem `<s-app-nav>`-Eintrag sagt die
+[App-Nav-Referenz](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)
+von Shopify: „Wenn der clientseitige Router Ihrer App den Klick verarbeitet, erfolgt die Navigation
+ohne vollständiges Neuladen der Seite. Andernfalls lädt der Shopify-Adminbereich Ihre App an der Route neu.“
+In einer App mit Vue Router (`createWebHistory`) lud ein `<s-app-nav>`-Eintrag die App an seiner Route
+neu (gesehen am 2026-12-01 und 2026-12-09).
 
 ## Beispiele {#examples}
 
-Diese Beispiele folgen der Dokumentation von Shopify und wurden noch nicht in einem Live-Adminbereich getestet.
+Diese Beispiele wurden am 2026-12-09 in einem Live-Shopify-Adminbereich ausgeführt, wobei das Backend der App
+(`/api/...`) simuliert wurde.
 
 ### App-Navigation aus Ihren Vue-Router-Routen {#example-app-nav-routes}
 
@@ -223,6 +230,6 @@ Die Typen beschreiben die Attribute dieser Links:
 
 | Attribut | Typ | Beschreibung |
 | --- | --- | --- |
-| `href` | `string` (erforderlich) | Der Pfad des Navigationseintrags, relativ zu Ihrer App, etwa `/products` oder `/settings`. Ein Klick navigiert die App ohne vollständiges Neuladen der Seite zu dieser Route; er sollte einer Route im Routing Ihrer App entsprechen. |
+| `href` | `string` (erforderlich) | Der Pfad des Navigationseintrags, relativ zu Ihrer App, etwa `/products` oder `/settings`. Ein Klick navigiert die App zu dieser Route: ohne vollständiges Neuladen der Seite, wenn der clientseitige Router Ihrer App den Klick verarbeitet, andernfalls lädt der Adminbereich die App an der Route neu ([App-Nav-Referenz](https://shopify.dev/docs/api/app-home/v2.0/app-bridge-web-components/app-nav)). Er sollte einer Route im Routing Ihrer App entsprechen. |
 | `rel` | `"home"` | Kennzeichnet den Link als Standard-Startseite der App. Dieser Link wird im Navigationsmenü ausgeblendet, und nur ein Link sollte `rel="home"` haben. |
 | `children` | `string` | Die sichtbare Beschriftung des Eintrags. Die Typen empfehlen kurze Beschriftungen (ein oder zwei Wörter), die das Ziel benennen, etwa "Products" oder "Settings". |

@@ -8,7 +8,7 @@
 import '../generated/elements'
 // oxlint-disable-next-line import/no-unassigned-import
 import '../app-bridge/elements'
-import { SBox, SButton, SModal, STextField } from '../index'
+import { SBox, SButton, SLink, SModal, STextField } from '../index'
 import { Modal, SaveBar, TitleBar } from '../app-bridge/index'
 
 function onKey(event: KeyboardEvent) {
@@ -59,4 +59,8 @@ function onMouse(event: MouseEvent) {
   <Modal bar="x" />
   <!-- @vue-expect-error unknown prop on a raw tag -->
   <s-button foo="x">Raw</s-button>
+  <!-- @vue-expect-error `rel="home"` (App Bridge, for s-app-nav) is for a raw s-link only, not SLink -->
+  <SLink href="/" rel="home">Home</SLink>
+  <!-- @vue-expect-error nor another raw tag -->
+  <s-button rel="home">Raw</s-button>
 </template>

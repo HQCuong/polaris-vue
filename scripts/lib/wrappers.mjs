@@ -319,7 +319,7 @@ export function renderElements(components, version) {
   lines.push('  interface GlobalComponents {')
   for (const c of components) {
     lines.push(
-      `    ${jsonLiteral(c.tagName)}: PolarisElementTag<${c.typeName}Props, ${c.typeName}Events, ${c.typeName}Element>`,
+      `    ${jsonLiteral(c.tagName)}: PolarisElementTag<${c.typeName}Props, ${c.typeName}Events, ${c.typeName}Element, ${jsonLiteral(c.tagName)}>`,
     )
   }
   lines.push('  }')

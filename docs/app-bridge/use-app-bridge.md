@@ -36,7 +36,8 @@ Using the `shopify` global directly, as the embedded-app guide does, works too.
 
 ## Examples {#examples}
 
-These examples follow Shopify's documentation and have not yet been tested in a live admin.
+These examples were run in a live Shopify admin on 2026-12-09, with the app's backend
+(`/api/...`) mocked. A note under an example says what could not be checked there.
 Each one calls `useAppBridge()` inside `onMounted()` or an event handler, so it also works
 with server-side rendering.
 
@@ -105,6 +106,8 @@ async function chooseProducts(): Promise<void> {
   draft and archived products (`ResourcePickerOptions`).
 - `action: 'select'` sets the verb in the title: "add" for appending to a list, "select" for
   choosing for a purpose or replacing a selection.
+
+Not checked in the admin: selecting products, because the test store had none.
 
 ### Pick your app's own records {#example-picker}
 
@@ -280,6 +283,8 @@ export function showLoadingDuringNavigation(router: Router): void {
 - `afterEach` also runs for cancelled navigations, and `onError` covers a page that fails
   to load.
 
+Not checked in the admin: whether the loading indicator itself showed.
+
 ### Requests to your backend {#example-authenticated-fetch}
 
 Use this to load data from your own server, with the merchant's session.
@@ -333,6 +338,9 @@ onBeforeUnmount(() => {
   ([ID Token API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/id-token-api)).
 - Send ID tokens only to your own backend, and verify them there (same page). See also
   [Talk to your backend](/guide/shopify-embedded-app#_4-talk-to-your-backend).
+
+Checked in the admin: the request carried the token (`Authorization: Bearer ...`). Not
+checked: the WebSocket part.
 
 ### Shop and locale from the config {#example-config}
 
@@ -501,6 +509,9 @@ async function requestScope(): Promise<void> {
 - The scopes you request must be declared as optional in your app configuration. Required
   scopes can't be revoked (`Scopes`).
 
+Not checked in the admin: granting the scope, because the test app does not declare it as
+optional.
+
 ### Create or edit a resource in the admin {#example-intents}
 
 Use this to let the merchant create or edit a Shopify resource in the admin's own screens,
@@ -552,6 +563,9 @@ async function editProduct(): Promise<void> {
 - To edit a product, Shopify suggests checking `hasOnlyDefaultVariant` first and using
   `shopify/ProductVariant` when the product has variants (same page).
 
+Checked in the admin: the create-discount screen opened. Not checked: finishing it, and
+editing a product.
+
 ### Ask for a review after a success {#example-review-request}
 
 Use this at the end of a workflow that went well, such as the first campaign sent.
@@ -577,6 +591,8 @@ export async function askForReview(): Promise<void> {
 - The modal shows at most once in 60 days and three times in 365 days, and never on mobile,
   within 24 hours of install, or after the merchant reviewed the app. `code` gives the
   reason, such as `'cooldown-period'` (same page).
+
+Checked in the admin: `askForReview()` resolved. Not checked: the review dialog itself.
 
 ### Handle the support button {#example-support-handler}
 
@@ -611,6 +627,8 @@ onBeforeUnmount(() => {
   ([Support API](https://shopify.dev/docs/api/app-home/apis/user-interface-and-interactions/support-api)).
 - The app needs a Support link extension that points to a page in your app. "Without this
   extension, the support callback is ignored" (same page).
+
+Not checked in the admin: the test app has no Support link extension.
 
 ### Adapt to Shopify Mobile {#example-environment}
 
@@ -652,6 +670,8 @@ onMounted(() => {
 - App Bridge sets `--shopify-safe-area-inset-bottom` to the height of host UI over the
   bottom of your app. Fixed elements are not moved for you, so add the variable to their
   `bottom` offset, as Shopify's example does (same page).
+
+Checked in the admin on desktop only.
 
 ### Scan a barcode {#example-scanner}
 
@@ -713,6 +733,8 @@ async function scan(): Promise<void> {
 - Showing the button only on mobile and POS is this example's choice: the Scanner API uses
   the device camera, and Shopify describes it for POS.
 
+Not checked in the admin: scanning needs a camera, Shopify Mobile or Shopify POS.
+
 ### Ask Sidekick about your data {#example-sidekick}
 
 Use this to let the merchant ask Sidekick to explain what your app shows, such as a report.
@@ -771,6 +793,8 @@ async function ask(): Promise<void> {
 - App Bridge dispatches `shopify:sidekick:visibilitychange` on `window` when the panel opens
   or closes, but not in the Shopify mobile app (same page).
 
+Not checked in the admin: launching Sidekick.
+
 ### Check that a theme app embed is on {#example-app-extensions}
 
 Use this on a setup page, to tell the merchant when your theme app embed is not active yet.
@@ -812,6 +836,8 @@ onMounted(async () => {
   ([App API](https://shopify.dev/docs/api/app-home/apis/authentication-and-data/app-api)).
 - The activation data comes from the store's published theme only (same page).
 
+Checked in the admin without a theme app extension, so only the "not active" case was seen.
+
 ### Send Web Vitals to your monitoring {#example-web-vitals}
 
 Use this to track your app's real-world performance in your own monitoring service.
@@ -842,6 +868,8 @@ onBeforeUnmount(() => {
   with `name`, `value` and `id`; `null` unregisters it. Shopify's example also sends them
   with `navigator.sendBeacon`
   ([Web Vitals API](https://shopify.dev/docs/api/app-home/apis/device-and-platform-integration/web-vitals-api)).
+
+Not checked in the admin: no Web Vitals report arrived within 5 seconds.
 
 ## API {#reference}
 
