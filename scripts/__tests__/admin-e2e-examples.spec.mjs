@@ -4,6 +4,7 @@ import {
   parseExamples,
   readExamples,
   staleExampleFiles,
+  jsString,
 } from '../../e2e/admin/scripts/extract-examples.mjs'
 
 // The admin E2E harness runs the code of the "## Examples" sections of docs/app-bridge/*.md
@@ -108,5 +109,14 @@ describe('admin E2E copies of the App Bridge docs examples', () => {
   it('still ignores other code blocks outside "## Examples"', () => {
     const markdown = ['## Usage', '```sh', 'npm i', '```', '## Examples', 'Text.'].join('\n')
     expect(parseExamples('page', markdown)).toEqual([])
+  })
+})
+
+describe('jsString', () => {
+  it('is a JSON string literal with <, > and U+2028/U+2029 escaped', () => {
+    expect(jsString('modal/example-confirm-delete')).toBe('"modal/example-confirm-delete"')
+    const literal = jsString('a</script>\u2028b\u2029"c')
+    expect(literal).not.toMatch(/[<>\u2028\u2029]/)
+    expect(JSON.parse(literal)).toBe('a</script>\u2028b\u2029"c')
   })
 })

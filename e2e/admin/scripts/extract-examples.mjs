@@ -29,6 +29,20 @@ const MANIFEST_FILE = 'manifest.json'
 const COMMAND = 'npm run examples'
 
 /**
+ * A JavaScript string literal for generated code. JSON.stringify alone leaves `<`, `>`
+ * and the U+2028/U+2029 line separators as they are; escaping them keeps the literal
+ * safe wherever the generated module ends up (CodeQL js/bad-code-sanitization).
+ *
+ * @param {string} value
+ */
+export function jsString(value) {
+  return JSON.stringify(value).replace(
+    /[<>\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  )
+}
+
+/**
  * @typedef {{ name: string, lang: 'vue' | 'ts', code: string }} ExampleFile
  * @typedef {{ page: string, anchor: string, title: string, files: ExampleFile[] }} Example
  */
@@ -118,14 +132,14 @@ function renderIndex(examples) {
         .map((file) => {
           // TypeScript resolves a .ts module without its extension, a .vue module with it.
           const specifier = `${dir}/${file.name.replace(/\.ts$/, '')}`
-          return `      ${JSON.stringify(file.name)}: () => import(${JSON.stringify(specifier)}),`
+          return `      ${jsString(file.name)}: () => import(${jsString(specifier)}),`
         })
         .join('\n')
       return (
-        `  ${JSON.stringify(`${example.page}/${example.anchor}`)}: {\n` +
-        `    page: ${JSON.stringify(example.page)},\n` +
-        `    anchor: ${JSON.stringify(example.anchor)},\n` +
-        `    title: ${JSON.stringify(example.title)},\n` +
+        `  ${jsString(`${example.page}/${example.anchor}`)}: {\n` +
+        `    page: ${jsString(example.page)},\n` +
+        `    anchor: ${jsString(example.anchor)},\n` +
+        `    title: ${jsString(example.title)},\n` +
         `    files: {\n${files}\n    },\n` +
         `  },`
       )
@@ -133,7 +147,7 @@ function renderIndex(examples) {
     .join('\n')
   const withoutCode = examples
     .filter((example) => example.files.length === 0)
-    .map((example) => `  ${JSON.stringify(`${example.page}/${example.anchor}`)},`)
+    .map((example) => `  ${jsString(`${example.page}/${example.anchor}`)},`)
     .join('\n')
   return (
     `// GENERATED from the "## Examples" sections of docs/app-bridge/*.md by\n` +
@@ -169,7 +183,8 @@ export function renderExampleFiles(examples = readExamples()) {
 function previousFiles(outDir) {
   const manifest = path.join(outDir, MANIFEST_FILE)
   if (!existsSync(manifest)) return []
-  return /** @type {{ generated: string[] }} */ (JSON.parse(readFileSync(manifest, 'utf8'))).generated
+  return /** @type {{ generated: string[] }} */ (JSON.parse(readFileSync(manifest, 'utf8')))
+    .generated
 }
 
 /**
@@ -185,7 +200,8 @@ export function staleExampleFiles(root = repoRoot) {
   for (const [file, content] of Object.entries(expected)) {
     const target = path.join(outDir, file)
     if (!existsSync(target)) problems.push(`${file}: missing`)
-    else if (readFileSync(target, 'utf8') !== content) problems.push(`${file}: differs from the docs`)
+    else if (readFileSync(target, 'utf8') !== content)
+      problems.push(`${file}: differs from the docs`)
   }
   for (const file of previousFiles(outDir)) {
     if (!(file in expected)) problems.push(`${file}: no longer in the docs`)

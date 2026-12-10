@@ -30,7 +30,13 @@ const css = [
   '.p-partial-theme-admin-next-dark{--p-color-bg-ab12c:#1a1a1a;--p-color-text-ab12c:#e3e3e3}',
 ].join('')
 
-const fixture = `/*! "banner" */!function(e){var f=/it's|"q"/i;const s='it\\'s';lt(e,${JSON.stringify(css)});x(\`a\${"b"}c\`)}()`
+// The CSS goes into the fixture's code as a string literal. JSON.stringify alone leaves `<`,
+// `>` and U+2028/U+2029 as they are, so escape them too (CodeQL js/bad-code-sanitization).
+const cssLiteral = JSON.stringify(css).replace(
+  /[<>\u2028\u2029]/g,
+  (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
+)
+const fixture = `/*! "banner" */!function(e){var f=/it's|"q"/i;const s='it\\'s';lt(e,${cssLiteral});x(\`a\${"b"}c\`)}()`
 
 describe('extractStringLiterals', () => {
   it('skips regex literals and comments and handles templates', () => {

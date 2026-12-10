@@ -99,7 +99,7 @@ test.describe('docs examples: nav-menu.md', () => {
       // makes tells where it went.
       const request = page
         .context()
-        .waitForEvent('request', (r) => r.url().startsWith('https://help.example.com'))
+        .waitForEvent('request', (r) => new URL(r.url()).host === 'help.example.com')
       await app.getByRole('link', { name: 'Help center', exact: true }).click()
       const tab = await popup
       await request
