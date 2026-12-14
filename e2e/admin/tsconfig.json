@@ -12,7 +12,12 @@
     "allowImportingTsExtensions": true,
     "jsx": "preserve",
     "types": ["node"],
+    // `vue` points at this harness's own copy, so the library sources included from
+    // ../../src resolve the same Vue as the examples. Otherwise they take the root's copy,
+    // and when the two versions differ (Dependabot bumps only the root) the raw-tag types
+    // in `declare module 'vue'` attach to the other copy and strictTemplates fails.
     "paths": {
+      "vue": ["./node_modules/vue"],
       "polaris-vue-elements/app-bridge": ["../../src/lib/app-bridge/index.ts"],
       "polaris-vue-elements": ["../../src/lib/index.ts"]
     }
