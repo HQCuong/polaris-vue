@@ -145,7 +145,7 @@
     },
     "minimatch@>=7.0.0 <11.0.25": "^11.0.25",
     "js-beautify": {
-      "glob": "^14.0.2"
+      "glob": "^15.0.14"
     },
     "vitepress-plugin-llms": {
       "minimatch": "^11.0.25"
